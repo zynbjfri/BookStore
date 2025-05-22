@@ -76,3 +76,52 @@ body {
 .vh-100 {
   min-height: 100vh;
 }
+:root {
+  --primary-bg: #ffffff;  
+  --sidebar-bg: #1c1528; 
+  --hover-bg: #4c1d95;   
+  --active-color: #c47aee;
+  --text-color: #ffffff;             
+  --highlight-color: #8b5cf6;        
+}
+
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--text-color);
+  width: 240px;
+  min-height: 100vh;
+  border-top-left-radius: 2rem;
+  padding-top: 2rem;
+}
+
+.sidebar a {
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  padding:6px 24px;
+  text-decoration: none;
+  transition: 0.3s;
+  border-radius: 0 20px 20px 0;
+  margin-bottom: 8px;
+}
+
+.sidebar a:hover , .sidebar a.active{
+  background-color: var(--hover-bg);
+  color: var(--active-color);
+}
+
+.sidebar a svg {
+  margin-left: 8px;
+}
+
+.admin-profile {
+  padding: .5rem 1rem;
+}
+
+.admin-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--highlight-color);
+}
