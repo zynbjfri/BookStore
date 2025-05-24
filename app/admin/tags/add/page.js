@@ -7,7 +7,7 @@ import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 
 const AddTag = () => {
   const [name, setName] = useState("");
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
   const router = useRouter();

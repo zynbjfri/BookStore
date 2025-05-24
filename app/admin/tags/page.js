@@ -21,6 +21,7 @@ const Tags = () => {
         if (!res.ok)
           throw new Error("  مشکلی در دریافت برچسب ها  پیش امده است ");
         const data = await res.json();
+        data.sort((a, b) => a.name.localeCompare(b.name));
         setTags(data);
       } catch (error) {
         setError(error?.message || "خطایی رخ داده است");
@@ -83,13 +84,13 @@ const Tags = () => {
                           <td className="text-center align-middle">
                             {tag.name}
                           </td>
-                          <td className="text-center align-middle">
+                          <td >
                             {tag.isActive ? (
-                              <div className="text-black rounded w-75 text-center flex-column">
+                              <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
                                 فعال
                               </div>
                             ) : (
-                              <div className="text-danger rounded w-75 text-center flex-column">
+                              <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
                                 غیرفعال
                               </div>
                             )}
