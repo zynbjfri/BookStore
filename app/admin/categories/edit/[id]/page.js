@@ -14,19 +14,27 @@ const UpdateCategory = () => {
   const router = useRouter();
 
   useEffect(() => {
-    fetch(`/api/categories/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(`/api/categories/${id}`);
+        if (!res.ok) throw new Error("دریافت اطلاعات دسته‌بندی با مشکل مواجه شد");
+        const data = await res.json();
         setName(data.name || "");
         setIsActive(data.isActive || false);
-      });
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+  
+    fetchData();
   }, [id]);
+  
 
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام دسته بندی الزامی میباشد");
       return false;
-    } else if (name.length < 3 || name.length > 30) {
+    } else if (name.length <= 3 || name.length >= 30) {
       setFormError("نام دسته بندی باید بین ۳ تا ۳۰ کاراکتر باشد");
       return false;
     }
@@ -80,6 +88,7 @@ const UpdateCategory = () => {
                 />
               </Form.Group>
               <Form.Group className="mb-3">
+                <Form.Label>وضعیت دسته بندی</Form.Label>
                 <Form.Check
                   type="checkbox"
                   label="فعال "

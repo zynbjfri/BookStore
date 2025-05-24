@@ -19,7 +19,7 @@ const Categories = () => {
       try {
         const res = await fetch("/api/categories");
 
-        if (!res.ok) throw new Error(" در دریافت دسته بندی ها مشکلی پیش امده است" );
+        if (!res.ok) throw new Error(" مشکلی در دریافت دسته بندی ها پیش امده است" );
         const data = await res.json();
         setCategories(data);
       } catch (error) {

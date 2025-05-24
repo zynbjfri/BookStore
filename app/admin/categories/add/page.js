@@ -2,7 +2,7 @@
 import Header from "@/app/components/ui/Header";
 import Sidebar from "@/app/components/ui/Sidebar";
 import { useRouter } from "next/navigation";
-import React, { use, useState } from "react";
+import React, { useState } from "react";
 import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 
 const AddCategory = () => {
@@ -16,7 +16,7 @@ const AddCategory = () => {
     if (name.trim() === "") {
       setFormError("نام دسته بندی الزامی میباشد");
       return false;
-    } else if (name.length < 3 || name.length > 30) {
+    } else if (name.length <= 3 || name.length >= 30) {
       setFormError("نام دسته بندی باید بین ۳ تا ۳۰ کاراکتر باشد");
       return false;
     }
@@ -40,6 +40,7 @@ const AddCategory = () => {
       if (response.status === 400) {
         let message = await response.json();
         setFormError(message.message);
+        return;
       }
       if (!response.ok) throw new Error("مشکلی در ساخت دسته بندی پیش آمده است");
       router.push("/admin/categories");
@@ -71,12 +72,13 @@ const AddCategory = () => {
                 />
               </Form.Group>
               <Form.Group className="mb-3">
-                <Form.Label>وضغیت دسته بندی</Form.Label>
+                <Form.Label>وضعیت دسته بندی</Form.Label>
                 <Form.Check
                   type="checkbox"
                   label="فعال "
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
+                  
                 />
               </Form.Group>
               <button className="btn-custom-submit " type="submit">
