@@ -3,7 +3,7 @@ import { Navbar, NavbarBrand } from "react-bootstrap";
 
 const Header = () => {
   return (
-    <Navbar bg="light" expand="lg" className="d-flex justify-content-between rounded">
+    <Navbar expand="lg" className="d-flex justify-content-between rounded dashboard-bg">
       <NavbarBrand>داشبورد</NavbarBrand>
     </Navbar>
   );
