@@ -1,5 +1,6 @@
 import "./styles/globals.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
+import GlobalToast from "@/app/components/ui/GlobalToast";
 
 export const metadata = {
   title: "Create Next App",
@@ -9,8 +10,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
-      <body >
+      <body>
         {children}
+        <GlobalToast />
       </body>
     </html>
   );

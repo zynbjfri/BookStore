@@ -80,9 +80,11 @@ body {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
   --hover-bg: #4c1d95;
+  --hover-bg-30: rgba(76, 29, 149,0.3);
   --active-color: #c47aee;
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
+  --highlight-text: #888;
 }
 
 .sidebar {
