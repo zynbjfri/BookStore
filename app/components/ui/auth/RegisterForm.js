@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import TextInput from "../../common/TextInput";
 import { toast } from "react-toastify";
+import { emailRegex, mobileRegex, nameRegex, passwordRegex, usernameRegex } from "@/app/utils/regex";
 
 const RegisterForm = () => {
   const [form, setForm] = useState({
@@ -14,13 +15,7 @@ const RegisterForm = () => {
     password: "",
     repassword: "",
   });
-  const regex = {
-    mobile: /^(\+98|0)?9\d{9}$/,
-    email: /^[\w.-]+@[a-zA-Z\d-]+\.[a-zA-Z]{2,}$/,
-    username: /^[a-zA-Z0-9_]{3,20}$/,
-    name: /^[آ-یءٔ\s]{2,30}$/,
-    password: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-  };
+
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
@@ -32,39 +27,35 @@ const RegisterForm = () => {
 
     // اعتبارسنجی
 
-    if (!form.mobile.trim() || !regex.mobile.test(form.mobile.trim())) {
+    if (!form.mobile.trim() || !mobileRegex.test(form.mobile.trim())) {
       toast.error("شماره موبایل وارد شده معتبر نیست.");
     }
 
-    if (!form.email.trim() || !regex.email.test(form.email.trim())) {
+    if (!form.email.trim() || !emailRegex.test(form.email.trim())) {
       toast.error(" ایمیل وارد شده معتبر نیست.");
     }
 
-    if (!form.username.trim() || !regex.username.test(form.username.trim())) {
+    if (!form.username.trim() || !usernameRegex.test(form.username.trim())) {
       toast.error(
         "نام کاربری باید بین ۳ تا ۲۰ کاراکتر و فقط شامل حروف انگلیسی، عدد و آندرلاین (_) باشد."
       );
     }
 
-    if (!form.firstname.trim() || !regex.name.test(form.firstname.trim())) {
+    if (!form.firstname.trim() || !nameRegex.test(form.firstname.trim())) {
       toast.error(
         "نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد."
       );
     }
-    if (!form.lastname.trim() || !regex.name.test(form.lastname.trim())) {
+    if (!form.lastname.trim() || !nameRegex.test(form.lastname.trim())) {
       toast.error(
         "نام خانوادگی باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد."
       );
     }
-    if (!form.password.trim() || !regex.password.test(form.password.trim())) {
+    if (!form.password.trim() || !passwordRegex.test(form.password.trim())) {
       toast.error(
         "رمز عبور باید حداقل ۸ کاراکتر، شامل حروف، عدد و یک کاراکتر خاص مانند !@#$ باشد."
       );
     }
-
-    // if (!name || name.trim().length < 3 || name.trim().length > 30) {
-    //   toast.error("نام و نام خانوادگی باید بین 3 تا 30 کاراکتر باشد.");
-    // }
 
     // if (Object.keys(errs).length === 0) {
     //   console.log("ارسال فرم:", form);
