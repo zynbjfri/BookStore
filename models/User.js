@@ -1,4 +1,9 @@
-import { emailRegex, mobileRegex, nameRegex, passwordRegex } from "@/app/utils/regex";
+import {
+  emailRegex,
+  mobileRegex,
+  nameRegex,
+  passwordRegex,
+} from "@/app/utils/regex";
 import mongoose from "mongoose";
 
 const UserSchema = new mongoose.Schema(
@@ -39,6 +44,14 @@ const UserSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "admin"],
       default: "user",
+    },
+    isAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    isActive: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }
