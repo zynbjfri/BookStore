@@ -3,6 +3,7 @@ import {
   mobileRegex,
   nameRegex,
   passwordRegex,
+  usernameRegex,
 } from "@/app/utils/regex";
 import mongoose from "mongoose";
 
@@ -14,6 +15,13 @@ const UserSchema = new mongoose.Schema(
       trim: true,
       unique: true,
       match: [emailRegex, "Email is invalid"],
+    },
+    username: {
+      type: String,
+      required: [true, "Username is required"],
+      trim: true,
+      unique: true,
+      match: [usernameRegex, "Username is invalid"],
     },
     firstname: {
       type: String,
@@ -44,10 +52,6 @@ const UserSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "admin"],
       default: "user",
-    },
-    isAdmin: {
-      type: Boolean,
-      default: false,
     },
     isActive: {
       type: Boolean,

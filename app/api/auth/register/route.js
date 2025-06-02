@@ -10,19 +10,19 @@ export async function POST(request) {
   
   const existingEmail = await User.findOne({ email });
   if (existingEmail) {
-    return new NextResponse({ message:"این ایمیل قبلاً ثبت شده است"}, { status: 400 });
+    return new Response(JSON.stringify({ message:"این ایمیل قبلاً ثبت شده است"}), { status: 400 });
   }
 
   const existingPhone = await User.findOne({ phoneNumber: mobile });
   if (existingPhone) {
-    return new NextResponse({ message:"این شماره موبایل قبلاً ثبت شده است"}, {
+    return new Response(JSON.stringify({ message:"این شماره موبایل قبلاً ثبت شده است"}), {
       status: 400,
     });
   }
 
   const existingUsername = await User.findOne({ username });
   if (existingUsername) {
-    return new NextResponse({ message: "این نام کاربری قبلاً ثبت شده است"}, {
+    return new Response(JSON.stringify({ message: "این نام کاربری قبلاً ثبت شده است"}), {
       status: 400,
     });
   }
@@ -39,8 +39,8 @@ export async function POST(request) {
   });
   try {
     await newUser.save();
-    return new NextResponse({ message: "ثبت نام انجام شد" }, { status: 201 });
+    return new Response(JSON.stringify({ message: "ثبت نام انجام شد" }), { status: 201 });
   } catch (err) {
-    return new NextResponse({ message: "خطا در ثبت نام" }, { status: 500 });
+    return new Response(JSON.stringify({ message: "خطا در ثبت نام" }), { status: 500 });
   }
 }

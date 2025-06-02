@@ -2,13 +2,19 @@
 import React, { useState } from "react";
 import TextInput from "../../common/TextInput";
 import { toast } from "react-toastify";
-import { emailRegex, mobileRegex, nameRegex, passwordRegex, usernameRegex } from "@/app/utils/regex";
+import {
+  emailRegex,
+  mobileRegex,
+  nameRegex,
+  passwordRegex,
+  usernameRegex,
+} from "@/app/utils/regex";
+import { useRouter } from "next/navigation";
 
 const RegisterForm = () => {
   const [form, setForm] = useState({
     email: "",
     mobile: "",
-    password: "",
     username: "",
     firstname: "",
     lastname: "",
@@ -17,49 +23,76 @@ const RegisterForm = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const router = useRouter();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // اعتبارسنجی
+    const newErrors = {};
 
     if (!form.mobile.trim() || !mobileRegex.test(form.mobile.trim())) {
-      toast.error("شماره موبایل وارد شده معتبر نیست.");
+      newErrors.mobile = "شماره موبایل وارد شده معتبر نیست.";
     }
 
     if (!form.email.trim() || !emailRegex.test(form.email.trim())) {
-      toast.error(" ایمیل وارد شده معتبر نیست.");
+      newErrors.email = "ایمیل وارد شده معتبر نیست.";
     }
 
     if (!form.username.trim() || !usernameRegex.test(form.username.trim())) {
-      toast.error(
-        "نام کاربری باید بین ۳ تا ۲۰ کاراکتر و فقط شامل حروف انگلیسی، عدد و آندرلاین (_) باشد."
-      );
+      newErrors.username =
+        "نام کاربری باید بین ۳ تا ۲۰ کاراکتر و فقط شامل حروف انگلیسی، عدد و آندرلاین (_) باشد.";
     }
 
     if (!form.firstname.trim() || !nameRegex.test(form.firstname.trim())) {
-      toast.error(
-        "نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد."
-      );
-    }
-    if (!form.lastname.trim() || !nameRegex.test(form.lastname.trim())) {
-      toast.error(
-        "نام خانوادگی باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد."
-      );
-    }
-    if (!form.password.trim() || !passwordRegex.test(form.password.trim())) {
-      toast.error(
-        "رمز عبور باید حداقل ۸ کاراکتر، شامل حروف، عدد و یک کاراکتر خاص مانند !@#$ باشد."
-      );
+      newErrors.firstname =
+        "نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد.";
     }
 
-    // if (Object.keys(errs).length === 0) {
-    //   console.log("ارسال فرم:", form);
-    // }
+    if (!form.lastname.trim() || !nameRegex.test(form.lastname.trim())) {
+      newErrors.lastname =
+        "نام خانوادگی باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد.";
+    }
+
+    if (!form.password.trim() || !passwordRegex.test(form.password.trim())) {
+      newErrors.password =
+        "رمز عبور باید حداقل ۸ کاراکتر، شامل حروف، عدد و یک کاراکتر خاص مانند !@#$ باشد.";
+    }
+
+    if (form.password !== form.repassword) {
+      newErrors.repassword = "رمز عبور و تکرار آن یکسان نیستند.";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      try {
+        const res = await fetch("http://localhost:3000/api/auth/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(form),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          toast.success("ثبت‌ نام با موفقیت انجام شد.");
+          router.push("/auth/otp");
+        } else {
+          toast.error(data.message || "خطا در ثبت‌ نام");
+        }
+      } catch (err) {
+        toast.error("خطا در اتصال به سرور");
+        console.error(err);
+      }
+    } else {
+      return;
+    }
   };
 
   return (
@@ -135,12 +168,14 @@ const RegisterForm = () => {
           required
           wrapperClassName="col-6"
         />
-        <button type="submit" className="btn-custom-add d-block w-50 mt-5 mx-auto">
+        <button
+          type="submit"
+          className="btn-custom-add d-block w-50 mt-5 mx-auto"
+        >
           ثبت نام
         </button>
       </form>
     </div>
   );
 };
-
 export default RegisterForm;
