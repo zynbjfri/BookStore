@@ -1,10 +1,9 @@
 import connectToDatabase from "@/app/lib/db";
 import User from "@/models/User";
-import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
 export async function POST(request) {
-  const { email, mobile, username, firstname, lastname, password } =
+  const { email, phoneNumber, username, firstname, lastname, password } =
     await request.json();
   await connectToDatabase();
   
@@ -13,7 +12,7 @@ export async function POST(request) {
     return new Response(JSON.stringify({ message:"این ایمیل قبلاً ثبت شده است"}), { status: 400 });
   }
 
-  const existingPhone = await User.findOne({ phoneNumber: mobile });
+  const existingPhone = await User.findOne({ phoneNumber });
   if (existingPhone) {
     return new Response(JSON.stringify({ message:"این شماره موبایل قبلاً ثبت شده است"}), {
       status: 400,
@@ -31,7 +30,7 @@ export async function POST(request) {
 
   const newUser = new User({
     email,
-    phoneNumber: mobile,
+    phoneNumber,
     username,
     firstname,
     lastname,

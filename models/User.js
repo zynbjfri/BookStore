@@ -1,6 +1,6 @@
 import {
   emailRegex,
-  mobileRegex,
+  phoneNumberRegex,
   nameRegex,
   passwordRegex,
   usernameRegex,
@@ -45,7 +45,7 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: [true, "Phone number is required"],
       trim: true,
-      match: [mobileRegex, "Phone number is invalid"],
+      match: [phoneNumberRegex, "Phone number is invalid"],
       unique: true,
     },
     role: {

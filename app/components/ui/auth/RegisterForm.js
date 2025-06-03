@@ -4,7 +4,7 @@ import TextInput from "../../common/TextInput";
 import { toast } from "react-toastify";
 import {
   emailRegex,
-  mobileRegex,
+  phoneNumberRegex,
   nameRegex,
   passwordRegex,
   usernameRegex,
@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 const RegisterForm = () => {
   const [form, setForm] = useState({
     email: "",
-    mobile: "",
+    phoneNumber: "",
     username: "",
     firstname: "",
     lastname: "",
@@ -34,8 +34,8 @@ const RegisterForm = () => {
 
     const newErrors = {};
 
-    if (!form.mobile.trim() || !mobileRegex.test(form.mobile.trim())) {
-      newErrors.mobile = "شماره موبایل وارد شده معتبر نیست.";
+    if (!form.phoneNumber.trim() || !phoneNumberRegex.test(form.phoneNumber.trim())) {
+      newErrors.phoneNumber = "شماره موبایل وارد شده معتبر نیست.";
     }
 
     if (!form.email.trim() || !emailRegex.test(form.email.trim())) {
@@ -81,8 +81,19 @@ const RegisterForm = () => {
         const data = await res.json();
 
         if (res.ok) {
+          await fetch("/api/auth/send-otp", {
+            method: "POST",
+            headers: {
+               "Content-Type": "application/json" 
+              },
+            body: JSON.stringify({
+              phoneNumber: form.phoneNumber,
+              type: "register",
+            }),
+          });
+
           toast.success("ثبت‌ نام با موفقیت انجام شد.");
-          router.push("/auth/otp");
+          router.push(`/auth/otp?phoneNumber=${form.phoneNumber}&type=register`);
         } else {
           toast.error(data.message || "خطا در ثبت‌ نام");
         }
@@ -110,11 +121,11 @@ const RegisterForm = () => {
         />
         <TextInput
           label="شماره موبایل"
-          name="mobile"
+          name="phoneNumber"
           type="tel"
-          value={form.mobile}
+          value={form.phoneNumber}
           onChange={handleChange}
-          error={errors.mobile}
+          error={errors.phoneNumber}
           required
           wrapperClassName="col-6"
         />

@@ -1,4 +1,4 @@
-export const mobileRegex = /^(\+98|0)?9\d{9}$/;
+export const phoneNumberRegex = /^(\+98|0)?9\d{9}$/;
 export const emailRegex = /^[\w.-]+@[a-zA-Z\d-]+\.[a-zA-Z]{2,}$/;
 export const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
 export const nameRegex = /^[آ-یءٔ\s]{2,30}$/;
