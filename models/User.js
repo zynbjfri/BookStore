@@ -39,7 +39,6 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password is required"],
       trim: true,
-      match: [passwordRegex, "Password is invalid"],
     },
     phoneNumber: {
       type: String,

@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState } from "react";
 import TextInput from "../../common/TextInput";
 import { toast } from "react-toastify";
@@ -21,20 +22,21 @@ const RegisterForm = () => {
     password: "",
     repassword: "",
   });
-
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const router = useRouter();
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const validateForm = () => {
     const newErrors = {};
 
-    if (!form.phoneNumber.trim() || !phoneNumberRegex.test(form.phoneNumber.trim())) {
+    if (
+      !form.phoneNumber.trim() ||
+      !phoneNumberRegex.test(form.phoneNumber.trim())
+    ) {
       newErrors.phoneNumber = "شماره موبایل وارد شده معتبر نیست.";
     }
 
@@ -67,42 +69,40 @@ const RegisterForm = () => {
     }
 
     setErrors(newErrors);
+    return newErrors;
+  };
 
-    if (Object.keys(newErrors).length === 0) {
-      try {
-        const res = await fetch("http://localhost:3000/api/auth/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(form),
-        });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    const newErrors = validateForm();
 
-        const data = await res.json();
-
-        if (res.ok) {
-          await fetch("/api/auth/send-otp", {
-            method: "POST",
-            headers: {
-               "Content-Type": "application/json" 
-              },
-            body: JSON.stringify({
-              phoneNumber: form.phoneNumber,
-              type: "register",
-            }),
-          });
-
-          toast.success("ثبت‌ نام با موفقیت انجام شد.");
-          router.push(`/auth/otp?phoneNumber=${form.phoneNumber}&type=register`);
-        } else {
-          toast.error(data.message || "خطا در ثبت‌ نام");
-        }
-      } catch (err) {
-        toast.error("خطا در اتصال به سرور");
-        console.error(err);
-      }
-    } else {
+    if (Object.keys(newErrors).length > 0) {
+      setLoading(false);
       return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:3000/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        toast.success(data.message || "ثبت‌ نام با موفقیت انجام شد.");
+        router.push(`/auth/otp?phoneNumber=${form.phoneNumber}&type=register`);
+      } else {
+        toast.error(data.message || "خطا در ثبت‌ نام");
+      }
+    } catch (err) {
+      toast.error("خطا در اتصال به سرور");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -179,14 +179,17 @@ const RegisterForm = () => {
           required
           wrapperClassName="col-6"
         />
+
         <button
           type="submit"
           className="btn-custom-add d-block w-50 mt-5 mx-auto"
+          disabled={loading}
         >
-          ثبت نام
+          {loading ? "در حال ثبت‌نام..." : "ثبت نام"}
         </button>
       </form>
     </div>
   );
 };
+
 export default RegisterForm;
