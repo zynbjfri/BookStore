@@ -43,7 +43,7 @@ const Tags = () => {
   return (
     <Container fluid>
       <Row>
-        <Col md={3} className="vh-100">
+        <Col md={3} >
           <Sidebar />
         </Col>
         <Col md={9}>

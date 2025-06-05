@@ -3,6 +3,7 @@ const CategorySchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
+    unique: true,
     trim: true,
     minlength: [3, 'نام دسته‌بندی باید حداقل ۳ کاراکتر باشد'],
     maxlength: [30, 'نام دسته‌بندی نمی‌تواند بیش از ۳۰ کاراکتر باشد']

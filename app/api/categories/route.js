@@ -3,7 +3,7 @@ import Category from "@/models/Category";
 
 export async function GET(request) {
   await connectToDatabase();
-  const categories = await Category.find({});
+  const categories = await Category.find({}).sort({ name: 1 });
   return new Response(JSON.stringify(categories), { status: 200 });
 }
 
