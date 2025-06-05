@@ -3,7 +3,7 @@ import Header from "@/app/components/ui/Header";
 import Sidebar from "@/app/components/ui/Sidebar";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
+import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 
 const AddProduct = () => {
   const [name, setName] = useState("");
