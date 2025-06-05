@@ -70,8 +70,12 @@
   font-display: swap;
 }
 
-body {
+body , html {
   font-family: Vazirmatn, sans-serif !important;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+
 }
 .vh-100 {
   min-height: 100vh;
@@ -84,14 +88,15 @@ body {
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
 }
-
 .sidebar {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
   width: 240px;
-  min-height: 100vh;
+  height: 100%;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
+  box-sizing: border-box
+
 }
 
 .sidebar a {
@@ -203,6 +208,7 @@ body {
   background-color: #f3e8ff !important;
   color: #333 !important;
 }
+
 .btn-custom-submit {
   background-color: #270a4c;
   color: var(--text-color);
@@ -214,4 +220,14 @@ body {
   border-radius: 4px;
   font-size: 1rem;
   padding: 5px 12px;
+}
+
+.custom-table th,
+.custom-table td , tr{
+  font-size: 0.75rem;      
+  white-space: nowrap;     
+  overflow: hidden;        
+  text-overflow: ellipsis;
+  text-align: center;      
+  vertical-align: middle;  
 }

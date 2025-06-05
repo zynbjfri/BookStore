@@ -7,34 +7,21 @@ const ProductSchema = new mongoose.Schema(
       required: [true, "نام محصول الزامی است"],
       trim: true,
       minlength: [3, "نام محصول باید حداقل ۳ حرف باشد"],
-      maxlength: [100, "نام محصول نباید بیشتر از ۱۰۰ حرف باشد"],
+      maxlength: [50, "نام محصول نباید بیشتر از ۵۰ حرف باشد"],
     },
     imageUrl: {
       type: String,
-      required: [true, "آدرس تصویر محصول الزامی است"],
-      trim: true,
-      validate: {
-        validator: function (v) {
-          return /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)$/i.test(v);
-        },
-        message: "فرمت آدرس تصویر معتبر نیست (jpg، png، ...)",
-      },
+      required: [true, "آدرس تصویر محصول الزامی است"], 
     },
     fileUrl: {
       type: String,
       required: [true, "آدرس فایل محصول الزامی است"],
       trim: true,
-      validate: {
-        validator: function (v) {
-          return /^https?:\/\/.+\.(pdf|zip)$/i.test(v);
-        },
-        message: "فقط فایل‌های PDF یا ZIP مجاز هستند",
-      },
     },
     description: {
       type: String,
       required: [true, "توضیحات محصول الزامی است"],
-      minlength: [10, "توضیحات باید حداقل ۱۰ حرف باشد"],
+      minlength: [3, "توضیحات باید حداقل ۳ حرف باشد"],
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -59,13 +46,9 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    saleStatus: {
-      type: String,
-      enum: {
-        values: ["available", "sold_out", "coming_soon"],
-        message: "وضعیت فروش معتبر نیست",
-      },
-      default: "available",
+    saleStatus: { 
+      type: Boolean,
+      default: true,
     },
     price: {
       type: Number,
@@ -78,9 +61,9 @@ const ProductSchema = new mongoose.Schema(
       min: [0, "قیمت تخفیفی نمی‌تواند منفی باشد"],
       validate: {
         validator: function (value) {
-          return value == null || value <= this.price;
+              return value == null || value === 0 || value <= this.price;
         },
-        message: "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد",
+        message: "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
       },
     },
   },
