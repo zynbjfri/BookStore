@@ -78,7 +78,7 @@ const OtpForm = () => {
   };
 
   return (
-    <div className="col-8">
+    <div className="col-4">
       <form onSubmit={handleSubmit} className="row">
         <TextInput
           label="شماره موبایل"
