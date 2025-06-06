@@ -231,3 +231,8 @@ body , html {
   text-align: center;      
   vertical-align: middle;  
 }
+
+body.dark-mode {
+  background-color: #121212;
+  color: #f0f0f0;
+}
