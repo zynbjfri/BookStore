@@ -50,8 +50,8 @@ const AddCategory = () => {
   };
   return (
     <Container fluid>
-      <Row>
-        <Col md={3} className="vh-100">
+      <Row className="vh-100">
+        <Col md={3} className="p-0">
           <Sidebar />
         </Col>
         <Col md={9}>
