@@ -167,15 +167,6 @@ body , html {
 }
 .btn-custom-edit {
   background-color: #62499c;
-  color: var(--text-color);
-  border: none;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  padding: 3px 6px;
 }
 
 .btn-custom-edit:hover {
@@ -184,26 +175,41 @@ body , html {
 
 .btn-custom-delete {
   background-color: #d63031;
-  color: var(--text-color);
-  border: none;
-  transition: all 0.3s ease;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  font-size: 0.7rem;
-  padding: 3px 6px;
-  gap: 5px;
 }
 
 .btn-custom-delete:hover {
   background-color: #b71e1e;
 }
-
-.btn-group-inline {
-  display: inline-flex;
-  gap: 5px;
+.btn-custom-file {
+  background-color: #d67cfd;
 }
 
+.btn-custom-file:hover {
+  background-color: #ecc9fb;
+}
+.btn-custom-edit,
+.btn-custom-delete,
+.btn-custom-file {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+  border: none;
+  padding: 3px 6px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+}
+
+.btn-group{
+  
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+
+}
 .custom-thead {
   background-color: #f3e8ff !important;
   color: #333 !important;

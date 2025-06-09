@@ -1,7 +1,10 @@
-import React from 'react';
-import { Col, Container, Row } from 'react-bootstrap';
-import Sidebar from '../components/ui/Sidebar';
-import Header from '../components/ui/Header';
+"use client";
+import React from "react";
+import { Col, Container, Row, Card } from "react-bootstrap";
+import Sidebar from "../components/ui/Sidebar";
+import Header from "../components/ui/Header";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
 
 const AdminDashboard = () => {
   const usersChartOptions = {
