@@ -4,6 +4,7 @@ import TextInput from "../../common/TextInput";
 import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { otpRegex, phoneNumberRegex } from "@/app/utils/regex";
+import { signIn } from "next-auth/react";
 
 const OtpForm = () => {
   const [form, setForm] = useState({ phoneNumber: "", otpCode: "" });
@@ -16,6 +17,7 @@ const OtpForm = () => {
 
   useEffect(() => {
     const phone = searchParams.get("phoneNumber");
+    console.log(phone);
     if (phone) {
       setForm((prev) => ({ ...prev, phoneNumber: phone }));
       setIsPhoneDisabled(true);
@@ -63,8 +65,12 @@ const OtpForm = () => {
 
       if (res.ok) {
         toast.success("تأیید با موفقیت انجام شد.");
-        setTimeout(() => router.push("/"), 2000);
-        return () => clearTimeout(timeout);
+        const result = await signIn("credentials", {
+          identifier: form.phoneNumber,
+          otpCode: form.otpCode,
+          redirect: false,
+        });
+
       } else {
         toast.error(data.message || "خطا در تایید کد");
         setErrors({ otpCode: data.message });

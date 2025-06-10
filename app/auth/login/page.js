@@ -10,14 +10,14 @@ const Login = () => {
       <LoginForm />
       <div className="my-3 or-text">یا</div>
       <div className="otp-link">
-        <Link href="/auth/otp"></Link>
+        <Link href="/auth/otp">ورود با رمز یکبار مصرف</Link>
       </div>
       <hr className="my-4" />
       <div>
-        حساب کاربری نداری ؟ <Link href="/auth/login">ورود</Link>
+        حساب کاربری ندارید ؟ <Link href="/auth/register">ثبت نام</Link>
       </div>
       <div className="mt-4">
-        برای مشاهده قوانین استفاده از طاقچه کلیک کنید.
+        برای مشاهده قوانین استفاده از کتابکده کلیک کنید.
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
-import Tag from "@/models/Tag";
+import Tag from "@/app/models/Tag";
 
 export async function GET(request) {
   await connectToDatabase();

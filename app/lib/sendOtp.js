@@ -1,5 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
-import Otp from "@/models/Otp";
+import Otp from "@/app/models/Otp";
 import crypto from "crypto";
 
 export default async function sendOtp(phoneNumber, type) {
@@ -7,11 +7,10 @@ export default async function sendOtp(phoneNumber, type) {
     await connectToDatabase();
 
     const otpCode = crypto.randomInt(100000, 999999).toString();
-
-  // نوع کد: 1 = ثبت‌نام، 2 = ورود، 3 = فعال‌سازی مجدد
-  const kind = type === "register" ? 1 : type === "login" ? 2 : 3;
+    // نوع کد: 1 = ثبت‌نام، 2 = ورود، 3 = فعال‌سازی مجدد
+    const kind = type === "register" ? 1 : type === "login" ? 2 : 3;
     await Otp.deleteMany({ phoneNumber, kind });
-
+  console.log(kind)
     await Otp.create({
       phoneNumber,
       code: otpCode,
@@ -23,6 +22,7 @@ export default async function sendOtp(phoneNumber, type) {
 
     return { success: true, message: "کد تایید برای شما ارسال شد." };
   } catch (err) {
+    console.log(err)
     return { success: false, message: err.message || "خطای سرور" };
   }
 }

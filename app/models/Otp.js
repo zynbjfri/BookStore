@@ -6,7 +6,6 @@ const OtpSchema = new mongoose.Schema(
       type: String,
       required: [true, "phoneNumber is required"],
       trim: true,
-      unique: true,
     },
     code: {
       type: String,

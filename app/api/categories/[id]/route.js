@@ -1,5 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
-import Category from "@/models/Category";
+import Category from "@/app/models/Category";
 
 export async function GET(request, { params }) {
   await connectToDatabase();

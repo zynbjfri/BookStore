@@ -1,7 +1,7 @@
 import connectToDatabase from "@/app/lib/db";
 import { otpRegex, phoneNumberRegex } from "@/app/utils/regex";
-import Otp from "@/models/Otp";
-import User from "@/models/User";
+import Otp from "@/app/models/Otp";
+import User from "@/app/models/User";
 
 export async function POST(request) {
   await connectToDatabase();
@@ -50,8 +50,8 @@ export async function POST(request) {
     } else if (type === "login") {
       // لاگین با OTP
       // می‌تونی JWT صادر کنی یا وضعیت لاگین رو ست کنی
-    } else if (type === "reactivate") {
-      // فعال‌سازی مجدد
+    } else if (type === "activate") {
+      // فعال‌سازی 
       await User.findOneAndUpdate({ phoneNumber }, { isActive: true });
     } else {
       return new Response(
@@ -62,7 +62,7 @@ export async function POST(request) {
       );
     }
 
-    await Otp.deleteOne({ _id: otp._id });
+    // await Otp.deleteOne({ _id: otp._id });
 
     return new Response(
       JSON.stringify({ message: "کد وارد شده صحیح می‌باشد" }),
