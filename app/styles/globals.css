@@ -70,12 +70,12 @@
   font-display: swap;
 }
 
-body , html {
+body,
+html {
   font-family: Vazirmatn, sans-serif !important;
   height: 100%;
   margin: 0;
   padding: 0;
-
 }
 .vh-100 {
   min-height: 100vh;
@@ -95,8 +95,7 @@ body , html {
   height: 100%;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
-  box-sizing: border-box
-
+  box-sizing: border-box;
 }
 
 .sidebar a {
@@ -113,7 +112,6 @@ body , html {
 .sidebar a:hover,
 .sidebar a.active {
   background-color: var(--hover-bg);
-
 }
 
 .sidebar a svg {
@@ -181,7 +179,7 @@ body , html {
   background-color: #b71e1e;
 }
 .btn-custom-file {
-  background-color: #d67cfd;
+  background-color: #e09cfd;
 }
 
 .btn-custom-file:hover {
@@ -203,13 +201,16 @@ body , html {
   height: 28px;
 }
 
-.btn-group{
-  
+.action-buttons {
   display: flex;
   justify-content: center;
   gap: 0.25rem;
-
 }
+.btn-group-inline {
+  display: inline-flex;
+  gap: 5px;
+}
+
 .custom-thead {
   background-color: #f3e8ff !important;
   color: #333 !important;
@@ -229,11 +230,12 @@ body , html {
 }
 
 .custom-table th,
-.custom-table td , tr{
-  font-size: 0.75rem;      
-  white-space: nowrap;     
-  overflow: hidden;        
+.custom-table td,
+tr {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
-  text-align: center;      
-  vertical-align: middle;  
+  text-align: center;
+  vertical-align: middle;
 }

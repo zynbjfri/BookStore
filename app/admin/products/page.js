@@ -181,9 +181,8 @@ const Products = () => {
                       <td>{product.description?.substring(0, 30) || "-"}...</td>
 
                       <td>
-                        <div className="btn-group">
-
-                          <Link href={`/admin/products/files/${product._id}`}>
+                        <div className="action-buttons">
+                          <Link href={`/admin/products/${product._id}/files`}>
                             <button size="sm" className="btn-custom-file">
                               <AiOutlinePaperClip />
                             </button>
