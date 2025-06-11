@@ -4,10 +4,18 @@ import Otp from "@/app/models/Otp";
 import User from "@/app/models/User";
 
 export async function POST(request) {
+  const validTypes = ["register", "login", "activate"];
+
   await connectToDatabase();
 
   try {
     const { phoneNumber, otpCode, type } = await request.json();
+    if (!validTypes.includes(type)) {
+      return Response.json(
+        { message: "نوع درخواست نامعتبر است" },
+        { status: 400 }
+      );
+    }
 
     if (!phoneNumber || !otpCode || !type) {
       return new Response(
@@ -46,19 +54,18 @@ export async function POST(request) {
 
     // اجرای عملیات بر اساس نوع درخواست
     if (type === "register") {
+      // فعال‌سازی
       await User.findOneAndUpdate({ phoneNumber }, { isActive: true });
     } else if (type === "login") {
       // لاگین با OTP
-      // می‌تونی JWT صادر کنی یا وضعیت لاگین رو ست کنی
+      await User.findOneAndUpdate({ phoneNumber }, { isActive: true });
     } else if (type === "activate") {
-      // فعال‌سازی 
+      // فعال‌سازی
       await User.findOneAndUpdate({ phoneNumber }, { isActive: true });
     } else {
-      return new Response(
-        JSON.stringify({ message: "نوع درخواست نامعتبر است" }),
-        {
-          status: 400,
-        }
+      return Response.json(
+        { message: "کد وارد شده منقضی شده است" },
+        { status: 400 }
       );
     }
 

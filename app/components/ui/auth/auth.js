@@ -10,7 +10,7 @@ export default function authWrapper({ children }) {
   useEffect(
     () => {
       if (status === "authenticated") {
-        router.push("/auth/login");
+        router.push("/");
       }
     },
     [ status, router]

@@ -10,7 +10,7 @@ const Login = () => {
       <LoginForm />
       <div className="my-3 or-text">یا</div>
       <div className="otp-link">
-        <Link href="/auth/otp">ورود با رمز یکبار مصرف</Link>
+        <Link href="/auth/otp?type=login">ورود با رمز یکبار مصرف</Link>
       </div>
       <hr className="my-4" />
       <div>

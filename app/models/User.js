@@ -2,7 +2,6 @@ import {
   emailRegex,
   phoneNumberRegex,
   nameRegex,
-  passwordRegex,
   usernameRegex,
 } from "@/app/utils/regex";
 import mongoose from "mongoose";

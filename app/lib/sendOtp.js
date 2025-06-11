@@ -5,7 +5,7 @@ import crypto from "crypto";
 export default async function sendOtp(phoneNumber, type) {
   try {
     await connectToDatabase();
-
+console.log(phoneNumber, type)
     const otpCode = crypto.randomInt(100000, 999999).toString();
     // نوع کد: 1 = ثبت‌نام، 2 = ورود، 3 = فعال‌سازی مجدد
     const kind = type === "register" ? 1 : type === "login" ? 2 : 3;

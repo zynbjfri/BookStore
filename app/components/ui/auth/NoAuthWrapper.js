@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
-export default function noAuthWrapper({children}) {
+export default function NoAuthWrapper({children}) {
   const { data: session, status } = useSession();
   const router = useRouter();
 

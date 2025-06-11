@@ -11,15 +11,16 @@ const OtpForm = () => {
   const [isPhoneDisabled, setIsPhoneDisabled] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState("otp");
 
   const searchParams = useSearchParams();
   const router = useRouter();
 
   useEffect(() => {
     const phone = searchParams.get("phoneNumber");
-    console.log(phone);
     if (phone) {
       setForm((prev) => ({ ...prev, phoneNumber: phone }));
+      setStep("phone");
       setIsPhoneDisabled(true);
     }
   }, [searchParams]);
@@ -27,6 +28,40 @@ const OtpForm = () => {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
+  };
+
+  const handleSendOtp = async () => {
+    setLoading(true);
+    setErrors({});
+    const phoneNumber = form.phoneNumber.trim();
+
+    if (!phoneNumber || !phoneNumberRegex.test(phoneNumber)) {
+      setErrors({ phoneNumber: "شماره موبایل معتبر نیست." });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneNumber, type: "login" }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        toast.success("کد تایید ارسال شد.");
+        setStep("phone");
+      } else {
+        toast.error(data.message || "خطا در ارسال کد");
+      }
+    } catch (err) {
+      toast.error("خطای سرور");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -70,7 +105,6 @@ const OtpForm = () => {
           otpCode: form.otpCode,
           redirect: false,
         });
-
       } else {
         toast.error(data.message || "خطا در تایید کد");
         setErrors({ otpCode: data.message });
@@ -95,26 +129,40 @@ const OtpForm = () => {
           error={errors.phoneNumber}
           required
           wrapperClassName="col-12"
-          disabled={isPhoneDisabled}
-        />
-        <TextInput
-          label="کد تایید"
-          name="otpCode"
-          type="text"
-          value={form.otpCode}
-          onChange={handleChange}
-          error={errors.otpCode}
-          required
-          wrapperClassName="col-12"
+          disabled={isPhoneDisabled || step === "phone"}
         />
 
-        <button
-          type="submit"
-          className="btn-custom-add d-block w-50 mt-5 mx-auto"
-          disabled={loading}
-        >
-          {loading ? "در حال ارسال..." : "تایید کد"}
-        </button>
+        {step === "phone" && (
+          <TextInput
+            label="کد تایید"
+            name="otpCode"
+            type="text"
+            value={form.otpCode}
+            onChange={handleChange}
+            error={errors.otpCode}
+            required
+            wrapperClassName="col-12"
+          />
+        )}
+
+        {step === "phone" ? (
+          <button
+            type="submit"
+            className="btn-custom-add d-block w-50 mt-5 mx-auto"
+            disabled={loading}
+          >
+            {loading ? "در حال ارسال..." : "تایید کد"}
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="btn-custom-add d-block w-50 mt-5 mx-auto"
+            disabled={loading}
+            onClick={handleSendOtp}
+          >
+            {loading ? "در حال ارسال کد تایید..." : "ارسال کد تایید"}
+          </button>
+        )}
       </form>
     </div>
   );

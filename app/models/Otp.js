@@ -15,7 +15,8 @@ const OtpSchema = new mongoose.Schema(
       type: Number,
       required: [true, "kind is required"],
       default: 1,
-      comment: "1 for register, 2 for login",
+      enum: [1, 2,3],
+      comment: "1 for register, 2 for login ,3 for activate",
     },
     expiresAt: {
       type: Date,
