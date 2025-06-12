@@ -32,10 +32,10 @@ const ProductFiles = () => {
       const res = await fetch(`/api/productFiles?productId=${id}`);
       if (!res.ok) throw new Error("خطا در دریافت فایل‌ها");
       const data = await res.json();
-  
+
       // فایل اصلی اگر از قبل در لیست نیست، فقط یک بار اضافه شود
       const hasMainFile = data.some((f) => f.fileUrl === productData?.fileUrl);
-  
+
       const allFiles = hasMainFile
         ? data
         : [
@@ -46,13 +46,13 @@ const ProductFiles = () => {
             },
             ...data,
           ];
-  
+
       // حذف فایل‌های تکراری بر اساس fileUrl
       const uniqueFiles = allFiles.filter(
         (f, index, self) =>
           self.findIndex((x) => x.fileUrl === f.fileUrl) === index
       );
-  
+
       setFiles(uniqueFiles);
       return uniqueFiles;
     } catch (err) {
@@ -61,7 +61,6 @@ const ProductFiles = () => {
       setLoading(false);
     }
   };
-  
 
   useEffect(() => {
     const init = async () => {
