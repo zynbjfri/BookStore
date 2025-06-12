@@ -6,6 +6,6 @@ export async function POST(request) {
   const result = await sendOtp(phoneNumber, type);
 
   return new Response(JSON.stringify({ message: result.message }), {
-    status: result.success ? 200 : 500,
+    status: result.success ? 200 : 400,
   });
 }

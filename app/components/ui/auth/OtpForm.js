@@ -12,6 +12,7 @@ const OtpForm = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState("otp");
+  const [resendTimer, setResendTimer] = useState(0);
 
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -25,13 +26,20 @@ const OtpForm = () => {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const timer = setTimeout(() => setResendTimer((t) => t - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendTimer]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
   };
 
-  const handleSendOtp = async () => {
-    setLoading(true);
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
     setErrors({});
     const phoneNumber = form.phoneNumber.trim();
 
@@ -53,6 +61,7 @@ const OtpForm = () => {
       if (res.ok) {
         toast.success("کد تایید ارسال شد.");
         setStep("phone");
+        setResendTimer(120);
       } else {
         toast.error(data.message || "خطا در ارسال کد");
       }
@@ -79,8 +88,8 @@ const OtpForm = () => {
     if (!form.otpCode.trim() || !otpRegex.test(form.otpCode.trim())) {
       newErrors.otpCode = "کد تأیید یک عدد ۶ رقمی باشد";
     }
-    setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       setLoading(false);
       return;
     }
@@ -92,7 +101,7 @@ const OtpForm = () => {
         body: JSON.stringify({
           phoneNumber: form.phoneNumber,
           otpCode: form.otpCode,
-          type: searchParams.get("type"),
+          type: searchParams.get("type") || "login",
         }),
       });
 
@@ -100,7 +109,7 @@ const OtpForm = () => {
 
       if (res.ok) {
         toast.success("تأیید با موفقیت انجام شد.");
-        const result = await signIn("credentials", {
+        await signIn("credentials", {
           identifier: form.phoneNumber,
           otpCode: form.otpCode,
           redirect: false,
@@ -146,17 +155,29 @@ const OtpForm = () => {
         )}
 
         {step === "phone" ? (
-          <button
-            type="submit"
-            className="btn-custom-add d-block w-50 mt-5 mx-auto"
-            disabled={loading}
-          >
-            {loading ? "در حال ارسال..." : "تایید کد"}
-          </button>
+          <div className="d-flex flex-column">
+            <button
+              type="submit"
+              className="btn-custom-add d-block w-50 mt-5 mx-auto"
+              disabled={loading}
+            >
+              {loading ? "در حال ارسال..." : "تایید کد"}
+            </button>
+            <button
+              type="button"
+              className="btn-custom-add d-block w-50 mt-2 mx-auto"
+              disabled={loading || resendTimer > 0}
+              onClick={handleSendOtp}
+            >
+              {resendTimer > 0
+                ? `ارسال مجدد (${resendTimer})`
+                : "ارسال مجدد کد"}
+            </button>
+          </div>
         ) : (
           <button
             type="submit"
-            className="btn-custom-add d-block w-50 mt-5 mx-auto"
+            className="btn-custom-add d-block w-50 mt-4 mx-auto"
             disabled={loading}
             onClick={handleSendOtp}
           >

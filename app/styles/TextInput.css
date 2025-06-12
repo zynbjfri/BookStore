@@ -10,7 +10,7 @@
 .styled-input label {
   position: absolute;
   font-size: 14px;
-  right: 1.5rem;
+  right: 0.9rem;
   top: 50%;
   transform: translateY(-50%);
   color: #6c757d;

@@ -12,14 +12,11 @@ export default function TextInput({
   error,
   inputClassName = "",
   wrapperClassName = "",
-    disabled = false,
-
+  disabled = false,
 }) {
   return (
-    <>
-      <Col
-        className={`form-group position-relative styled-input mt-3 ${wrapperClassName}`}
-      >
+    <Col className={`${wrapperClassName}`}>
+      <div className="form-group position-relative mt-3 styled-input">
         <input
           type={type}
           name={name}
@@ -32,12 +29,11 @@ export default function TextInput({
           placeholder=" "
           // required={required}
           autoComplete="off"
-            disabled = { disabled }
-
+          disabled={disabled}
         />
         <label htmlFor={name}>{label}</label>
-      </Col>
+      </div>
       {error && <div className="invalid-feedback d-block">{error}</div>}
-    </>
+    </Col>
   );
 }

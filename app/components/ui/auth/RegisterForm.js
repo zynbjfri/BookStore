@@ -28,6 +28,7 @@ const RegisterForm = () => {
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setErrors((prev) => ({ ...prev, [e.target.name]: "" }));
   };
 
   const validateForm = () => {
@@ -67,8 +68,6 @@ const RegisterForm = () => {
     if (form.password !== form.repassword) {
       newErrors.repassword = "رمز عبور و تکرار آن یکسان نیستند.";
     }
-
-    setErrors(newErrors);
     return newErrors;
   };
 
@@ -78,6 +77,7 @@ const RegisterForm = () => {
     const newErrors = validateForm();
 
     if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       setLoading(false);
       return;
     }
@@ -94,10 +94,10 @@ const RegisterForm = () => {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success(data.message || "ثبت‌ نام با موفقیت انجام شد.");
+        toast.success("ثبت‌ نام با موفقیت انجام شد.");
         router.push(`/auth/otp?phoneNumber=${form.phoneNumber}&type=register`);
       } else {
-        toast.error(data.message || "خطا در ثبت‌ نام");
+        toast.error("خطا در ثبت‌ نام");
       }
     } catch (err) {
       toast.error("خطا در اتصال به سرور");

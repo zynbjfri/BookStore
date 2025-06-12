@@ -5,6 +5,7 @@ import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 import connectToDatabase from "@/app/lib/db";
 import User from "@/app/models/User";
 import Otp from "@/app/models/Otp";
+import { hashOtp } from "@/app/utils/hashOtp";
 
 const handler = NextAuth({
   providers: [
@@ -14,7 +15,6 @@ const handler = NextAuth({
       async authorize(credentials) {
         await connectToDatabase();
         try {
-
           const { identifier, password, otpCode } = credentials;
           let user = null;
 
@@ -27,9 +27,7 @@ const handler = NextAuth({
               phoneNumber: identifier,
             });
           }
-
           if (!user) throw new Error("اطلاعات وارد شده درست نمی باشد");
-          if (!user.isActive) throw new Error("ACCOUNT_NOT_ACTIVE");
 
           // اگر رمز داده بود: ورود با رمز
           if (password) {
@@ -37,21 +35,22 @@ const handler = NextAuth({
             if (!valid) {
               throw new Error("اطلاعات وارد شده درست نمی باشد");
             } else {
+              if (!user.isActive) throw new Error("ACCOUNT_NOT_ACTIVE");
               return user;
             }
           }
 
           // اگر کد OTP داده بود: ورود با کد
           if (otpCode) {
+            const hashedOtp = hashOtp(otpCode);
             const Otp = (await import("@/app/models/Otp")).default;
             const otp = await Otp.findOne({
               phoneNumber: user.phoneNumber,
-              code: otpCode,
+              code: hashedOtp,
             });
 
             if (!otp) throw new Error("کد وارد شده صحیح نیست");
             if (otp.expiresAt < new Date()) throw new Error("کد منقضی شده است");
-
             await Otp.deleteOne({ _id: otp._id });
             return user;
           }
