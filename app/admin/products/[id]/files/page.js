@@ -6,80 +6,97 @@ import { Container, Row, Col, Table, Button } from "react-bootstrap";
 import Header from "@/app/components/ui/Header";
 import Sidebar from "@/app/components/ui/Sidebar";
 import Link from "next/link";
-import {
-  AiOutlinePlus,
-  AiOutlineDelete,
-  AiOutlineEdit,
-} from "react-icons/ai";
+import { AiOutlinePlus, AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
 
 const ProductFiles = () => {
   const { id } = useParams();
   const [files, setFiles] = useState([]);
   const [product, setProduct] = useState(null);
-  const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // دریافت اطلاعات محصول
   const fetchProduct = async () => {
     try {
       const res = await fetch(`/api/products/${id}`);
       if (!res.ok) throw new Error("خطا در دریافت محصول");
       const data = await res.json();
       setProduct(data);
+      return data;
     } catch (err) {
       setError("خطا در دریافت اطلاعات محصول");
     }
   };
 
-  // دریافت لیست فایل‌ها
-  const fetchFiles = async () => {
+  const fetchFiles = async (productData) => {
     try {
-      const res = await fetch(`/api/products/${id}/files`);
+      const res = await fetch(`/api/productFiles?productId=${id}`);
       if (!res.ok) throw new Error("خطا در دریافت فایل‌ها");
       const data = await res.json();
-      setFiles(data);
+  
+      // فایل اصلی اگر از قبل در لیست نیست، فقط یک بار اضافه شود
+      const hasMainFile = data.some((f) => f.fileUrl === productData?.fileUrl);
+  
+      const allFiles = hasMainFile
+        ? data
+        : [
+            {
+              _id: "main-file",
+              fileUrl: productData.fileUrl,
+              fileType: productData.fileUrl?.split(".").pop(),
+            },
+            ...data,
+          ];
+  
+      // حذف فایل‌های تکراری بر اساس fileUrl
+      const uniqueFiles = allFiles.filter(
+        (f, index, self) =>
+          self.findIndex((x) => x.fileUrl === f.fileUrl) === index
+      );
+  
+      setFiles(uniqueFiles);
+      return uniqueFiles;
     } catch (err) {
       setError("خطا در دریافت فایل‌ها");
     } finally {
       setLoading(false);
     }
   };
+  
 
   useEffect(() => {
-    fetchProduct();
-    fetchFiles();
+    const init = async () => {
+      const productData = await fetchProduct();
+      const fileData = await fetchFiles(productData);
+
+      // اگر فایل اصلی ثبت نشده، ثبتش کن
+      if (
+        productData?.fileUrl &&
+        !fileData?.some((f) => f.fileUrl === productData.fileUrl)
+      ) {
+        await fetch("/api/productFiles", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            product: productData._id,
+            fileUrl: productData.fileUrl,
+            fileType: productData.fileUrl.split(".").pop(),
+          }),
+        });
+
+        await fetchFiles(productData); // Refresh
+      }
+    };
+
+    init();
   }, [id]);
 
-  // آپلود فایل جدید
-  const handleUpload = async (e) => {
-    e.preventDefault();
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const res = await fetch(`/api/products/${id}/files`, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) throw new Error("خطا در آپلود فایل");
-
-      setFile(null);
-      fetchFiles();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  // حذف فایل
   const handleDelete = async (fileId) => {
     if (!confirm("آیا از حذف فایل مطمئن هستید؟")) return;
 
     try {
-      const res = await fetch(`/api/products/${id}/files/${fileId}`, {
+      const res = await fetch(`/api/productFiles/${fileId}/`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("حذف ناموفق بود");
@@ -90,7 +107,6 @@ const ProductFiles = () => {
     }
   };
 
-  // تنظیم یک فایل به عنوان فایل اصلی
   const setAsMainFile = async (fileUrl) => {
     try {
       const res = await fetch(`/api/products/${id}`, {
@@ -101,7 +117,8 @@ const ProductFiles = () => {
 
       if (!res.ok) throw new Error("خطا در تغییر فایل اصلی");
 
-      fetchProduct();
+      const updatedProduct = await fetchProduct();
+      await fetchFiles(updatedProduct);
     } catch (err) {
       setError("خطا در تنظیم فایل اصلی");
     }
@@ -117,29 +134,21 @@ const ProductFiles = () => {
           <Header />
           <main className="p-4">
             <h4>مدیریت فایل‌های محصول</h4>
-            {product && (
-              <p className="text-muted mb-4">
-                محصول: <strong>{product.name}</strong>
-              </p>
-            )}
-
-            {/* فرم افزودن فایل جدید */}
-            <form
-              onSubmit={handleUpload}
-              className="mb-4 d-flex gap-2 align-items-center"
-            >
-              <input
-                type="file"
-                onChange={(e) => setFile(e.target.files[0])}
-                className="form-control"
-              />
-              <button type="submit" className="btn-custom-add">
+            <div className="d-flex justify-content-between align-items-center m-4">
+              {product && (
+                <p className="text-muted">
+                  کتاب: <strong>{product.name}</strong>
+                </p>
+              )}
+              <Link
+                className="btn-custom-add"
+                href={`/admin/products/${id}/files/add`}
+              >
                 <AiOutlinePlus />
                 افزودن
-              </button>
-            </form>
+              </Link>
+            </div>
 
-            {/* پیام خطا یا لیست فایل‌ها */}
             {error && <p className="text-danger">{error}</p>}
             {loading ? (
               <p>در حال بارگذاری...</p>
@@ -154,44 +163,16 @@ const ProductFiles = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {/* نمایش فایل اصلی محصول */}
-                  {product?.fileUrl && (
-                    <tr>
-                      <td>0</td>
-                      <td>
-                        <a
-                          href={product.fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {product.fileUrl}
-                        </a>
-                      </td>
-                      <td>
-                        {product.fileUrl.split(".").pop()?.toLowerCase()}
-                      </td>
-                      <td>
-                        <span className="text-muted">فایل اصلی</span>
-                      </td>
-                    </tr>
-                  )}
-
-                  {/* نمایش فایل‌های ضمیمه */}
                   {files.map((f, index) => {
                     const extension =
                       f.fileUrl?.split(".").pop()?.toLowerCase() || "نامشخص";
-
                     const isMain = product?.fileUrl === f.fileUrl;
 
                     return (
                       <tr key={f._id}>
                         <td>{index + 1}</td>
                         <td>
-                          <a
-                            href={f.fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
+                          <a href={f.fileUrl} target="_blank" rel="noreferrer">
                             {f.fileUrl}
                           </a>
                         </td>
@@ -200,7 +181,7 @@ const ProductFiles = () => {
                           {isMain ? (
                             <span className="text-success">فایل اصلی</span>
                           ) : (
-                            <>
+                            <div className="action-buttons">
                               <Button
                                 variant="success"
                                 size="sm"
@@ -209,16 +190,14 @@ const ProductFiles = () => {
                               >
                                 تنظیم به عنوان فایل اصلی
                               </Button>
-                              <Button
-                                variant="warning"
-                                size="sm"
-                                className="me-2"
-                                onClick={() =>
-                                  alert("ویرایش هنوز پیاده‌سازی نشده است")
-                                }
+
+                              <Link
+                                href={`/admin/products/${id}/files/edit/${f._id}`}
+                                className="btn-custom-edit"
                               >
                                 <AiOutlineEdit /> ویرایش
-                              </Button>
+                              </Link>
+
                               <Button
                                 variant="danger"
                                 size="sm"
@@ -226,7 +205,7 @@ const ProductFiles = () => {
                               >
                                 <AiOutlineDelete /> حذف
                               </Button>
-                            </>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -236,7 +215,6 @@ const ProductFiles = () => {
               </Table>
             )}
 
-            {/* دکمه بازگشت */}
             <div className="mt-4 text-start">
               <Link href="/admin/products" className="btn-custom-add">
                 بازگشت به لیست محصولات

@@ -16,10 +16,6 @@ const productFileSchema = new mongoose.Schema(
       ref: "Product",
       required: true,
     },
-    uploadedAt: {
-      type: Date,
-      default: Date.now,
-    },
   },
   { timestamps: true }
 );
