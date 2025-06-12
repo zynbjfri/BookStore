@@ -6,7 +6,12 @@ import Sidebar from "@/app/components/ui/Sidebar";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { Col, Container, Row, Table } from "react-bootstrap";
-import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
+import {
+  AiOutlineDelete,
+  AiOutlineEdit,
+  AiOutlinePlus,
+  AiOutlinePaperClip,
+} from "react-icons/ai";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -174,10 +179,17 @@ const Products = () => {
                         )}
                       </td>
                       <td>{product.description?.substring(0, 30) || "-"}...</td>
+
                       <td>
-                        <div className="btn-group">
+                        <div className="action-buttons">
+                          <Link href={`/admin/products/${product._id}/files`}>
+                            <button size="sm" className="btn-custom-file">
+                              <AiOutlinePaperClip />
+                            </button>
+                          </Link>
+
                           <Link href={`/admin/products/edit/${product._id}`}>
-                            <button size="sm" className="me-1 btn-custom-edit">
+                            <button size="sm" className="btn-custom-edit">
                               <AiOutlineEdit />
                             </button>
                           </Link>
