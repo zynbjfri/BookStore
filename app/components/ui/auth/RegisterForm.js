@@ -11,6 +11,7 @@ import {
   usernameRegex,
 } from "@/app/utils/regex";
 import { useRouter } from "next/navigation";
+import { Col } from "react-bootstrap";
 
 const RegisterForm = () => {
   const [form, setForm] = useState({
@@ -107,7 +108,7 @@ const RegisterForm = () => {
   };
 
   return (
-    <div className="col-8">
+    <Col xs={10} sm={8} xl={6}>
       <form onSubmit={handleSubmit} className="row">
         <TextInput
           label="ایمیل"
@@ -188,7 +189,7 @@ const RegisterForm = () => {
           {loading ? "در حال ثبت‌نام..." : "ثبت نام"}
         </button>
       </form>
-    </div>
+    </Col>
   );
 };
 

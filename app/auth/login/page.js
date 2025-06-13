@@ -2,6 +2,7 @@ import LoginForm from "@/app/components/ui/auth/LoginForm";
 import Link from "next/link";
 import React from "react";
 
+
 const Login = () => {
   return (
     <>
@@ -12,7 +13,7 @@ const Login = () => {
       <div className="otp-link">
         <Link href="/auth/otp?type=login">ورود با رمز یکبار مصرف</Link>
       </div>
-      <hr className="my-4" />
+      <hr className="my-4"/>
       <div>
         حساب کاربری ندارید ؟ <Link href="/auth/register">ثبت نام</Link>
       </div>

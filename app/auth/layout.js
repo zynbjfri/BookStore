@@ -10,8 +10,8 @@ export default function Layout({ children }) {
     <NoAuthWrapper>
       <div className="d-flex align-items-stretch">
         <Col
-          className="auth-right-box flex-column justify-content-between d-none d-md-flex"
-          md={4}
+          className="auth-right-box flex-column justify-content-between d-none d-lg-flex"
+          lg={4}
         >
           <Carousel
             indicators
@@ -24,6 +24,7 @@ export default function Layout({ children }) {
             <Carousel.Item>
               <div className="d-flex flex-column justify-content-center align-items-center">
                 <Image
+                  priority
                   src="/img1.svg"
                   alt="slider 1"
                   width={264}
@@ -39,6 +40,7 @@ export default function Layout({ children }) {
             <Carousel.Item>
               <div className="d-flex flex-column justify-content-center align-items-center">
                 <Image
+                  priority
                   src="/img2.svg"
                   width={264}
                   height={230}
@@ -64,8 +66,9 @@ export default function Layout({ children }) {
         </Col>
 
         <Col
-          className="auth-left-box d-flex justify-content-center align-items-center flex-column"
-          md={8}
+          className="auth-left-box py-5 d-flex justify-content-center align-items-center flex-column"
+          xs
+          lg={8}
         >
           {children}
         </Col>

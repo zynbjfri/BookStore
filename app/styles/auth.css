@@ -8,6 +8,8 @@
 
 .auth-left-box {
   background-color: #fcfcfa;
+  height: 100%;
+  min-height: 100vh;
 }
 
 .welcome-text {
@@ -31,7 +33,6 @@ hr {
   color: var(--highlight-text);
 }
 
-
 .custom-carousel .carousel-indicators [data-bs-target] {
   background-color: #ccc;
   width: 10px;
@@ -40,7 +41,7 @@ hr {
 }
 
 .custom-carousel .carousel-indicators .active {
-  background-color: var(--active-color); 
+  background-color: var(--active-color);
 }
 
 .custom-carousel .carousel-item {
@@ -50,10 +51,30 @@ hr {
   bottom: -150px;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 991.98) {
   .auth-right-box {
     max-width: 630px;
     height: 100vh;
     min-height: 720px;
   }
+}
+@media (max-width: 991.98px) {
+  .auth-left-box {
+    font-size: 13px;
+  }
+  .welcome-text {
+    font-size: 15px;
+  }
+
+  .title {
+    font-size: 25px;
+  }
+  a {
+    font-size: 15px;
+  }
+
+  hr {
+    width: 60%;
+  }
+
 }

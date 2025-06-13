@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { otpRegex, phoneNumberRegex } from "@/app/utils/regex";
 import { signIn } from "next-auth/react";
+import { Col } from "react-bootstrap";
 
 const OtpForm = () => {
   const [form, setForm] = useState({ phoneNumber: "", otpCode: "" });
@@ -127,7 +128,7 @@ const OtpForm = () => {
   };
 
   return (
-    <div className="col-4">
+    <Col xs={9} sm={6} lg={6} xl={4}>
       <form onSubmit={handleSubmit} className="row">
         <TextInput
           label="شماره موبایل"
@@ -185,7 +186,7 @@ const OtpForm = () => {
           </button>
         )}
       </form>
-    </div>
+    </Col>
   );
 };
 

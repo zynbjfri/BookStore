@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Col } from "react-bootstrap";
 
 const LoginForm = () => {
   const [form, setForm] = useState({ identifier: "", password: "" });
@@ -86,7 +87,7 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="col-4">
+    <Col xs={9} sm={6} lg={6} xl={4}>
       <form onSubmit={handleSubmit} className="row">
         <TextInput
           label="ایمیل / شماره موبایل"
@@ -117,7 +118,7 @@ const LoginForm = () => {
           {loading ? "در حال ورود..." : "ورود"}
         </button>
       </form>
-    </div>
+    </Col>
   );
 };
 
