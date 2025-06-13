@@ -66,7 +66,7 @@ const Tags = () => {
                   striped
                   bordered
                   hover
-                  className="bg-purple-100 text-dark"
+                  className="bg-purple-100 text-dark custom-table"
                 >
                   <thead>
                     <tr>
