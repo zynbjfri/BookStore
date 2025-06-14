@@ -1,11 +1,15 @@
+"use client";
 import React from "react";
-import { Button } from "react-bootstrap";
+import LogoutButton from "./components/ui/auth/LogoutButton";
+import RoleBasedDashboardLink from "./components/ui/auth/RoleBasedDashboardLink";
 
 const Home = () => {
+
   return (
     <div>
       <h1> Hello Home</h1>
-      <Button>log out</Button>
+      <RoleBasedDashboardLink />
+      <LogoutButton />
     </div>
   );
 };

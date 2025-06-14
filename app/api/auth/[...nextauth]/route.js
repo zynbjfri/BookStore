@@ -78,7 +78,7 @@ const handler = NextAuth({
       if (user) {
         token.id = user.id;
         token.phoneNumber = user.phoneNumber;
-        token.isAdmin = user.isAdmin;
+        token.role = user.role;
         token.isActive = user.isActive;
       }
       return token;
@@ -88,7 +88,7 @@ const handler = NextAuth({
       session.user = {
         id: token.id,
         phoneNumber: token.phoneNumber,
-        isAdmin: token.isAdmin,
+        role: token.role,
         isActive: token.isActive,
       };
       return session;

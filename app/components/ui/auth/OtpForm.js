@@ -41,6 +41,7 @@ const OtpForm = () => {
 
   const handleSendOtp = async (e) => {
     e.preventDefault();
+    setLoading(true);
     setErrors({});
     const phoneNumber = form.phoneNumber.trim();
 

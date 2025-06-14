@@ -58,6 +58,7 @@ export default function Layout({ children }) {
           <div>
             <Image
               src="/Over-Back.svg"
+              priority
               width={630}
               height={157}
               alt="slider-background"
