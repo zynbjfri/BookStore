@@ -88,7 +88,7 @@ const Products = () => {
             ) : products.length === 0 && !error ? (
               <p className="text-center">هیچ محصولی یافت نشد.</p>
             ) : (
-              <Table striped bordered hover responsive className="align-middle">
+              <Table striped bordered hover responsive className="align-middle custom-table">
                 <thead className="custom-header">
                   <tr className="text-center">
                     <th>#</th>
