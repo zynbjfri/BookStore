@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.6",
-    "highcharts": "^12.2.0",
+    "highcharts": "^12.3.0",
     "highcharts-react-official": "^3.2.2",
     "mongodb": "^6.16.0",
     "mongoose": "^8.15.0",
