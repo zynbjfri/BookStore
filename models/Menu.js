@@ -23,7 +23,7 @@ const MenuSchema = new mongoose.Schema(
       ref: "Menu",
       default: null,
     },
-    status: {
+    isActive: {
       type: Boolean,
       default: true,
     },
