@@ -25,12 +25,16 @@ const AdminDashboard = () => {
         "اسفند",
       ],
     },
+    yAxis: {
+      title: { text: "تعداد کاربران" },
+    },
     series: [
       {
         name: "کاربران",
-        data: [10, 25, 30, 50, 40, 35, 45, 60, 55, 30, 20, 15],
+        data: [10, 25, 30, 50, 40, 35, 5, 60, 55, 30, 20, 75],
       },
     ],
+    credits: { enabled: false },
   };
   const salesCountYearChartOptions = {
     title: { text: "تعداد فروش سالانه" },
@@ -59,18 +63,23 @@ const AdminDashboard = () => {
         data: [45, 60, 55, 70, 80, 65, 90, 100, 95, 85, 75, 110],
       },
     ],
+    credits: { enabled: false },
   };
 
   const ordersChartOptions = {
     chart: { type: "column" },
     title: { text: "وضعیت سفارش‌ها" },
     xAxis: { categories: ["انجام‌شده", "در انتظار", "لغوشده"] },
+    yAxis: {
+      title: { text: "تعداد فروش" }, 
+    },
     series: [
       {
         name: "سفارش‌ها",
         data: [120, 30, 10],
       },
     ],
+    credits: { enabled: false },
   };
 
   return (

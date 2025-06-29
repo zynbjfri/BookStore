@@ -3,8 +3,10 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { Navbar, Form, FormControl } from "react-bootstrap";
 import { FaSun, FaMoon, FaPowerOff, FaSearch } from "react-icons/fa";
+import { useRouter } from "next/navigation";
 
 const Header = () => {
+  const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -28,6 +30,13 @@ const Header = () => {
     } else {
       document.body.classList.remove("dark-mode");
     }
+  };
+  const handleLogout = () => {
+    // اینجا می‌توانید توکن یا اطلاعات کاربر را پاک کنید
+    // localStorage.removeItem("token");
+
+    // هدایت به صفحه ورود
+    router.push("/"); // مسیر مورد نظر شما
   };
 
   return (
@@ -60,7 +69,7 @@ const Header = () => {
         <div onClick={toggleMode} style={{ cursor: "pointer" }}>
           {darkMode ? <FaSun size={15} /> : <FaMoon size={15} />}
         </div>
-        <div style={{ cursor: "pointer" }} title="خروج">
+        <div onClick={handleLogout} style={{ cursor: "pointer" }} title="خروج">
           <FaPowerOff size={15} />
         </div>
       </div>
