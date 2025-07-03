@@ -1,6 +1,7 @@
 "use client";
 import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
 
 const AddMenu = () => {
@@ -10,10 +11,31 @@ const AddMenu = () => {
     type: "internal",
     order: 0,
     parent: "",
-    isActive: false,
+    isActive: true,
   });
-  const [loading, setLoading] = useState(false);
+  const [formLoading, setFormLoading] = useState(false);
+  const [menuLoading, setMenuLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [formErrorVariant, setFormErrorVariant] = useState("success");
+  const [parentMenuOptions, setParentMenuOptions] = useState([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    setMenuLoading(true);
+    const fetchMenu = async () => {
+      try {
+        const res = await fetch("/api/menus");
+        const data = await res.json();
+        setParentMenuOptions(data.sort((a, b) => a.order - b.order));
+      } catch (err) {
+        console.error("خطا در گرفتن منوها", err);
+      } finally {
+        setMenuLoading(false);
+      }
+    };
+    fetchMenu();
+  }, []);
 
   const validateForm = () => {
     const newErrors = {};
@@ -70,22 +92,61 @@ const AddMenu = () => {
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    if (formLoading) return;
+    setFormLoading(true);
     const newErrors = validateForm();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      setLoading(false);
+      setFormLoading(false);
       return;
     }
 
-    console.log(form);
+    try {
+      const res = await fetch("/api/menus/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        const { message } = await res.json();
+        setFormError(message || "خطای ناشناخته");
+        setFormErrorVariant("danger");
+        return;
+      } else {
+        setForm({
+          title: "",
+          url: "",
+          type: "internal",
+          order: 0,
+          parent: "",
+          isActive: false,
+        });
+        setFormError("منو با موفقیت اضافه شد.");
+        setFormErrorVariant("success");
+        setTimeout(() => {
+          router.push("/admin/menus");
+        }, 1000);
+      }
+    } catch (err) {
+      console.error("خطا در ارسال فرم", err);
+      setFormError("خطا در ارسال فرم");
+      setFormErrorVariant("danger");
+    } finally {
+      setFormLoading(false);
+    }
   };
 
   return (
     <>
       <h2 className="my-4">افزودن منو جدید</h2>
+      {formError && (
+        <Alert variant={formErrorVariant} role="alert">
+          {formError}
+        </Alert>
+      )}
+
       <Form onSubmit={handleSubmit}>
         <Form.Group className="mb-3">
           <Form.Label>عنوان منو</Form.Label>
@@ -162,21 +223,34 @@ const AddMenu = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>منوی والد</Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="منوی والد (اختیاری)"
-            value={form.parent}
+          <Form.Select
             name="parent"
+            value={form.parent}
             onChange={handleChange}
-            isInvalid={!!errors.parent}
-          />
+            disabled={menuLoading || parentMenuOptions.length === 0}
+          >
+            <option value="">ندارد (منوی اصلی)</option>
+            {menuLoading ? (
+              <option disabled>در حال بارگذاری منوها...</option>
+            ) : (
+              parentMenuOptions.map((menu) => (
+                <option key={menu._id} value={menu._id}>
+                  {menu.title}
+                </option>
+              ))
+            )}
+          </Form.Select>
           <Form.Control.Feedback type="invalid">
             {errors.parent}
           </Form.Control.Feedback>
         </Form.Group>
 
-        <button className="btn-custom-submit" type="submit" disabled={loading}>
-          {loading ? "در حال ذخیره..." : "ذخیره"}
+        <button
+          className="btn-custom-submit"
+          type="submit"
+          disabled={formLoading}
+        >
+          {formLoading ? "در حال ذخیره..." : "ذخیره"}
         </button>
       </Form>
     </>
