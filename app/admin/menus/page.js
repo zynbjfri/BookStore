@@ -8,6 +8,7 @@ import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 
 const Menus = () => {
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
   const [menus, setMenus] = useState([]);
   const [hasFetchOnce, setHasFetchOnce] = useState(false);
@@ -30,6 +31,33 @@ const Menus = () => {
     fetchMenus();
   }, []);
 
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(() => {
+        setSuccess("");
+      }, 3000); 
+
+      return () => clearTimeout(timer); 
+    }
+  }, [success]);
+
+  const handleDelete = async (id) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/menus/${id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setSuccess("منو با موفقیت حذف شد");
+        setError("");
+        setMenus((prev) => prev.filter((menu) => menu._id !== id));
+      }
+    } catch (err) {
+      setError("مشکلی در حذف منو پیش آمد");
+      setSuccess("");
+    }
+  };
+
   return (
     <>
       <div className="d-flex justify-content-between align-items-center m-3">
@@ -40,6 +68,7 @@ const Menus = () => {
           افزودن
         </Link>
       </div>
+      {success && <div className="alert alert-success">{success}</div>}
       {error && <GeneralError error={error} />}
       {loading && !hasFetchOnce ? (
         <LoadingSpinner />
@@ -57,8 +86,8 @@ const Menus = () => {
               <th className="text-center align-middle">آدرس لینک</th>
               <th className="text-center align-middle">نوع لینک</th>
               <th className="text-center align-middle">ترتیب نمایش</th>
-              <th className="text-center align-middle">وضعیت</th>
               <th className="text-center align-middle">منوی والد</th>
+              <th className="text-center align-middle">وضعیت</th>
               <th className="text-center align-middle">عملیات</th>
             </tr>
           </thead>
@@ -76,9 +105,17 @@ const Menus = () => {
                   <td>{index + 1}</td>
                   <td className="text-center align-middle">{menu.title}</td>
                   <td className="text-center align-middle">{menu.url}</td>
-                  <td className="text-center align-middle">{menu.type}</td>
+                  <td className="text-center align-middle">
+                    {menu.type === "internal"
+                      ? "داخلی"
+                      : menu.type === "external"
+                      ? "خارجی"
+                      : "داینامیک"}
+                  </td>
                   <td className="text-center align-middle">{menu.order}</td>
-                  <td className="text-center align-middle">{menu.parent}</td>
+                  <td className="text-center align-middle">
+                    {menu.parent ? menu.parent : "-"}
+                  </td>
                   <td>
                     {menu.isActive ? (
                       <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
@@ -100,7 +137,11 @@ const Menus = () => {
                         ویرایش
                       </Link>
                       <button
-                        onClick={() => handleDelete(menu._id)}
+                        onClick={() => {
+                          if (confirm("آیا از حذف این منو مطمئن هستید؟")) {
+                            handleDelete(menu._id);
+                          }
+                        }}
                         className="btn-custom-delete"
                       >
                         <AiOutlineDelete />
