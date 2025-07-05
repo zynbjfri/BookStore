@@ -27,7 +27,7 @@ export default function TextInput({
             error ? "is-invalid" : ""
           } ${inputClassName}`}
           placeholder=" "
-          // required={required}
+          required={required}
           autoComplete="off"
           disabled={disabled}
         />
