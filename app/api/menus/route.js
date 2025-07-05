@@ -3,7 +3,7 @@ import Menu from "@/models/Menu";
 
 export async function GET(request) {
   await connectToDatabase();
-  const menus = await Menu.find({});
+  const menus = await Menu.find({}).populate("parent", "title").lean();
   return new Response(JSON.stringify(menus), { status: 200 });
 }
 
@@ -51,10 +51,7 @@ export async function POST(request) {
       isActive: Boolean(isActive),
     });
 
-    return new Response(JSON.stringify(newMenu), {
-      status: 201,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(JSON.stringify(newMenu), { status: 201 });
   } catch (err) {
     console.error("menus error →", err);
     return new Response(

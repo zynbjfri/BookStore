@@ -3,7 +3,7 @@ import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Table } from "react-bootstrap";
+import { Button, Modal, Table } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 
 const Menus = () => {
@@ -12,9 +12,10 @@ const Menus = () => {
   const [loading, setLoading] = useState(true);
   const [menus, setMenus] = useState([]);
   const [hasFetchOnce, setHasFetchOnce] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedMenu, setSelectedMenu] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
     const fetchMenus = async () => {
       try {
         const res = await fetch("/api/menus");
@@ -35,9 +36,9 @@ const Menus = () => {
     if (success) {
       const timer = setTimeout(() => {
         setSuccess("");
-      }, 3000); 
+      }, 3000);
 
-      return () => clearTimeout(timer); 
+      return () => clearTimeout(timer);
     }
   }, [success]);
 
@@ -56,6 +57,15 @@ const Menus = () => {
       setError("مشکلی در حذف منو پیش آمد");
       setSuccess("");
     }
+  };
+  const handleShowModal = (menu) => {
+    setSelectedMenu(menu);
+    setShowDeleteModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedMenu(null);
+    setShowDeleteModal(false);
   };
 
   return (
@@ -114,7 +124,7 @@ const Menus = () => {
                   </td>
                   <td className="text-center align-middle">{menu.order}</td>
                   <td className="text-center align-middle">
-                    {menu.parent ? menu.parent : "-"}
+                    {menu.parent?.title || "-"}
                   </td>
                   <td>
                     {menu.isActive ? (
@@ -137,11 +147,7 @@ const Menus = () => {
                         ویرایش
                       </Link>
                       <button
-                        onClick={() => {
-                          if (confirm("آیا از حذف این منو مطمئن هستید؟")) {
-                            handleDelete(menu._id);
-                          }
-                        }}
+                        onClick={() => handleShowModal(menu)}
                         className="btn-custom-delete"
                       >
                         <AiOutlineDelete />
@@ -155,6 +161,34 @@ const Menus = () => {
           </tbody>
         </Table>
       )}
+      <Modal show={showDeleteModal} onHide={handleCloseModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید حذف</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedMenu && (
+            <p>
+              آیا مطمئن هستید که می‌خواهید منوی
+              <strong className="text-danger"> {selectedMenu.title} </strong>
+              را حذف کنید؟
+            </p>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={handleCloseModal}>
+            لغو
+          </Button>
+          <Button
+            variant="danger"
+            onClick={async () => {
+              await handleDelete(selectedMenu._id);
+              handleCloseModal();
+            }}
+          >
+            حذف
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 };
