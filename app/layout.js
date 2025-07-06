@@ -1,5 +1,7 @@
 import "./styles/globals.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
+import GlobalToast from "@/app/components/ui/GlobalToast";
+import SessionProviderWrapper from "./components/ui/auth/SessionProviderWrapper";
 
 export const metadata = {
   title: "کتابکده",
@@ -9,9 +11,13 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
+      
       <body >
-        {children}
-        
+        <SessionProviderWrapper>
+          {children}
+          <GlobalToast />
+        </SessionProviderWrapper>        
+
       </body>
     </html>
   );
