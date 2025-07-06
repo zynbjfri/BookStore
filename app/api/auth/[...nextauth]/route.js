@@ -3,8 +3,8 @@ import CredentialProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 import connectToDatabase from "@/app/lib/db";
-import User from "@/app/models/User";
-import Otp from "@/app/models/Otp";
+import User from "@/models/User";
+import Otp from "@/models/Otp";
 import { hashOtp } from "@/app/utils/hashOtp";
 
 const handler = NextAuth({
@@ -43,7 +43,7 @@ const handler = NextAuth({
           // اگر کد OTP داده بود: ورود با کد
           if (otpCode) {
             const hashedOtp = hashOtp(otpCode);
-            const Otp = (await import("@/app/models/Otp")).default;
+            const Otp = (await import("@/models/Otp")).default;
             const otp = await Otp.findOne({
               phoneNumber: user.phoneNumber,
               code: hashedOtp,

@@ -6,7 +6,7 @@ import {
   phoneNumberRegex,
   usernameRegex,
 } from "@/app/utils/regex";
-import User from "@/app/models/User";
+import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import sendOtp from "@/app/lib/sendOtp";
 

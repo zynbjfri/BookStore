@@ -1,7 +1,7 @@
 import connectToDatabase from "@/app/lib/db";
 import { otpRegex, phoneNumberRegex } from "@/app/utils/regex";
-import Otp from "@/app/models/Otp";
-import User from "@/app/models/User";
+import Otp from "@/models/Otp";
+import User from "@/models/User";
 import { hashOtp } from "@/app/utils/hashOtp";
 
 export async function POST(request) {

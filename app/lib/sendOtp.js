@@ -1,8 +1,8 @@
 import connectToDatabase from "@/app/lib/db";
-import Otp from "@/app/models/Otp";
+import Otp from "@/models/Otp";
 import crypto from "crypto";
 import { hashOtp } from "../utils/hashOtp";
-import User from "../models/User";
+import User from "../../models/User";
 import { sendSms } from "./melipayamak";
 
 const otpRequests = new Map();

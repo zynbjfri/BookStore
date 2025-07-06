@@ -1,5 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
-import User from "@/app/models/User";
+import User from "@/models/User";
 import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 
 export async function POST(request) {
