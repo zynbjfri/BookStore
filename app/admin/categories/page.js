@@ -19,7 +19,7 @@ const Categories = () => {
       try {
         const res = await fetch("/api/categories");
         if (!res.ok)
-          throw new Error(" مشکلی در دریافت دسته بندی ها پیش امده است");
+       throw new Error(" مشکلی در دریافت دسته بندی ها پیش امده است");
         const data = await res.json();
         data.sort((a, b) => a.name.localeCompare(b.name));
         setCategories(data);
@@ -42,8 +42,8 @@ const Categories = () => {
   };
   return (
     <Container fluid>
-      <Row>
-        <Col md={3} className="vh-100">
+      <Row className="vh-100">
+        <Col md={3} className="p-0" >
           <Sidebar />
         </Col>
         <Col md={9}>
@@ -66,7 +66,7 @@ const Categories = () => {
                   striped
                   bordered
                   hover
-                  className="bg-purple-100 text-dark"
+                  className="bg-purple-100 text-dark custom-table"
                 >
                   <thead>
                     <tr>

@@ -67,14 +67,14 @@ const UpdateCategory = () => {
   };
   return (
     <Container fluid>
-      <Row>
-        <Col md={3} className="vh-100">
+      <Row className="vh-100">
+        <Col md={3} className="p-0">
           <Sidebar />
         </Col>
         <Col md={9}>
           <Header />
           <main className="p-4">
-            <h2 className="my-4">ویرایش دسته بندی </h2>
+            <h2 className="my-4">ویرایش دسته بندی :{name}</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             {formError && <Alert variant="warning">{formError}</Alert>}
 

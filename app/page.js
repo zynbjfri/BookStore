@@ -11,6 +11,7 @@ const Home = () => {
       <LogoutButton />
     </div>
   );
+
 };
 
 export default Home;

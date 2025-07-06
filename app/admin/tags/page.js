@@ -42,8 +42,8 @@ const Tags = () => {
   };
   return (
     <Container fluid>
-      <Row>
-        <Col md={3} className="vh-100">
+      <Row className="vh-100">
+        <Col md={3} className="p-0">
           <Sidebar />
         </Col>
         <Col md={9}>
@@ -66,7 +66,7 @@ const Tags = () => {
                   striped
                   bordered
                   hover
-                  className="bg-purple-100 text-dark"
+                  className="bg-purple-100 text-dark custom-table"
                 >
                   <thead>
                     <tr>
