@@ -8,6 +8,7 @@ import {
   FaShoppingBag,
   FaTags,
   FaTasks,
+  FaWallet,
 } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 
@@ -60,6 +61,13 @@ const Sidebar = () => {
         >
           <FaTasks />
           مدیریت منو ها
+        </Link>
+        <Link
+          href="/admin/payments"
+          className={isActive("/admin/payments") ? "active-link" : ""}
+        >
+          <FaWallet  />
+          مدیریت پرداخت ها
         </Link>
       </Nav>
     </aside>
