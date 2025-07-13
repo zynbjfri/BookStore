@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
-import { FaChartPie, FaLayerGroup, FaShoppingBag, FaTags } from "react-icons/fa";
+import { FaChartPie, FaLayerGroup, FaShoppingBag, FaTags, FaPercentage } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 
 const Sidebar = () => {
@@ -34,6 +34,10 @@ const Sidebar = () => {
         <Link href="/admin/tags" className={isActive("/admin/tags") ? "active-link" : ""}>
           <FaTags />
           مدیریت برچسب ها
+        </Link>
+        <Link href="/admin/discountCodes" className={isActive("/admin/discountCodes") ? "active-link" : ""}>
+          <FaPercentage />
+          مدیریت کدهای تخفیف
         </Link>
       </Nav>
     </aside>
