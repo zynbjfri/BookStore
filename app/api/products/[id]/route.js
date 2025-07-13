@@ -264,6 +264,7 @@ export async function PATCH(request, { params }) {
       "fileType",
       "saleStatus",
       "isActive",
+      "fileUrl", 
     ];
 
     const updateData = {};

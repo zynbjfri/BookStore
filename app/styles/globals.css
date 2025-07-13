@@ -70,12 +70,12 @@
   font-display: swap;
 }
 
-body , html {
+body,
+html {
   font-family: Vazirmatn, sans-serif !important;
   height: 100%;
   margin: 0;
   padding: 0;
-
 }
 .vh-100 {
   min-height: 100vh;
@@ -84,9 +84,11 @@ body , html {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
   --hover-bg: #4c1d95;
+  --hover-bg-30: rgba(76, 29, 149,0.3);
   --active-color: #c47aee;
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
+  --highlight-text: #888;
 }
 .sidebar {
   background-color: var(--sidebar-bg);
@@ -95,8 +97,7 @@ body , html {
   height: 100%;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
-  box-sizing: border-box
-
+  box-sizing: border-box;
 }
 
 .sidebar a {
@@ -113,7 +114,6 @@ body , html {
 .sidebar a:hover,
 .sidebar a.active {
   background-color: var(--hover-bg);
-
 }
 
 .sidebar a svg {
@@ -167,15 +167,6 @@ body , html {
 }
 .btn-custom-edit {
   background-color: #62499c;
-  color: var(--text-color);
-  border: none;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  padding: 3px 6px;
 }
 
 .btn-custom-edit:hover {
@@ -184,21 +175,39 @@ body , html {
 
 .btn-custom-delete {
   background-color: #d63031;
-  color: var(--text-color);
-  border: none;
-  transition: all 0.3s ease;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  font-size: 0.7rem;
-  padding: 3px 6px;
-  gap: 5px;
 }
 
 .btn-custom-delete:hover {
   background-color: #b71e1e;
 }
+.btn-custom-file {
+  background-color: #e09cfd;
+}
 
+.btn-custom-file:hover {
+  background-color: #ecc9fb;
+}
+.btn-custom-edit,
+.btn-custom-delete,
+.btn-custom-file {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+  border: none;
+  padding: 3px 6px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
 .btn-group-inline {
   display: inline-flex;
   gap: 5px;
@@ -223,10 +232,11 @@ body , html {
 }
 
 .custom-table th,
-.custom-table td , tr{
-  font-size: 0.75rem;      
-  white-space: nowrap;     
-  overflow: hidden;        
+.custom-table td,
+tr {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
   vertical-align: middle;

@@ -3,8 +3,15 @@ import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
 import { FaChartPie, FaLayerGroup, FaShoppingBag, FaTags, FaPercentage } from "react-icons/fa";
+import {
+  FaChartPie,
+  FaLayerGroup,
+  FaShoppingBag,
+  FaTags,
+  FaTasks,
+  FaWallet,
+} from "react-icons/fa";
 import { usePathname } from "next/navigation";
-
 const Sidebar = () => {
   const pathname = usePathname();
 
@@ -13,7 +20,11 @@ const Sidebar = () => {
   return (
     <aside className="sidebar">
       <div className="admin-profile text-center py-2 ">
-        <img src="/avatar.png" alt="Admin Avatar" className="admin-avatar mb-2" />
+        <img
+          src="/avatar.png"
+          alt="Admin Avatar"
+          className="admin-avatar mb-2"
+        />
         <h6 className="mb-0 text-white">نام مدیر پنل ادمین</h6>
         <p className="admin-role mt-2">مدیریت پنل ادمین</p>
       </div>
@@ -23,21 +34,43 @@ const Sidebar = () => {
           <FaChartPie />
           داشبورد
         </Link>
-        <Link href="/admin/products" className={isActive("/admin/products") ? "active-link" : ""}>
+        <Link
+          href="/admin/products"
+          className={isActive("/admin/products") ? "active-link" : ""}
+        >
           <FaShoppingBag />
           مدیریت محصولات
         </Link>
-        <Link href="/admin/categories" className={isActive("/admin/categories") ? "active-link" : ""}>
+        <Link
+          href="/admin/categories"
+          className={isActive("/admin/categories") ? "active-link" : ""}
+        >
           <FaLayerGroup />
           مدیریت دسته بندی ها
         </Link>
-        <Link href="/admin/tags" className={isActive("/admin/tags") ? "active-link" : ""}>
+        <Link
+          href="/admin/tags"
+          className={isActive("/admin/tags") ? "active-link" : ""}
+        >
           <FaTags />
           مدیریت برچسب ها
         </Link>
         <Link href="/admin/discountCodes" className={isActive("/admin/discountCodes") ? "active-link" : ""}>
           <FaPercentage />
           مدیریت کدهای تخفیف
+        <Link
+          href="/admin/menus"
+          className={isActive("/admin/menus") ? "active-link" : ""}
+        >
+          <FaTasks />
+          مدیریت منو ها
+        </Link>
+        <Link
+          href="/admin/payments"
+          className={isActive("/admin/payments") ? "active-link" : ""}
+        >
+          <FaWallet  />
+          مدیریت پرداخت ها
         </Link>
       </Nav>
     </aside>
