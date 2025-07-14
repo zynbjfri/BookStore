@@ -1,9 +1,7 @@
 "use client";
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Alert, Col, Container, Form, Row } from "react-bootstrap";
+import { Alert, Form } from "react-bootstrap";
 
 const AddTag = () => {
   const [name, setName] = useState("");

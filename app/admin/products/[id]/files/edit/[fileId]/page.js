@@ -1,9 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Container, Row, Col, Form, Button, Alert } from "react-bootstrap";
-import Sidebar from "@/app/components/ui/Sidebar";
-import Header from "@/app/components/ui/Header";
+import {  Form, Alert } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 
@@ -59,41 +57,39 @@ const EditFile = () => {
   if (loading) return <LoadingSpinner />;
 
   return (
-
-          <>
-            <h4>ویرایش فایل محصول</h4>
-            {error && <Alert variant="danger">{error}</Alert>}
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                {currentFile && (
-                  <div className="mt-3">
-                    <strong>فایل فعلی:</strong>
-                    <br />
-                    <a href={currentFile} target="_blank">
-                      {currentFile.split("/").pop()}
-                    </a>
-                  </div>
-                )}
-                <Form.Label>فایل جدید</Form.Label>
-                <Form.Control
-                  type="file"
-                  accept="file/*"
-                  onChange={(e) => setFile(e.target.files[0])}
-                />
-              </Form.Group>
-              <div className="d-flex gap-2">
-                <button type="submit" className="btn-custom-submit">
-                  ذخیره
-                </button>
-                <Link href={`/admin/products/${id}/files`}>
-                  <button type="button" className="btn-custom-add">
-                    بازگشت
-                  </button>
-                </Link>
-              </div>
-            </Form>
-          </>
-
+    <>
+      <h4>ویرایش فایل محصول</h4>
+      {error && <Alert variant="danger">{error}</Alert>}
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          {currentFile && (
+            <div className="mt-3">
+              <strong>فایل فعلی:</strong>
+              <br />
+              <a href={currentFile} target="_blank">
+                {currentFile.split("/").pop()}
+              </a>
+            </div>
+          )}
+          <Form.Label>فایل جدید</Form.Label>
+          <Form.Control
+            type="file"
+            accept="file/*"
+            onChange={(e) => setFile(e.target.files[0])}
+          />
+        </Form.Group>
+        <div className="d-flex gap-2">
+          <button type="submit" className="btn-custom-submit">
+            ذخیره
+          </button>
+          <Link href={`/admin/products/${id}/files`}>
+            <button type="button" className="btn-custom-add">
+              بازگشت
+            </button>
+          </Link>
+        </div>
+      </Form>
+    </>
   );
 };
 

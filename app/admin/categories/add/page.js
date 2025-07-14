@@ -47,38 +47,35 @@ const AddCategory = () => {
     }
   };
   return (
+    <>
+      <h2 className="my-4">افزودن دسته بندی جدید</h2>
+      {error && <Alert variant="danger">{error}</Alert>}
+      {formError && <Alert variant="warning">{formError}</Alert>}
 
-          <>
-            <h2 className="my-4">افزودن دسته بندی جدید</h2>
-            {error && <Alert variant="danger">{error}</Alert>}
-            {formError && <Alert variant="warning">{formError}</Alert>}
-
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>نام دسته بندی</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="نام دسته بندی ..."
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </Form.Group>
-              <Form.Group className="mb-3">
-                <Form.Label>وضعیت دسته بندی</Form.Label>
-                <Form.Check
-                  type="checkbox"
-                  label="فعال "
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  
-                />
-              </Form.Group>
-              <button className="btn-custom-submit " type="submit">
-                ذخیره
-              </button>
-            </Form>
-          </>
-
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>نام دسته بندی</Form.Label>
+          <Form.Control
+            type="text"
+            placeholder="نام دسته بندی ..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>وضعیت دسته بندی</Form.Label>
+          <Form.Check
+            type="checkbox"
+            label="فعال "
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+          />
+        </Form.Group>
+        <button className="btn-custom-submit " type="submit">
+          ذخیره
+        </button>
+      </Form>
+    </>
   );
 };
 
