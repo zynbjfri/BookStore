@@ -199,6 +199,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-decoration: none;
   min-width: 28px;
   height: 28px;
 }
@@ -303,4 +304,7 @@ body.dark-mode .custom-table td {
 body.dark-mode .custom-table tr:hover {
   background-color: var(--hover-bg); 
   color: var(--text-color);
+}
+.text-purple {
+  color: purple;
 }
