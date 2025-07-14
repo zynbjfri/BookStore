@@ -74,14 +74,8 @@ const AdminDashboard = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="content p-4">
+
+          <>
             <h5>به پنل ادمین خوش آمدید</h5>
 
             <Row className="my-4">
@@ -147,10 +141,8 @@ const AdminDashboard = () => {
                 />
               </Col>
             </Row>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

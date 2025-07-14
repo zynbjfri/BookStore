@@ -39,24 +39,24 @@ const UpdateProduct = () => {
         }
         const categoriesDataRaw = await categoriesResponse.json();
         const categoriesData = categoriesDataRaw
-          .filter(cat => cat.isActive)
+          .filter((cat) => cat.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
-  
+
         const tagsResponse = await fetch("/api/tags");
         if (!tagsResponse.ok) {
           throw new Error("مشکل در دریافت برچسب‌ها");
         }
         const tagsDataRaw = await tagsResponse.json();
         const tagsData = tagsDataRaw
-          .filter(tag => tag.isActive)
+          .filter((tag) => tag.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
-  
+
         const productResponse = await fetch(`/api/products/${id}`);
         if (!productResponse.ok) {
           throw new Error("مشکل در دریافت اطلاعات محصول");
         }
         const data = await productResponse.json();
-  
+
         setName(data.name || "");
         setDescription(data.description || "");
         setPrice(String(data.price || ""));
@@ -76,15 +76,15 @@ const UpdateProduct = () => {
         setLoading(false);
       }
     };
-  
+
     fetchProductData();
   }, [id]);
-  
+
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
       return false;
-    } else if (name.length < 3 || name.length >50 ) {
+    } else if (name.length < 3 || name.length > 50) {
       setFormError("نام محصول باید بین ۳ تا ۵۰ کاراکتر باشد");
       return false;
     }
@@ -125,16 +125,15 @@ const UpdateProduct = () => {
         zip: "application/zip",
         pdf: "application/pdf",
       };
-    
+
       const selectedExtension = fileType.toLowerCase().trim();
-    
+
       if (!allowedTypes[selectedExtension]) {
         setFormError("نوع فایل وارد شده معتبر نیست. فقط zip یا pdf مجاز است");
         return false;
       }
-    
+
       if (file) {
-    
         if (allowedTypes[selectedExtension] !== file.type) {
           setFormError(
             `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
@@ -153,7 +152,7 @@ const UpdateProduct = () => {
       if (!file && currentFile) {
         const filename = currentFile.split("/").pop();
         const filenameExt = filename.split(".").pop().toLowerCase();
-    
+
         if (filenameExt !== selectedExtension) {
           setFormError(
             `پسوند فایل قبلی (${filenameExt}) با نوع فایل انتخابی (${selectedExtension}) مطابقت ندارد`
@@ -162,7 +161,6 @@ const UpdateProduct = () => {
         }
       }
     }
-    
 
     setFormError("");
     return true;
@@ -242,35 +240,15 @@ const UpdateProduct = () => {
   };
   const getCleanFileName = (filename) => {
     const parts = filename.split("-");
-    const cleanParts = parts.filter(part => isNaN(part));
+    const cleanParts = parts.filter((part) => isNaN(part));
     return cleanParts.join("-");
   };
-  
 
-  if (loading)
-    return (
-      <Container fluid>
-        <Row className="vh-100">
-          <Col md={3} className="p-0">
-            <Sidebar />
-          </Col>
-          <Col md={9}>
-            <Header />
-            <LoadingSpinner text="در حال بارگذاری اطلاعات..." />
-          </Col>
-        </Row>
-      </Container>
-    );
+  if (loading) return <LoadingSpinner text="در حال بارگذاری اطلاعات..." />;
 
   return (
-    <Container fluid >
-      <Row className="vh-100">
-        <Col md={3} className="p-0" >
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <h2 className="my-4">ویرایش محصول: {name}</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             {formError && <Alert variant="warning">{formError}</Alert>}
@@ -346,8 +324,7 @@ const UpdateProduct = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-               {getCleanFileName(currentFile.split("/").pop())}
-
+                      {getCleanFileName(currentFile.split("/").pop())}
                     </a>
                   </div>
                 )}
@@ -487,10 +464,8 @@ const UpdateProduct = () => {
                 ذخیره
               </button>
             </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

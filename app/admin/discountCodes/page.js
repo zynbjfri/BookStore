@@ -49,14 +49,8 @@ const DiscountCodes = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <div className="d-flex justify-content-between align-items-center m-3">
               <h4 className="my-4 d-flex align-items-center gap-2">
                 مدیریت کدهای تخفیف
@@ -139,10 +133,8 @@ const DiscountCodes = () => {
                 </tbody>
               </Table>
             )}
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

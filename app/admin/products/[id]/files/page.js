@@ -124,14 +124,8 @@ const ProductFiles = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <h4>مدیریت فایل‌های محصول</h4>
             <div className="d-flex justify-content-between align-items-center m-4">
               {product && (
@@ -219,10 +213,8 @@ const ProductFiles = () => {
                 بازگشت به لیست محصولات
               </Link>
             </div>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

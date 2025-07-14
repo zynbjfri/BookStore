@@ -88,14 +88,8 @@ const AddFile = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3}>
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <h4>افزودن فایل</h4>
 
             {error && <Alert variant="danger">{error}</Alert>}
@@ -135,10 +129,8 @@ const AddFile = () => {
                 </Link>
               </div>
             </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

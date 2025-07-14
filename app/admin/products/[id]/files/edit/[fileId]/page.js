@@ -59,14 +59,8 @@ const EditFile = () => {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <h4>ویرایش فایل محصول</h4>
             {error && <Alert variant="danger">{error}</Alert>}
             <Form onSubmit={handleSubmit}>
@@ -98,10 +92,8 @@ const EditFile = () => {
                 </Link>
               </div>
             </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 
