@@ -273,6 +273,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-decoration: none;
   min-width: 28px;
   height: 28px;
 }
@@ -386,6 +387,11 @@ body.dark-mode .dashboard-header {
 body.dark-mode .dashboard-header a {
   color: var(--text-color);
 }
+ 
+.text-purple {
+  color: purple;
+}
+
 
 @media (max-width: 768px) {
   .sidebar {
