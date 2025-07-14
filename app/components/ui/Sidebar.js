@@ -104,10 +104,16 @@ const Sidebar = () => {
             <FaWallet />
             <span className="menu-label"> مدیریت پرداخت ها</span>
           </Link>
+          <Link
+            href="/admin/users"
+            className={isActive("/admin/users") ? "active-link" : ""}
+          >
+            <FaUser />
+            <span className="menu-label"> مدیریت کاربران </span>
+          </Link>
         </Nav>
       </aside>
     </>
-
   );
 };
 
