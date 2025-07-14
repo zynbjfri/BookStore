@@ -32,7 +32,7 @@ export default function RoleBasedDashboardLink({ className }) {
 
   if (role === "user") {
     return (
-      <Link href="/user/dashboard" className={className ?? "btn btn-success"}>
+      <Link href="/user" className={className ?? "btn btn-success"}>
         ورود به پنل کاربر
       </Link>
     );

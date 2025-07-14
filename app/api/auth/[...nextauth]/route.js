@@ -77,6 +77,8 @@ const handler = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.firstname=user.firstname;
+        token.lastname=user.lastname;
         token.phoneNumber = user.phoneNumber;
         token.role = user.role;
         token.isActive = user.isActive;
@@ -87,6 +89,8 @@ const handler = NextAuth({
     async session({ session, token }) {
       session.user = {
         id: token.id,
+        firstname:token.firstname,
+        lastname:token.lastname,
         phoneNumber: token.phoneNumber,
         role: token.role,
         isActive: token.isActive,
