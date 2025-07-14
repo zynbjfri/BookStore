@@ -10,6 +10,7 @@ import {
   FaPercentage,
   FaTasks,
   FaWallet,
+  FaUser,
 } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -106,6 +107,7 @@ const Sidebar = () => {
         </Nav>
       </aside>
     </>
+
   );
 };
 
