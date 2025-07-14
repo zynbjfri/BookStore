@@ -57,10 +57,11 @@ const Categories = () => {
             striped
             bordered
             hover
-            className="bg-purple-100 text-dark custom-table"
+            responsive
+            className="align-middle custom-table"
           >
-            <thead>
-              <tr>
+            <thead className="custom-header">
+              <tr className="text-center">
                 <th>شناسه</th>
                 <th className="text-center">نام</th>
                 <th className="text-center align-middle">وضعیت</th>
@@ -70,7 +71,7 @@ const Categories = () => {
             <tbody>
               {categories.map((category, index) => {
                 return (
-                  <tr key={index}>
+                  <tr key={index} className="text-center">
                     <td>{index + 1}</td>
                     <td className="text-center align-middle">
                       {category.name}

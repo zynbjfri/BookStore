@@ -72,7 +72,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <>
+    <div className="content p-4">
       <h5>به پنل ادمین خوش آمدید</h5>
 
       <Row className="my-4">
@@ -138,7 +138,7 @@ const AdminDashboard = () => {
           />
         </Col>
       </Row>
-    </>
+    </div>
   );
 };
 

@@ -17,8 +17,17 @@ const Payments = () => {
     const fetchPayment = async () => {
       try {
         const res = await fetch("/api/payments");
-        const data = await res.json();
-        setPayments(data);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setPayments(data);
+            setError("");
+          } else {
+            setError("داده‌های دریافتی نامعتبر است.");
+          }
+        } else {
+          setError("در دریافت اطلاعات مشکلی رخ داد.");
+        }
       } catch (err) {
         console.error("خطا در گرفتن لیست پرداخت ها", err);
         setError("در دریافت اطلاعات مشکلی رخ داد.");
@@ -64,10 +73,11 @@ const Payments = () => {
           striped
           bordered
           hover
-          className="bg-purple-100 text-dark custom-table"
+          responsive
+          className="align-middle custom-table"
         >
-          <thead>
-            <tr>
+          <thead className="custom-header">
+            <tr className="text-center">
               <th>شناسه</th>
               <th className="text-center">کد پیگیری</th>
               <th className="text-center align-middle"> کاربر</th>
@@ -89,7 +99,7 @@ const Payments = () => {
               </tr>
             ) : (
               payments.map((payment, index) => (
-                <tr key={payment._id}>
+                <tr key={payment._id} className="text-center">
                   <td>{index + 1}</td>
                   <td className="text-center align-middle">
                     {payment.transactionId}

@@ -64,9 +64,9 @@ const DiscountCodes = () => {
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <Table striped bordered hover responsive>
-          <thead>
-            <tr>
+        <Table striped bordered hover responsive className="align-middle custom-table">
+          <thead className="custom-header">
+            <tr className="text-center">
               <th>#</th>
               <th>کد تخفیف</th>
               <th>مقدار</th>
@@ -78,7 +78,7 @@ const DiscountCodes = () => {
           </thead>
           <tbody>
             {discounts.map((discount, index) => (
-              <tr key={discount._id}>
+              <tr key={discount._id} className="text-center">
                 <td>{index + 1}</td>
                 <td>{discount.code}</td>
                 <td>

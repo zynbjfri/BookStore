@@ -5,14 +5,14 @@ import { SidebarProvider } from "@/app/context/SidebarContext";
 export default function AdminPanelLayout({ children }) {
   return (
     <SidebarProvider>
-      <div className="vh-100 d-flex flex-nowrap">
-        <div className="p-0 sidebar-wrapper">
+      <div className="layout-wrapper d-flex vh-100">
+        <div className="sidebar-wrapper">
           <Sidebar />
         </div>
 
-        <div className="d-flex flex-column flex-grow-1 p-0">
+        <div className="main-content d-flex flex-column flex-grow-1">
           <Header />
-          <main className="p-4">{children}</main>
+          <main className="py-4 px-3 px-md-4 px-lg-5">{children}</main>
         </div>
       </div>
     </SidebarProvider>
