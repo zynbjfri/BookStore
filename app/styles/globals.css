@@ -84,7 +84,7 @@ html {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
   --hover-bg: #4c1d95;
-  --hover-bg-30: rgba(76, 29, 149,0.3);
+  --hover-bg-30: rgba(76, 29, 149, 0.3);
   --active-color: #c47aee;
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
@@ -92,7 +92,6 @@ html {
 }
 .sidebar-wrapper {
   background-color: #e5dff4;
-  overflow: hidden;
   transition: all 0.3s ease;
 }
 
@@ -101,6 +100,7 @@ html {
   color: var(--text-color);
   width: 240px;
   height: 100%;
+  flex-shrink: 0;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
   box-sizing: border-box;
@@ -109,7 +109,15 @@ html {
   z-index: 1001;
   position: relative;
 }
+.layout-wrapper {
+  width: 100%;
+  overflow: hidden;
+}
 
+.main-content {
+  flex-grow: 1;
+  overflow-x: hidden;
+}
 .sidebar a {
   color: var(--text-color);
   display: flex;
@@ -171,7 +179,7 @@ html {
 }
 
 .dashboard-bg {
-  background-color: #e5dff4 ;
+  background-color: #e5dff4;
 }
 
 .dashboard-header svg {
@@ -320,7 +328,7 @@ body.dark-mode {
 }
 
 /* بدنه صفحه و بک‌گراند کلی */
-body.dark-mode{
+body.dark-mode {
   background-color: var(--primary-bg) !important;
   color: var(--text-color);
 }

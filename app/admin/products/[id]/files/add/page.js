@@ -2,9 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Container, Row, Col, Form, Alert } from "react-bootstrap";
-import Sidebar from "@/app/components/ui/Sidebar";
-import Header from "@/app/components/ui/Header";
+import { Form, Alert } from "react-bootstrap";
 import Link from "next/link";
 
 const allowedTypes = ["pdf", "zip", "rar", "jpg", "jpeg", "png", "gif"];
@@ -28,7 +26,7 @@ const AddFile = () => {
 
         const filesRes = await fetch(`/api/productFiles?productId=${id}`);
         const filesData = await filesRes.json();
-        setExistingFiles(filesData.map(f => f.fileUrl.toLowerCase()));
+        setExistingFiles(filesData.map((f) => f.fileUrl.toLowerCase()));
       } catch (err) {
         console.error("خطا در دریافت اطلاعات:", err);
       }
@@ -88,57 +86,47 @@ const AddFile = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3}>
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
-            <h4>افزودن فایل</h4>
+    <>
+      <h4>افزودن فایل</h4>
 
-            {error && <Alert variant="danger">{error}</Alert>}
+      {error && <Alert variant="danger">{error}</Alert>}
 
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>فایل</Form.Label>
-                <Form.Control
-                  type="file"
-                  onChange={(e) => setFile(e.target.files[0])}
-                />
-              </Form.Group>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>فایل</Form.Label>
+          <Form.Control
+            type="file"
+            onChange={(e) => setFile(e.target.files[0])}
+          />
+        </Form.Group>
 
-              <Form.Group className="mb-3">
-                <Form.Label>نوع فایل</Form.Label>
-                <Form.Select
-                  value={fileType}
-                  onChange={(e) => setFileType(e.target.value)}
-                >
-                  <option value="">انتخاب نوع فایل</option>
-                  {allowedTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {type.toUpperCase()}
-                    </option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>نوع فایل</Form.Label>
+          <Form.Select
+            value={fileType}
+            onChange={(e) => setFileType(e.target.value)}
+          >
+            <option value="">انتخاب نوع فایل</option>
+            {allowedTypes.map((type) => (
+              <option key={type} value={type}>
+                {type.toUpperCase()}
+              </option>
+            ))}
+          </Form.Select>
+        </Form.Group>
 
-              <div className="d-flex gap-2">
-                <button type="submit" className="btn-custom-submit">
-                  ذخیره فایل
-                </button>
-                <Link href={`/admin/products/${id}/files`}>
-                  <button type="button" className="btn-custom-add">
-                    بازگشت
-                  </button>
-                </Link>
-              </div>
-            </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+        <div className="d-flex gap-2">
+          <button type="submit" className="btn-custom-submit">
+            ذخیره فایل
+          </button>
+          <Link href={`/admin/products/${id}/files`}>
+            <button type="button" className="btn-custom-add">
+              بازگشت
+            </button>
+          </Link>
+        </div>
+      </Form>
+    </>
   );
 };
 

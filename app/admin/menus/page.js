@@ -19,8 +19,17 @@ const Menus = () => {
     const fetchMenus = async () => {
       try {
         const res = await fetch("/api/menus");
-        const data = await res.json();
-        setMenus(data);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setMenus(data);
+            setError("");
+          } else {
+            setError("داده‌های دریافتی نامعتبر است.");
+          }
+        } else {
+          setError("در دریافت اطلاعات مشکلی رخ داد.");
+        }
       } catch (err) {
         console.error("خطا در گرفتن منوها", err);
         setError("در دریافت اطلاعات مشکلی رخ داد.");
@@ -52,6 +61,9 @@ const Menus = () => {
         setSuccess("منو با موفقیت حذف شد");
         setError("");
         setMenus((prev) => prev.filter((menu) => menu._id !== id));
+      } else {
+        const data = await res.json();
+        setError(data?.error || "خطایی در حذف منو پیش آمد");
       }
     } catch (err) {
       setError("مشکلی در حذف منو پیش آمد");
@@ -87,10 +99,11 @@ const Menus = () => {
           striped
           bordered
           hover
-          className="bg-purple-100 text-dark custom-table"
+          responsive
+          className="align-middle custom-table"
         >
-          <thead>
-            <tr>
+          <thead className="custom-header">
+            <tr className="text-center">
               <th>شناسه</th>
               <th className="text-center">عنوان منو</th>
               <th className="text-center align-middle">آدرس لینک</th>
@@ -111,7 +124,7 @@ const Menus = () => {
               </tr>
             ) : (
               menus.map((menu, index) => (
-                <tr key={menu._id}>
+                <tr key={menu._id} className="text-center">
                   <td>{index + 1}</td>
                   <td className="text-center align-middle">{menu.title}</td>
                   <td className="text-center align-middle">{menu.url}</td>

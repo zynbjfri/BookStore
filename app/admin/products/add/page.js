@@ -156,14 +156,8 @@ const AddProduct = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <h2 className="my-4">افزودن محصول</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             {formError && <Alert variant="warning">{formError}</Alert>}
@@ -333,10 +327,8 @@ const AddProduct = () => {
                 ذخیره
               </button>
             </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

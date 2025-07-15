@@ -2,9 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Container, Row, Col, Table, Button } from "react-bootstrap";
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
+import { Table, Button } from "react-bootstrap";
 import Link from "next/link";
 import { AiOutlinePlus, AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
 
@@ -124,105 +122,95 @@ const ProductFiles = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
-            <h4>مدیریت فایل‌های محصول</h4>
-            <div className="d-flex justify-content-between align-items-center m-4">
-              {product && (
-                <p className="text-muted">
-                  کتاب: <strong>{product.name}</strong>
-                </p>
-              )}
-              <Link
-                className="btn-custom-add"
-                href={`/admin/products/${id}/files/add`}
-              >
-                <AiOutlinePlus />
-                افزودن
-              </Link>
-            </div>
+    <>
+      <h4>مدیریت فایل‌های محصول</h4>
+      <div className="d-flex justify-content-between align-items-center m-4">
+        {product && (
+          <p className="text-muted">
+            کتاب: <strong>{product.name}</strong>
+          </p>
+        )}
+        <Link
+          className="btn-custom-add"
+          href={`/admin/products/${id}/files/add`}
+        >
+          <AiOutlinePlus />
+          افزودن
+        </Link>
+      </div>
 
-            {error && <p className="text-danger">{error}</p>}
-            {loading ? (
-              <p>در حال بارگذاری...</p>
-            ) : (
-              <Table striped bordered hover>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>لینک فایل</th>
-                    <th>نوع فایل</th>
-                    <th>تنظیمات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {files.map((f, index) => {
-                    const extension =
-                      f.fileUrl?.split(".").pop()?.toLowerCase() || "نامشخص";
-                    const isMain = product?.fileUrl === f.fileUrl;
+      {error && <p className="text-danger">{error}</p>}
+      {loading ? (
+        <p>در حال بارگذاری...</p>
+      ) : (
+        <Table striped bordered hover>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>لینک فایل</th>
+              <th>نوع فایل</th>
+              <th>تنظیمات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((f, index) => {
+              const extension =
+                f.fileUrl?.split(".").pop()?.toLowerCase() || "نامشخص";
+              const isMain = product?.fileUrl === f.fileUrl;
 
-                    return (
-                      <tr key={f._id}>
-                        <td>{index + 1}</td>
-                        <td>
-                          <a href={f.fileUrl} target="_blank" rel="noreferrer">
-                            {f.fileUrl}
-                          </a>
-                        </td>
-                        <td>{extension}</td>
-                        <td>
-                          {isMain ? (
-                            <span className="text-success">فایل اصلی</span>
-                          ) : (
-                            <div className="action-buttons">
-                              <Button
-                                variant="success"
-                                size="sm"
-                                className="me-2"
-                                onClick={() => setAsMainFile(f.fileUrl)}
-                              >
-                                تنظیم به عنوان فایل اصلی
-                              </Button>
+              return (
+                <tr key={f._id}>
+                  <td>{index + 1}</td>
+                  <td>
+                    <a href={f.fileUrl} target="_blank" rel="noreferrer">
+                      {f.fileUrl}
+                    </a>
+                  </td>
+                  <td>{extension}</td>
+                  <td>
+                    {isMain ? (
+                      <span className="text-success">فایل اصلی</span>
+                    ) : (
+                      <div className="action-buttons">
+                        <Button
+                          variant="success"
+                          size="sm"
+                          className="me-2"
+                          onClick={() => setAsMainFile(f.fileUrl)}
+                        >
+                          تنظیم به عنوان فایل اصلی
+                        </Button>
 
-                              <Link
-                                href={`/admin/products/${id}/files/edit/${f._id}`}
-                                className="btn-custom-edit"
-                              >
-                                <AiOutlineEdit /> ویرایش
-                              </Link>
+                        <Link
+                          href={`/admin/products/${id}/files/edit/${f._id}`}
+                          className="btn-custom-edit"
+                        >
+                          <AiOutlineEdit /> ویرایش
+                        </Link>
 
-                              <Button
-                                variant="danger"
-                                size="sm"
-                                onClick={() => handleDelete(f._id)}
-                              >
-                                <AiOutlineDelete /> حذف
-                              </Button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </Table>
-            )}
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() => handleDelete(f._id)}
+                        >
+                          <AiOutlineDelete /> حذف
+                        </Button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      )}
 
-            <div className="mt-4 text-start">
-              <Link href="/admin/products" className="btn-custom-add">
-                بازگشت به لیست محصولات
-              </Link>
-            </div>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+      <div className="mt-4 text-start">
+        <Link href="/admin/products" className="btn-custom-add">
+          بازگشت به لیست محصولات
+        </Link>
+      </div>
+    </>
   );
 };
 

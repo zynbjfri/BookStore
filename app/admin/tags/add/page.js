@@ -1,9 +1,7 @@
 "use client";
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Alert, Col, Container, Form, Row } from "react-bootstrap";
+import { Alert, Form } from "react-bootstrap";
 
 const AddTag = () => {
   const [name, setName] = useState("");
@@ -48,46 +46,35 @@ const AddTag = () => {
     }
   };
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0" >
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
-            <h2 className="my-4">افزودن برچسب جدید</h2>
-            {error && <Alert variant="danger">{error}</Alert>}
-            {formError && <Alert variant="warning">{formError}</Alert>}
+    <>
+      <h2 className="my-4">افزودن برچسب جدید</h2>
+      {error && <Alert variant="danger">{error}</Alert>}
+      {formError && <Alert variant="warning">{formError}</Alert>}
 
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>نام برچسب</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="نام دسته بندی ..."
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </Form.Group>
-              <Form.Group className="mb-3">
-              <Form.Label>وضعیت برچسب</Form.Label>
-                <Form.Check
-                  type="checkbox"
-                  label="فعال "
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  
-                />
-              </Form.Group>
-              <button className="btn-custom-submit " type="submit">
-                ذخیره
-              </button>
-            </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>نام برچسب</Form.Label>
+          <Form.Control
+            type="text"
+            placeholder="نام دسته بندی ..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>وضعیت برچسب</Form.Label>
+          <Form.Check
+            type="checkbox"
+            label="فعال "
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+          />
+        </Form.Group>
+        <button className="btn-custom-submit " type="submit">
+          ذخیره
+        </button>
+      </Form>
+    </>
   );
 };
 
