@@ -130,7 +130,7 @@ const DiscountCodes = () => {
                   <div className="btn-group-inline">
                     <button
                       onClick={() => handleShowDetails(discount)}
-                      className="btn-custom-view"
+                      className="btn-custom-file"
                     >
                       <AiOutlineEye />
                     </button>

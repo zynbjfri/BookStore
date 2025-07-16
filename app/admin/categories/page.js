@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";

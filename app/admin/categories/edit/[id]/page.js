@@ -2,12 +2,8 @@
 
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-<<<<<<< HEAD
-import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
 import { categoriesNameRegex } from "@/app/utils/regex";
-=======
 import { Alert, Form } from "react-bootstrap";
->>>>>>> main
 
 const UpdateCategory = () => {
   const { id } = useParams();
@@ -34,12 +30,8 @@ const UpdateCategory = () => {
 
     fetchData();
   }, [id]);
-<<<<<<< HEAD
   
 //اعتبارسنجی
-=======
-
->>>>>>> main
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام دسته بندی الزامی میباشد");

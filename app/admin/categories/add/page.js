@@ -1,10 +1,6 @@
 "use client";
-<<<<<<< HEAD
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
+
 import { categoriesNameRegex } from "@/app/utils/regex";
-=======
->>>>>>> main
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Alert, Form } from "react-bootstrap";

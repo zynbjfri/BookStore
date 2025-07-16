@@ -114,7 +114,13 @@ const Users = () => {
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <Table striped bordered hover responsive className="align-middle custom-table">
+        <Table
+          striped
+          bordered
+          hover
+          responsive
+          className="align-middle custom-table"
+        >
           <thead>
             <tr>
               <th>شناسه</th>
@@ -146,19 +152,22 @@ const Users = () => {
                   </div>
                 </td>
                 <td>
-                  <div className="btn-group-inline d-flex flex-column gap-2">
+                  <div className="btn-group-inline">
                     <button
-                      className="btn-custom-edit"
-                      onClick={() => handleToggleRole(user._id)}
-                    >
-                      {user.role === "admin" ? "تبدیل به کاربر" : "تبدیل به ادمین"}
-                    </button>
-                    <button
-                      className="btn-custom-view"
+                      className="btn-custom-file"
                       onClick={() => handleShowDetails(user)}
                     >
                       جزئیات
                     </button>
+                    <button
+                      className="btn-custom-edit"
+                      onClick={() => handleToggleRole(user._id)}
+                    >
+                      {user.role === "admin"
+                        ? "تبدیل به کاربر"
+                        : "تبدیل به ادمین"}
+                    </button>
+
                     <button
                       className="btn-custom-delete"
                       onClick={() => handleDelete(user._id)}
@@ -204,7 +213,9 @@ const Users = () => {
                 </tr>
                 <tr>
                   <th>نقش</th>
-                  <td>{selectedUser.role === "admin" ? "ادمین" : "کاربر عادی"}</td>
+                  <td>
+                    {selectedUser.role === "admin" ? "ادمین" : "کاربر عادی"}
+                  </td>
                 </tr>
                 <tr>
                   <th>شناسه</th>
