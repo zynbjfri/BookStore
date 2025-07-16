@@ -1,18 +1,30 @@
 "use client";
+
 import GeneralError from "@/app/components/ui/GeneralError";
 import Header from "@/app/components/ui/Header";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Sidebar from "@/app/components/ui/Sidebar";
-import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { Alert, Col, Container, Row, Table } from "react-bootstrap";
-import { AiOutlineDelete, AiOutlineEdit, AiOutlineUser } from "react-icons/ai";
+import {
+  Alert,
+  Col,
+  Container,
+  Row,
+  Table,
+  Modal,
+  Button,
+} from "react-bootstrap";
+import { AiOutlineDelete } from "react-icons/ai";
 
 const Users = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
+
+  // مدال جزئیات
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -69,6 +81,16 @@ const Users = () => {
     }
   };
 
+  const handleShowDetails = (user) => {
+    setSelectedUser(user);
+    setShowDetailsModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedUser(null);
+    setShowDetailsModal(false);
+  };
+
   return (
     <Container fluid>
       <Row>
@@ -90,15 +112,14 @@ const Users = () => {
               <LoadingSpinner />
             ) : (
               <>
-                <Table striped bordered hover>
+                <Table striped bordered hover responsive>
                   <thead>
                     <tr>
-                      <th>شناسه</th>
+                      <th>ردیف</th>
                       <th>نام</th>
                       <th>نام کاربری</th>
                       <th>موبایل</th>
                       <th>ایمیل</th>
-                      <th>تاریخ ثبت‌نام</th>
                       <th>نقش</th>
                       <th>عملیات</th>
                     </tr>
@@ -111,16 +132,7 @@ const Users = () => {
                         <td>{user.username}</td>
                         <td>{user.phoneNumber}</td>
                         <td>{user.email}</td>
-                        <td>
-                          {new Date(user.createdAt).toLocaleDateString(
-                            "fa-IR",
-                            {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            }
-                          )}
-                        </td>
+
                         <td>
                           <div
                             className={`rounded w-75 mx-auto text-center fw-bold ${
@@ -134,7 +146,13 @@ const Users = () => {
                         </td>
 
                         <td>
-                          <div className="btn-group-inline">
+                          <div className="btn-group-inline d-flex gap-2 justify-content-center">
+                          <button
+                              className="btn-custom-file"
+                              onClick={() => handleShowDetails(user)}
+                            >
+                              مشاهده جزئیات
+                            </button>
                             <button
                               className="btn-custom-edit"
                               onClick={() => handleToggleRole(user._id)}
@@ -147,9 +165,9 @@ const Users = () => {
                               onClick={() => handleDelete(user._id)}
                               className="btn-custom-delete"
                             >
-                              <AiOutlineDelete />
-                              حذف
+                              <AiOutlineDelete /> حذف
                             </button>
+                      
                           </div>
                         </td>
                       </tr>
@@ -161,6 +179,68 @@ const Users = () => {
           </main>
         </Col>
       </Row>
+
+      {/* مدال جزئیات کاربر */}
+      <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>جزئیات کاربر</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedUser ? (
+            <table className="table table-bordered text-center">
+              <tbody>
+                <tr>
+                  <th>نام</th>
+                  <td>{`${selectedUser.firstname} ${selectedUser.lastname}`}</td>
+                </tr>
+                <tr>
+                  <th>نام کاربری</th>
+                  <td>{selectedUser.username}</td>
+                </tr>
+                <tr>
+                  <th>موبایل</th>
+                  <td>{selectedUser.phoneNumber}</td>
+                </tr>
+                <tr>
+                  <th>ایمیل</th>
+                  <td>{selectedUser.email}</td>
+                </tr>
+                <tr>
+                  <th>تاریخ ثبت‌نام</th>
+                  <td>
+                    {new Date(selectedUser.createdAt).toLocaleDateString(
+                      "fa-IR",
+                      {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      }
+                    )}
+                  </td>
+                </tr>
+
+                <tr>
+                  <th>نقش</th>
+                  <td>
+                    {selectedUser.role === "admin" ? "ادمین" : "کاربر عادی"}
+                  </td>
+                </tr>
+                <tr>
+                  <th>شناسه</th>
+                  <td>{selectedUser._id}</td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            <p>اطلاعاتی برای نمایش وجود ندارد.</p>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={handleCloseModal}>
+            بستن
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Container>
   );
 };

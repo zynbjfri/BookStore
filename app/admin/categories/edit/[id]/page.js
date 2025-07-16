@@ -4,6 +4,7 @@ import Sidebar from "@/app/components/ui/Sidebar";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
+import { categoriesNameRegex } from "@/app/utils/regex";
 
 const UpdateCategory = () => {
   const { id } = useParams();
@@ -13,6 +14,7 @@ const UpdateCategory = () => {
   const [formError, setFormError] = useState("");
   const router = useRouter();
 
+  // واکشی اطلاعات دسته‌بندی با آی‌دی مشخص هنگام بارگذاری کامپوننت
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -29,12 +31,12 @@ const UpdateCategory = () => {
     fetchData();
   }, [id]);
   
-
+//اعتبارسنجی
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام دسته بندی الزامی میباشد");
       return false;
-    } else if (name.length <= 3 || name.length >= 30) {
+    } else if (!categoriesNameRegex.test(name.trim())) {
       setFormError("نام دسته بندی باید بین ۳ تا ۳۰ کاراکتر باشد");
       return false;
     }
@@ -42,6 +44,7 @@ const UpdateCategory = () => {
     return true;
   };
 
+  // ارسال اطلاعات فرم برای به‌روزرسانی دسته‌بندی
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) {

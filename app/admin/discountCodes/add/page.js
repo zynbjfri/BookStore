@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
+import { discountCodeRegex } from "@/app/utils/regex";
 
 const AddDiscountCodes = () => {
   const [code, setCode] = useState("");
@@ -25,7 +26,7 @@ const AddDiscountCodes = () => {
       setFormError("کد تخفیف الزامی است");
       return false;
     }
-    if (!/^[A-Z0-9]+$/.test(code.trim())) {
+    if (!discountCodeRegex.test(code.trim())) {
       setFormError("کد تخفیف فقط باید شامل حروف بزرگ انگلیسی و اعداد باشد");
       return false;
     }

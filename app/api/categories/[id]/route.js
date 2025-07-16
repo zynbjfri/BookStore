@@ -1,6 +1,8 @@
 import connectToDatabase from "@/app/lib/db";
+import { categoriesNameRegex } from "@/app/utils/regex";
 import Category from "@/models/Category";
 
+// دریافت یک دسته‌بندی بر اساس شناسه
 export async function GET(request, { params }) {
   await connectToDatabase();
   const { id } = await params;
@@ -21,7 +23,7 @@ export async function GET(request, { params }) {
     });
   }
 }
-
+// به‌روزرسانی دسته‌بندی بر اساس شناسه
 export async function PUT(request, { params }) {
   await connectToDatabase();
   try {
@@ -39,7 +41,7 @@ export async function PUT(request, { params }) {
         }
       );
     }
-    if (body.name.length < 3 || body.name.length > 30) {
+    if (!categoriesNameRegex.test(body.name.trim())) {
       return new Response(
         JSON.stringify({
           message: "نام دسته بندی باید بین ۳ تا ۳۰ کاراکتر باشد",
@@ -59,6 +61,7 @@ export async function PUT(request, { params }) {
         }
       );
     }
+    // اعمال تغییرات و بازگرداندن نسخه جدید
     const category = await Category.findByIdAndUpdate(id, body, {
       new: true,
     });
@@ -69,7 +72,7 @@ export async function PUT(request, { params }) {
     });
   }
 }
-
+// حذف یک دسته‌بندی بر اساس شناسه
 export async function DELETE(request, { params }) {
   await connectToDatabase();
   try {

@@ -2,10 +2,11 @@
 import Header from "@/app/components/ui/Header";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Sidebar from "@/app/components/ui/Sidebar";
+import { productDescriptionRegex, productNameRegex } from "@/app/utils/regex";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Col, Container, Form, Row, Image } from "react-bootstrap";
-
+// استیت‌های مربوط به فیلدهای فرم
 const UpdateProduct = () => {
   const { id } = useParams();
   const router = useRouter();
@@ -27,36 +28,38 @@ const UpdateProduct = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
+  // دریافت اطلاعات اولیه (محصول، دسته‌بندی، برچسب)
   useEffect(() => {
     if (!id) return;
     const fetchProductData = async () => {
       setLoading(true);
       setError(null);
       try {
+        // دریافت دسته‌بندی‌ها
         const categoriesResponse = await fetch("/api/categories");
         if (!categoriesResponse.ok) {
           throw new Error("مشکل در دریافت دسته‌بندی‌ها");
         }
         const categoriesDataRaw = await categoriesResponse.json();
         const categoriesData = categoriesDataRaw
-          .filter(cat => cat.isActive)
+          .filter((cat) => cat.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
-  
+
         const tagsResponse = await fetch("/api/tags");
         if (!tagsResponse.ok) {
           throw new Error("مشکل در دریافت برچسب‌ها");
         }
         const tagsDataRaw = await tagsResponse.json();
         const tagsData = tagsDataRaw
-          .filter(tag => tag.isActive)
+          .filter((tag) => tag.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
-  
+        // دریافت اطلاعات محصول فعلی
         const productResponse = await fetch(`/api/products/${id}`);
         if (!productResponse.ok) {
           throw new Error("مشکل در دریافت اطلاعات محصول");
         }
         const data = await productResponse.json();
-  
+        // مقداردهی اولیه فرم
         setName(data.name || "");
         setDescription(data.description || "");
         setPrice(String(data.price || ""));
@@ -76,15 +79,15 @@ const UpdateProduct = () => {
         setLoading(false);
       }
     };
-  
+
     fetchProductData();
   }, [id]);
-  
+  // اعتبارسنجی فرم قبل از ارسال
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
       return false;
-    } else if (name.length < 3 || name.length >50 ) {
+    } else if (!productNameRegex.test(name.trim())) {
       setFormError("نام محصول باید بین ۳ تا ۵۰ کاراکتر باشد");
       return false;
     }
@@ -92,7 +95,7 @@ const UpdateProduct = () => {
     if (!description || description.trim() === "") {
       setFormError("توضیحات محصول الزامی میباشد");
       return false;
-    } else if (description.length < 3) {
+    } else if (!productDescriptionRegex.test(description.trim())) {
       setFormError("توضیحات محصول باید حداقل ۳ کاراکتر باشد");
       return false;
     }
@@ -111,58 +114,31 @@ const UpdateProduct = () => {
       return false;
     }
 
-    if (!image && !currentImage) {
+    if (!image && !currentImage)  {
       setFormError("انتخاب تصویر الزامی میباشد");
       return false;
     }
-    if (!file && !currentFile && fileType === "") {
-      setFormError("نوع فایل الزامی است");
-      return false;
-    }
 
-    if ((file || currentFile) && fileType) {
+    if (file && fileType) {
       const allowedTypes = {
         zip: "application/zip",
         pdf: "application/pdf",
       };
-    
+
       const selectedExtension = fileType.toLowerCase().trim();
-    
+
       if (!allowedTypes[selectedExtension]) {
         setFormError("نوع فایل وارد شده معتبر نیست. فقط zip یا pdf مجاز است");
         return false;
       }
-    
-      if (file) {
-    
-        if (allowedTypes[selectedExtension] !== file.type) {
-          setFormError(
-            `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
-          );
-          return false;
-        }
-        const filenameExt = file.name.split(".").pop().toLowerCase();
-        if (filenameExt !== selectedExtension) {
-          setFormError(
-            `پسوند فایل (${filenameExt}) با نوع فایل (${selectedExtension}) مطابقت ندارد`
-          );
-          return false;
-        }
-      }
 
-      if (!file && currentFile) {
-        const filename = currentFile.split("/").pop();
-        const filenameExt = filename.split(".").pop().toLowerCase();
-    
-        if (filenameExt !== selectedExtension) {
-          setFormError(
-            `پسوند فایل قبلی (${filenameExt}) با نوع فایل انتخابی (${selectedExtension}) مطابقت ندارد`
-          );
-          return false;
-        }
+      if (allowedTypes[selectedExtension] !== file.type) {
+        setFormError(
+          `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
+        );
+        return false;
       }
     }
-    
 
     setFormError("");
     return true;
@@ -242,10 +218,9 @@ const UpdateProduct = () => {
   };
   const getCleanFileName = (filename) => {
     const parts = filename.split("-");
-    const cleanParts = parts.filter(part => isNaN(part));
+    const cleanParts = parts.filter((part) => isNaN(part));
     return cleanParts.join("-");
   };
-  
 
   if (loading)
     return (
@@ -263,9 +238,9 @@ const UpdateProduct = () => {
     );
 
   return (
-    <Container fluid >
+    <Container fluid>
       <Row className="vh-100">
-        <Col md={3} className="p-0" >
+        <Col md={3} className="p-0">
           <Sidebar />
         </Col>
         <Col md={9}>
@@ -346,8 +321,7 @@ const UpdateProduct = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-               {getCleanFileName(currentFile.split("/").pop())}
-
+                      {getCleanFileName(currentFile.split("/").pop())}
                     </a>
                   </div>
                 )}

@@ -1,4 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
+import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 import User from "@/models/User";
 
 export async function GET(request) {
@@ -34,7 +35,7 @@ export async function POST(request) {
         { status: 400 }
       );
 
-    if (!phoneNumber || !/^\d{11}$/.test(phoneNumber))
+    if (!phoneNumber || !phoneNumberRegex.test(phoneNumber))
       return new Response(
         JSON.stringify({ message: "شماره موبایل باید ۱۱ رقمی باشد" }),
         { status: 400 }
@@ -46,7 +47,7 @@ export async function POST(request) {
         { status: 400 }
       );
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    if (email && !emailRegex.test(email))
       return new Response(
         JSON.stringify({ message: "ایمیل معتبر نمی‌باشد" }),
         { status: 400 }

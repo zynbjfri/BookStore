@@ -14,7 +14,7 @@ const EditFile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const router = useRouter();
-
+  // گرفتن اطلاعات فایل فعلی هنگام بارگذاری کامپوننت
   useEffect(() => {
     const fetchFile = async () => {
       try {
@@ -30,6 +30,7 @@ const EditFile = () => {
     };
     fetchFile();
   }, [fileId]);
+  // ارسال فایل جدید به سرور و بروزرسانی
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -18,7 +18,7 @@ const AddFile = () => {
   const [error, setError] = useState(null);
   const [productFileUrl, setProductFileUrl] = useState(null);
   const [existingFiles, setExistingFiles] = useState([]);
-
+  // دریافت فایل‌های قبلی برای جلوگیری از تکرار
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -28,7 +28,7 @@ const AddFile = () => {
 
         const filesRes = await fetch(`/api/productFiles?productId=${id}`);
         const filesData = await filesRes.json();
-        setExistingFiles(filesData.map(f => f.fileUrl.toLowerCase()));
+        setExistingFiles(filesData.map((f) => f.fileUrl.toLowerCase()));
       } catch (err) {
         console.error("خطا در دریافت اطلاعات:", err);
       }
@@ -36,6 +36,7 @@ const AddFile = () => {
 
     fetchData();
   }, [id]);
+  // اعتبارسنجی و ارسال فایل جدید
 
   const handleSubmit = async (e) => {
     e.preventDefault();

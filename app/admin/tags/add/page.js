@@ -1,29 +1,31 @@
 "use client";
 import Header from "@/app/components/ui/Header";
 import Sidebar from "@/app/components/ui/Sidebar";
+import { tagNameRegex } from "@/app/utils/regex";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 
 const AddTag = () => {
+    // وضعیت‌های مربوط به فرم
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
-  const router = useRouter();
-
+  const router = useRouter(); 
+  // بررسی اعتبار فرم قبل از ارسال
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام برچسب الزامی میباشد");
       return false;
-    } else if (name.length <= 3 || name.length >= 30) {
+    } else if (!tagNameRegex.test(name.trim())) {
       setFormError("نام برچسب باید بین ۳ تا ۳۰ کاراکتر باشد");
       return false;
     }
     setFormError("");
     return true;
   };
-
+  // ارسال فرم برای ایجاد برچسب جدید
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) {

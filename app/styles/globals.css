@@ -308,3 +308,10 @@ body.dark-mode .custom-table tr:hover {
 .text-purple {
   color: purple;
 }
+/* برای Chrome, Safari, Edge */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+

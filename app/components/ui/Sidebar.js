@@ -74,7 +74,7 @@ const Sidebar = () => {
 
         <Link
           href="/admin/users"
-          className={isActive("/admin/payments") ? "active-link" : ""}
+          className={isActive("/admin/users") ? "active-link" : ""}
         >
           <FaUser />
           مدیریت کاربران

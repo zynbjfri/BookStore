@@ -1,12 +1,12 @@
 import connectToDatabase from "@/app/lib/db";
 import User from "@/models/User";
 import mongoose from "mongoose";
-
+// تغییر نقش کاربر (PATCH)
 export async function PATCH(request, { params }) {
   await connectToDatabase();
 
-  const { id } =await params;
-  if (!(id)) {
+  const { id } = await params;
+  if (!id) {
     return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
       status: 400,
     });
@@ -16,10 +16,9 @@ export async function PATCH(request, { params }) {
     const { role } = await request.json();
 
     if (!["user", "admin"].includes(role)) {
-      return new Response(
-        JSON.stringify({ message: "نقش نامعتبر است" }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ message: "نقش نامعتبر است" }), {
+        status: 400,
+      });
     }
 
     const user = await User.findById(id);
@@ -28,10 +27,10 @@ export async function PATCH(request, { params }) {
         status: 404,
       });
     }
-
+    // به‌روزرسانی نقش و ذخیره
     user.role = role;
     await user.save();
-
+    // حذف رمز عبور از پاسخ
     const userObj = user.toObject();
     delete userObj.password;
 
@@ -42,12 +41,12 @@ export async function PATCH(request, { params }) {
     });
   }
 }
-
+// حذف کاربر (DELETE)
 export async function DELETE(request, { params }) {
   await connectToDatabase();
-  const { id } =await params;
+  const { id } = await params;
 
-  if (!(id)) {
+  if (!id) {
     return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
       status: 400,
     });
@@ -57,16 +56,14 @@ export async function DELETE(request, { params }) {
     const deletedUser = await User.findByIdAndDelete(id);
 
     if (!deletedUser) {
-      return new Response(
-        JSON.stringify({ message: "کاربر یافت نشد" }),
-        { status: 404 }
-      );
+      return new Response(JSON.stringify({ message: "کاربر یافت نشد" }), {
+        status: 404,
+      });
     }
 
-    return new Response(
-      JSON.stringify({ message: "کاربر با موفقیت حذف شد" }),
-      { status: 200 }
-    );
+    return new Response(JSON.stringify({ message: "کاربر با موفقیت حذف شد" }), {
+      status: 200,
+    });
   } catch (error) {
     return new Response(
       JSON.stringify({ message: "خطای سرور: " + error.message }),

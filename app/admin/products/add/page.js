@@ -1,11 +1,13 @@
 "use client";
 import Header from "@/app/components/ui/Header";
 import Sidebar from "@/app/components/ui/Sidebar";
+import { productDescriptionRegex, productNameRegex } from "@/app/utils/regex";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 
 const AddProduct = () => {
+  // مقادیر فرم
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
@@ -22,7 +24,7 @@ const AddProduct = () => {
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
   const router = useRouter();
-
+  // دریافت دسته‌بندی‌های فعال از API
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
@@ -35,6 +37,7 @@ const AddProduct = () => {
       })
       .catch(() => setError("مشکلی در دریافت دسته بندی ها رخ داده است"));
   }, []);
+  // دریافت برچسب‌های فعال از API
 
   useEffect(() => {
     fetch("/api/tags")
@@ -48,12 +51,12 @@ const AddProduct = () => {
       })
       .catch(() => setError("مشکلی در دریافت برچسب‌ها رخ داده است"));
   }, []);
-
+  // اعتبارسنجی فرم قبل از ارسال
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
       return false;
-    } else if (name.length < 3 || name.length > 50) {
+    } else if (!productNameRegex.test(name.trim())) {
       setFormError("نام محصول باید بین ۳ تا ۵۰ کاراکتر باشد");
       return false;
     }
@@ -61,7 +64,7 @@ const AddProduct = () => {
     if (!description || description.trim() === "") {
       setFormError("توضیحات محصول الزامی میباشد");
       return false;
-    } else if (description.length < 3) {
+    } else if (!productDescriptionRegex.test(description.trim())) {
       setFormError("توضیحات محصول باید حداقل ۳ کاراکتر باشد");
       return false;
     }
@@ -222,6 +225,7 @@ const AddProduct = () => {
                 </Form.Label>
                 <Form.Control
                   type="number"
+                  className="no-spinner"
                   placeholder="قیمت"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}

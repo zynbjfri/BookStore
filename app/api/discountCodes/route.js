@@ -1,6 +1,7 @@
 import connectToDatabase from "@/app/lib/db";
 import { NextResponse } from "next/server";
 import DiscountCode from "@/models/DiscountCode";
+import { discountCodeRegex } from "@/app/utils/regex";
 
 // GET - لیست تمام کدهای تخفیف
 export async function GET() {
@@ -38,8 +39,7 @@ export async function POST(req) {
     }
 
     // الگوی مجاز برای کد
-    const codePattern = /^[A-Z0-9]+$/;
-    if (!codePattern.test(code)) {
+    if (!discountCodeRegex.test(code)) {
       return NextResponse.json(
         { error: "کد فقط شامل حروف بزرگ لاتین و اعداد باشد" },
         { status: 400 }
