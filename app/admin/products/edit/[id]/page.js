@@ -2,10 +2,11 @@
 import Header from "@/app/components/ui/Header";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Sidebar from "@/app/components/ui/Sidebar";
+import { productDescriptionRegex, productNameRegex } from "@/app/utils/regex";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Col, Container, Form, Row, Image } from "react-bootstrap";
-
+// استیت‌های مربوط به فیلدهای فرم
 const UpdateProduct = () => {
   const { id } = useParams();
   const router = useRouter();
@@ -27,12 +28,14 @@ const UpdateProduct = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
+  // دریافت اطلاعات اولیه (محصول، دسته‌بندی، برچسب)
   useEffect(() => {
     if (!id) return;
     const fetchProductData = async () => {
       setLoading(true);
       setError(null);
       try {
+        // دریافت دسته‌بندی‌ها
         const categoriesResponse = await fetch("/api/categories");
         if (!categoriesResponse.ok) {
           throw new Error("مشکل در دریافت دسته‌بندی‌ها");
@@ -50,13 +53,21 @@ const UpdateProduct = () => {
         const tagsData = tagsDataRaw
           .filter((tag) => tag.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
+<<<<<<< HEAD
+        // دریافت اطلاعات محصول فعلی
+=======
 
+>>>>>>> main
         const productResponse = await fetch(`/api/products/${id}`);
         if (!productResponse.ok) {
           throw new Error("مشکل در دریافت اطلاعات محصول");
         }
         const data = await productResponse.json();
+<<<<<<< HEAD
+        // مقداردهی اولیه فرم
+=======
 
+>>>>>>> main
         setName(data.name || "");
         setDescription(data.description || "");
         setPrice(String(data.price || ""));
@@ -79,12 +90,20 @@ const UpdateProduct = () => {
 
     fetchProductData();
   }, [id]);
+<<<<<<< HEAD
+  // اعتبارسنجی فرم قبل از ارسال
+=======
 
+>>>>>>> main
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
       return false;
+<<<<<<< HEAD
+    } else if (!productNameRegex.test(name.trim())) {
+=======
     } else if (name.length < 3 || name.length > 50) {
+>>>>>>> main
       setFormError("نام محصول باید بین ۳ تا ۵۰ کاراکتر باشد");
       return false;
     }
@@ -92,7 +111,7 @@ const UpdateProduct = () => {
     if (!description || description.trim() === "") {
       setFormError("توضیحات محصول الزامی میباشد");
       return false;
-    } else if (description.length < 3) {
+    } else if (!productDescriptionRegex.test(description.trim())) {
       setFormError("توضیحات محصول باید حداقل ۳ کاراکتر باشد");
       return false;
     }
@@ -111,16 +130,12 @@ const UpdateProduct = () => {
       return false;
     }
 
-    if (!image && !currentImage) {
+    if (!image && !currentImage)  {
       setFormError("انتخاب تصویر الزامی میباشد");
       return false;
     }
-    if (!file && !currentFile && fileType === "") {
-      setFormError("نوع فایل الزامی است");
-      return false;
-    }
 
-    if ((file || currentFile) && fileType) {
+    if (file && fileType) {
       const allowedTypes = {
         zip: "application/zip",
         pdf: "application/pdf",
@@ -132,6 +147,14 @@ const UpdateProduct = () => {
         setFormError("نوع فایل وارد شده معتبر نیست. فقط zip یا pdf مجاز است");
         return false;
       }
+<<<<<<< HEAD
+
+      if (allowedTypes[selectedExtension] !== file.type) {
+        setFormError(
+          `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
+        );
+        return false;
+=======
 
       if (file) {
         if (allowedTypes[selectedExtension] !== file.type) {
@@ -159,6 +182,7 @@ const UpdateProduct = () => {
           );
           return false;
         }
+>>>>>>> main
       }
     }
 
@@ -247,8 +271,19 @@ const UpdateProduct = () => {
   if (loading) return <LoadingSpinner text="در حال بارگذاری اطلاعات..." />;
 
   return (
+<<<<<<< HEAD
+    <Container fluid>
+      <Row className="vh-100">
+        <Col md={3} className="p-0">
+          <Sidebar />
+        </Col>
+        <Col md={9}>
+          <Header />
+          <main className="p-4">
+=======
 
           <>
+>>>>>>> main
             <h2 className="my-4">ویرایش محصول: {name}</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             {formError && <Alert variant="warning">{formError}</Alert>}

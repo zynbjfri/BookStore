@@ -1,6 +1,7 @@
 import connectToDatabase from "@/app/lib/db";
+import { tagNameRegex } from "@/app/utils/regex";
 import Tag from "@/models/Tag";
-
+// دریافت یک برچسب خاص بر اساس شناسه
 export async function GET(request, { params }) {
   await connectToDatabase();
   const { id } = await params;
@@ -21,7 +22,7 @@ export async function GET(request, { params }) {
     }); 
   }
 }
-
+// ویرایش یک برچسب بر اساس شناسه
 export async function PUT(request, { params }) {
   await connectToDatabase();
   try {
@@ -39,7 +40,7 @@ export async function PUT(request, { params }) {
         }
       );
     }
-    if (body.name.length <= 3 || body.name.length >= 100) {
+    if (!tagNameRegex.test(body.name)) {
       return new Response(
         JSON.stringify({
           message: "نام برچسب باید بین ۳ تا ۱۰۰ کاراکتر باشد",
@@ -69,7 +70,7 @@ export async function PUT(request, { params }) {
     });
   }
 }
-
+// حذف یک برچسب بر اساس شناسه
 export async function DELETE(request, { params }) {
   await connectToDatabase();
   try {

@@ -5,6 +5,7 @@ import { join } from "path";
 import { writeFile } from "fs/promises";
 import { existsSync } from "fs";
 import mongoose from "mongoose";
+// دریافت لیست تمام محصولات با اطلاعات مرتبط (دسته‌بندی و تگ‌ها)
 export async function GET(request) {
   try {
     await connectToDatabase();
@@ -24,7 +25,7 @@ export async function GET(request) {
     });
   }
 }
-
+// ایجاد محصول جدید با آپلود فایل و اعتبارسنجی مقادیر
 export async function POST(request) {
   try {
     const data = await request.formData();
@@ -169,7 +170,7 @@ export async function POST(request) {
 
     const imageUrl = await saveUploadedFile(image);
     const fileUrl = await saveUploadedFile(file);
-
+    // ایجاد و ذخیره محصول جدید در دیتابیس
     const newProduct = await Product.create({
       name: name.trim(),
       description: description.trim(),

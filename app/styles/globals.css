@@ -391,6 +391,12 @@ body.dark-mode .dashboard-header a {
 .text-purple {
   color: purple;
 }
+/* برای Chrome, Safari, Edge */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 
 @media (max-width: 768px) {

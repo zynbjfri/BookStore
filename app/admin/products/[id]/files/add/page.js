@@ -16,7 +16,7 @@ const AddFile = () => {
   const [error, setError] = useState(null);
   const [productFileUrl, setProductFileUrl] = useState(null);
   const [existingFiles, setExistingFiles] = useState([]);
-
+  // دریافت فایل‌های قبلی برای جلوگیری از تکرار
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -34,6 +34,7 @@ const AddFile = () => {
 
     fetchData();
   }, [id]);
+  // اعتبارسنجی و ارسال فایل جدید
 
   const handleSubmit = async (e) => {
     e.preventDefault();

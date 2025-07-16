@@ -42,7 +42,6 @@ const Sidebar = () => {
             className="admin-avatar mb-2"
           />
           <h6 className="mb-0 text-white">
-            {" "}
             سلام {session?.user.firstname} {session?.user.lastname}
           </h6>
           <p className="admin-role mt-2">مدیریت پنل ادمین</p>
@@ -78,7 +77,7 @@ const Sidebar = () => {
             className={isActive("/admin/tags") ? "active-link" : ""}
           >
             <FaTags />
-            <span className="menu-label"> مدیریت برچسب ها</span>
+            <span className="menu-label">مدیریت برچسب ها</span>
           </Link>
 
           <Link
@@ -86,7 +85,7 @@ const Sidebar = () => {
             className={isActive("/admin/discountCodes") ? "active-link" : ""}
           >
             <FaPercentage />
-            <span className="menu-label"> مدیریت کدهای تخفیف</span>
+            <span className="menu-label">مدیریت کدهای تخفیف</span>
           </Link>
 
           <Link
@@ -102,14 +101,15 @@ const Sidebar = () => {
             className={isActive("/admin/payments") ? "active-link" : ""}
           >
             <FaWallet />
-            <span className="menu-label"> مدیریت پرداخت ها</span>
+            <span className="menu-label">مدیریت پرداخت ها</span>
           </Link>
+
           <Link
             href="/admin/users"
             className={isActive("/admin/users") ? "active-link" : ""}
           >
             <FaUser />
-            <span className="menu-label"> مدیریت کاربران </span>
+            <span className="menu-label">مدیریت کاربران</span>
           </Link>
         </Nav>
       </aside>

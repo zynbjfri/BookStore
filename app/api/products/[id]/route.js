@@ -5,7 +5,7 @@ import { join } from "path";
 import { unlink, writeFile } from "fs/promises";
 import mongoose from "mongoose";
 import { existsSync } from "fs";
-
+// دریافت محصول بر اساس شناسه
 export async function GET(request, { params }) {
   await connectToDatabase();
   const { id } = await params;
@@ -23,7 +23,7 @@ export async function GET(request, { params }) {
     });
   }
 }
-
+// ویرایش کامل اطلاعات محصول
 export async function PUT(request, { params }) {
   try {
     const { id } = await params;
@@ -40,7 +40,7 @@ export async function PUT(request, { params }) {
     if (!product) {
       return NextResponse.json({ message: "محصول یافت نشد" }, { status: 404 });
     }
-
+    // دریافت مقادیر
     const name = data.get("name");
     const image = data.get("image");
     const file = data.get("file");
@@ -51,7 +51,7 @@ export async function PUT(request, { params }) {
     const fileType = data.get("fileType");
     const saleStatus = data.get("saleStatus") || "available";
     const isActive = data.get("isActive") === "true";
-
+    // اعتبارسنجی‌ها
     if (discountedPrice < 0 || discountedPrice > price) {
       return new Response(
         JSON.stringify({
@@ -169,6 +169,7 @@ export async function PUT(request, { params }) {
       }
     }
 
+    // بروزرسانی محصول
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
       {
@@ -199,6 +200,7 @@ export async function PUT(request, { params }) {
     );
   }
 }
+// حذف محصول
 
 export async function DELETE(request, { params }) {
   await connectToDatabase();
@@ -234,6 +236,7 @@ export async function DELETE(request, { params }) {
     return NextResponse.json({ message: "خطا در حذف محصول" }, { status: 500 });
   }
 }
+// بروزرسانی جزئی با PATCH
 export async function PATCH(request, { params }) {
   try {
     const { id } = await params;
@@ -264,7 +267,7 @@ export async function PATCH(request, { params }) {
       "fileType",
       "saleStatus",
       "isActive",
-      "fileUrl", 
+      "fileUrl",
     ];
 
     const updateData = {};
