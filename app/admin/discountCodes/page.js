@@ -2,10 +2,15 @@
 import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+<<<<<<< HEAD
 import Sidebar from "@/app/components/ui/Sidebar";
 import Header from "@/app/components/ui/Header";
 import Link from "next/link";
 import { Container, Row, Col, Table, Modal, Button } from "react-bootstrap";
+=======
+import Link from "next/link";
+import { Table } from "react-bootstrap";
+>>>>>>> main
 import {
   AiOutlineDelete,
   AiOutlineEdit,
@@ -60,6 +65,7 @@ const DiscountCodes = () => {
   };
 
   return (
+<<<<<<< HEAD
     <Container fluid>
       <Row className="vh-100">
         <Col md={3} className="p-0">
@@ -240,6 +246,92 @@ const DiscountCodes = () => {
         </Modal.Footer>
       </Modal>
     </Container>
+=======
+    <>
+      <div className="d-flex justify-content-between align-items-center m-3">
+        <h4 className="my-4 d-flex align-items-center gap-2">
+          مدیریت کدهای تخفیف
+        </h4>
+        <Link
+          href="discountCodes/add"
+          className="btn-custom-add mb-3 px-2 py-1 rounded"
+        >
+          <AiOutlinePercentage />
+          افزودن کد تخفیف
+        </Link>
+      </div>
+      {error && <GeneralError error={error} />}
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <Table striped bordered hover responsive className="align-middle custom-table">
+          <thead className="custom-header">
+            <tr className="text-center">
+              <th>#</th>
+              <th>کد تخفیف</th>
+              <th>مقدار</th>
+              <th>نوع</th>
+              <th>تاریخ انقضا</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {discounts.map((discount, index) => (
+              <tr key={discount._id} className="text-center">
+                <td>{index + 1}</td>
+                <td>{discount.code}</td>
+                <td>
+                  {discount.discountType === "percent"
+                    ? `${discount.discountAmount}%`
+                    : `${discount.discountAmount.toLocaleString()} تومان`}
+                </td>
+                <td>
+                  {discount.discountType === "percent" ? "درصدی" : "نقدی"}
+                </td>
+                <td>
+                  {discount.expiryDate
+                    ? new DateObject({
+                        date: discount.expiryDate,
+                        calendar: persian,
+                        locale: persian_fa,
+                      }).format("YYYY/MM/DD")
+                    : "-"}
+                </td>
+                <td>
+                  {discount.status ? (
+                    <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
+                      فعال
+                    </div>
+                  ) : (
+                    <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
+                      غیرفعال
+                    </div>
+                  )}{" "}
+                </td>
+                <td>
+                  <div className="btn-group-inline">
+                    <Link
+                      href={`/admin/discountCodes/edit/${discount._id}`}
+                      className="btn-custom-edit"
+                    >
+                      <AiOutlineEdit />
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(discount._id)}
+                      className="btn-custom-delete"
+                    >
+                      <AiOutlineDelete />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+    </>
+>>>>>>> main
   );
 };
 

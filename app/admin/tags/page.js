@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
-import Header from "@/app/components/ui/Header";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
-import Sidebar from "@/app/components/ui/Sidebar";
 import Link from "next/link";
+<<<<<<< HEAD
 import { Container, Row, Col, Table } from "react-bootstrap";
+=======
+import React, { useEffect, useState } from "react";
+import { Table } from "react-bootstrap";
+>>>>>>> main
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 
 const Tags = () => {
@@ -53,6 +56,7 @@ const Tags = () => {
   }, [success]);
 
   return (
+<<<<<<< HEAD
     <Container fluid>
       <Row className="vh-100">
         <Col md={3} className="p-0">
@@ -133,6 +137,80 @@ const Tags = () => {
         </Col>
       </Row>
     </Container>
+=======
+    <>
+      <div className="d-flex justify-content-between align-items-center m-3">
+        <h4 className="my-4">مدیریت برچسب ها</h4>
+
+        <Link href="tags/add" className="btn-custom-add">
+          <AiOutlinePlus />
+          افزودن
+        </Link>
+      </div>
+      {error && <GeneralError error={error} />}
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>شناسه</th>
+                <th className="text-center">نام</th>
+                <th className="text-center align-middle">وضعیت</th>
+                <th className="text-center align-middle">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tags.map((tag, index) => {
+                return (
+                  <tr key={index} className="text-center">
+                    <td>{index + 1}</td>
+                    <td className="text-center align-middle">{tag.name}</td>
+                    <td>
+                      {tag.isActive ? (
+                        <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
+                          فعال
+                        </div>
+                      ) : (
+                        <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
+                          غیرفعال
+                        </div>
+                      )}
+                    </td>
+                    <td className="text-center align-middle">
+                      <div className="btn-group-inline text-center">
+                        <Link
+                          href={`/admin/tags/edit/${tag._id}`}
+                          className="btn-custom-edit"
+                        >
+                          <AiOutlineEdit />
+                          ویرایش
+                        </Link>
+                        <button
+                          onClick={() => handleDelete(tag._id)}
+                          className="btn-custom-delete"
+                        >
+                          <AiOutlineDelete />
+                          حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        </>
+      )}
+    </>
+>>>>>>> main
   );
 };
 

@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
-import { Col, Container, Row, Form, Alert } from "react-bootstrap";
+import { Form, Alert } from "react-bootstrap";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
@@ -34,7 +32,10 @@ const AddDiscountCodes = () => {
       setFormError("مقدار تخفیف باید عددی معتبر باشد");
       return false;
     }
-    if (discountType === "percent" && (discountAmount > 100 || discountAmount < 1)) {
+    if (
+      discountType === "percent" &&
+      (discountAmount > 100 || discountAmount < 1)
+    ) {
       setFormError("درصد تخفیف باید بین ۱ تا ۱۰۰ باشد");
       return false;
     }
@@ -74,85 +75,73 @@ const AddDiscountCodes = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
-            <h2 className="my-4">افزودن کد تخفیف جدید</h2>
+    <>
+      <h2 className="my-4">افزودن کد تخفیف جدید</h2>
 
-            {error && <Alert variant="danger">{error}</Alert>}
-            {formError && <Alert variant="warning">{formError}</Alert>}
+      {error && <Alert variant="danger">{error}</Alert>}
+      {formError && <Alert variant="warning">{formError}</Alert>}
 
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>کد تخفیف</Form.Label>
-                <Form.Control
-                  type="text"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="مثلاً: OFF2024"
-                />
-              </Form.Group>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>کد تخفیف</Form.Label>
+          <Form.Control
+            type="text"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="مثلاً: OFF2024"
+          />
+        </Form.Group>
 
-              <Form.Group className="mb-3">
-                <Form.Label>نوع تخفیف</Form.Label>
-                <Form.Select
-                  value={discountType}
-                  onChange={(e) => setDiscountType(e.target.value)}
-                >
-                  <option value="percent">درصدی</option>
-                  <option value="fixed">مبلغ ثابت</option>
-                </Form.Select>
-              </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>نوع تخفیف</Form.Label>
+          <Form.Select
+            value={discountType}
+            onChange={(e) => setDiscountType(e.target.value)}
+          >
+            <option value="percent">درصدی</option>
+            <option value="fixed">مبلغ ثابت</option>
+          </Form.Select>
+        </Form.Group>
 
-              <Form.Group className="mb-3">
-                <Form.Label>
-                  {discountType === "percent"
-                    ? "درصد تخفیف"
-                    : "مبلغ تخفیف (تومان)"}
-                </Form.Label>
-                <Form.Control
-                  type="number"
-                  value={discountAmount}
-                  onChange={(e) => setDiscountAmount(e.target.value)}
-                />
-              </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>
+            {discountType === "percent" ? "درصد تخفیف" : "مبلغ تخفیف (تومان)"}
+          </Form.Label>
+          <Form.Control
+            type="number"
+            value={discountAmount}
+            onChange={(e) => setDiscountAmount(e.target.value)}
+          />
+        </Form.Group>
 
-              <Form.Group className="mb-3">
-                <Form.Label>تاریخ انقضا</Form.Label>
-                <DatePicker
-                  value={expiryDate}
-                  onChange={setExpiryDate}
-                  calendar={persian}
-                  locale={persian_fa}
-                  minDate={today}
-                  inputClass="form-control"
-                  containerStyle={{ width: "100%" }}
-                />
-              </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>تاریخ انقضا</Form.Label>
+          <DatePicker
+            value={expiryDate}
+            onChange={setExpiryDate}
+            calendar={persian}
+            locale={persian_fa}
+            minDate={today}
+            inputClass="form-control"
+            containerStyle={{ width: "100%" }}
+          />
+        </Form.Group>
 
-              <Form.Group className="mb-4">
-                <Form.Check
-                  type="switch"
-                  id="status-switch"
-                  label="کد فعال باشد؟"
-                  checked={status}
-                  onChange={(e) => setStatus(e.target.checked)}
-                />
-              </Form.Group>
+        <Form.Group className="mb-4">
+          <Form.Check
+            type="switch"
+            id="status-switch"
+            label="کد فعال باشد؟"
+            checked={status}
+            onChange={(e) => setStatus(e.target.checked)}
+          />
+        </Form.Group>
 
-              <button className="btn-custom-add" type="submit">
-                ذخیره کد تخفیف
-              </button>
-            </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+        <button className="btn-custom-add" type="submit">
+          ذخیره کد تخفیف
+        </button>
+      </Form>
+    </>
   );
 };
 

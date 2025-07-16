@@ -84,22 +84,40 @@ html {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
   --hover-bg: #4c1d95;
-  --hover-bg-30: rgba(76, 29, 149,0.3);
+  --hover-bg-30: rgba(76, 29, 149, 0.3);
   --active-color: #c47aee;
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
   --highlight-text: #888;
 }
+.sidebar-wrapper {
+  background-color: #e5dff4;
+  transition: all 0.3s ease;
+}
+
 .sidebar {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
   width: 240px;
   height: 100%;
+  flex-shrink: 0;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
   box-sizing: border-box;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  z-index: 1001;
+  position: relative;
+}
+.layout-wrapper {
+  width: 100%;
+  overflow: hidden;
 }
 
+.main-content {
+  flex-grow: 1;
+  overflow-x: hidden;
+}
 .sidebar a {
   color: var(--text-color);
   display: flex;
@@ -110,6 +128,38 @@ html {
   border-radius: 0 20px 20px 0;
   margin-bottom: 8px;
 }
+.sidebar.mini {
+  width: 80px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-label {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 1;
+  transform: translateX(0);
+  white-space: nowrap;
+}
+
+.sidebar.mini .menu-label {
+  opacity: 0;
+  transform: translateX(-10px);
+  pointer-events: none;
+}
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  display: none;
+}
+
+.sidebar-overlay.show {
+  display: block;
+}
 
 .sidebar a:hover,
 .sidebar a.active {
@@ -119,6 +169,9 @@ html {
 .sidebar a svg {
   margin-left: 8px;
 }
+.sidebar.mini a svg {
+  font-size: 18px;
+}
 .sidebar a.active-link {
   background-color: var(--hover-bg);
   color: var(--active-color);
@@ -126,18 +179,34 @@ html {
 }
 
 .dashboard-bg {
-  background-color: #e5dff4 ;
+  background-color: #e5dff4;
+}
+
+.dashboard-header svg {
+  cursor: pointer;
+}
+.dashboard-header a {
+  color: var(--sidebar-bg);
 }
 .admin-profile {
   padding: 0.5rem 1rem;
 }
-
+.sidebar.mini .admin-profile {
+  padding: 0.5rem 0.5rem;
+}
+.sidebar.mini .admin-profile h6 {
+  font-size: 0.7rem;
+}
 .admin-avatar {
   width: 80px;
   height: 80px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--highlight-color);
+}
+.sidebar.mini .admin-avatar {
+  width: 40px;
+  height: 40px;
 }
 .admin-role {
   display: inline-block;
@@ -147,6 +216,11 @@ html {
   border: 1px solid #370a70;
   border-radius: 20px;
   font-size: 0.85rem;
+}
+
+.sidebar.mini .admin-role {
+  padding: 4px 8px;
+  font-size: 0.7rem;
 }
 .btn-custom-add {
   background-color: #270a4c;
@@ -254,7 +328,7 @@ body.dark-mode {
 }
 
 /* بدنه صفحه و بک‌گراند کلی */
-body.dark-mode{
+body.dark-mode {
   background-color: var(--primary-bg) !important;
   color: var(--text-color);
 }
@@ -279,21 +353,19 @@ body.dark-mode .sidebar a {
 body.dark-mode .sidebar a.active-link {
   color: var(--active-color);
 }
-
-
-body.dark-mode .dashboard-header {
+body.dark-mode .sidebar-wrapper {
   background-color: var(--sidebar-bg);
-  color: var(--text-color);
 }
+
 body.dark-mode .custom-table {
   background-color: var(--card-bg);
-  color: var(--text-color); 
-  border: 1px solid #444; 
+  color: var(--text-color);
+  border: 1px solid #444;
 }
 
 body.dark-mode .custom-table th {
   background-color: #2c2c3e;
-  color: var(--active-color); 
+  color: var(--active-color);
   border-bottom: 1px solid #555;
 }
 
@@ -302,9 +374,20 @@ body.dark-mode .custom-table td {
 }
 
 body.dark-mode .custom-table tr:hover {
-  background-color: var(--hover-bg); 
+  background-color: var(--hover-bg);
   color: var(--text-color);
 }
+
+/* هدر */
+
+body.dark-mode .dashboard-header {
+  background-color: var(--sidebar-bg);
+  color: var(--text-color);
+}
+body.dark-mode .dashboard-header a {
+  color: var(--text-color);
+}
+ 
 .text-purple {
   color: purple;
 }
@@ -315,3 +398,19 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
 }
 
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    right: -100%;
+    top: 0;
+    height: 100vh;
+    background-color: var(--sidebar-bg);
+    transition: right 0.3s ease;
+    z-index: 1001;
+  }
+
+  .sidebar.sidebar-open {
+    right: 0;
+  }
+}

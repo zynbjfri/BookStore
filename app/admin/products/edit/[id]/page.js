@@ -53,13 +53,21 @@ const UpdateProduct = () => {
         const tagsData = tagsDataRaw
           .filter((tag) => tag.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
+<<<<<<< HEAD
         // دریافت اطلاعات محصول فعلی
+=======
+
+>>>>>>> main
         const productResponse = await fetch(`/api/products/${id}`);
         if (!productResponse.ok) {
           throw new Error("مشکل در دریافت اطلاعات محصول");
         }
         const data = await productResponse.json();
+<<<<<<< HEAD
         // مقداردهی اولیه فرم
+=======
+
+>>>>>>> main
         setName(data.name || "");
         setDescription(data.description || "");
         setPrice(String(data.price || ""));
@@ -82,12 +90,20 @@ const UpdateProduct = () => {
 
     fetchProductData();
   }, [id]);
+<<<<<<< HEAD
   // اعتبارسنجی فرم قبل از ارسال
+=======
+
+>>>>>>> main
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
       return false;
+<<<<<<< HEAD
     } else if (!productNameRegex.test(name.trim())) {
+=======
+    } else if (name.length < 3 || name.length > 50) {
+>>>>>>> main
       setFormError("نام محصول باید بین ۳ تا ۵۰ کاراکتر باشد");
       return false;
     }
@@ -131,12 +147,42 @@ const UpdateProduct = () => {
         setFormError("نوع فایل وارد شده معتبر نیست. فقط zip یا pdf مجاز است");
         return false;
       }
+<<<<<<< HEAD
 
       if (allowedTypes[selectedExtension] !== file.type) {
         setFormError(
           `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
         );
         return false;
+=======
+
+      if (file) {
+        if (allowedTypes[selectedExtension] !== file.type) {
+          setFormError(
+            `فرمت فایل انتخاب شده با نوع فایل (${fileType}) مطابقت ندارد`
+          );
+          return false;
+        }
+        const filenameExt = file.name.split(".").pop().toLowerCase();
+        if (filenameExt !== selectedExtension) {
+          setFormError(
+            `پسوند فایل (${filenameExt}) با نوع فایل (${selectedExtension}) مطابقت ندارد`
+          );
+          return false;
+        }
+      }
+
+      if (!file && currentFile) {
+        const filename = currentFile.split("/").pop();
+        const filenameExt = filename.split(".").pop().toLowerCase();
+
+        if (filenameExt !== selectedExtension) {
+          setFormError(
+            `پسوند فایل قبلی (${filenameExt}) با نوع فایل انتخابی (${selectedExtension}) مطابقت ندارد`
+          );
+          return false;
+        }
+>>>>>>> main
       }
     }
 
@@ -222,22 +268,10 @@ const UpdateProduct = () => {
     return cleanParts.join("-");
   };
 
-  if (loading)
-    return (
-      <Container fluid>
-        <Row className="vh-100">
-          <Col md={3} className="p-0">
-            <Sidebar />
-          </Col>
-          <Col md={9}>
-            <Header />
-            <LoadingSpinner text="در حال بارگذاری اطلاعات..." />
-          </Col>
-        </Row>
-      </Container>
-    );
+  if (loading) return <LoadingSpinner text="در حال بارگذاری اطلاعات..." />;
 
   return (
+<<<<<<< HEAD
     <Container fluid>
       <Row className="vh-100">
         <Col md={3} className="p-0">
@@ -246,6 +280,10 @@ const UpdateProduct = () => {
         <Col md={9}>
           <Header />
           <main className="p-4">
+=======
+
+          <>
+>>>>>>> main
             <h2 className="my-4">ویرایش محصول: {name}</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             {formError && <Alert variant="warning">{formError}</Alert>}
@@ -461,10 +499,8 @@ const UpdateProduct = () => {
                 ذخیره
               </button>
             </Form>
-          </main>
-        </Col>
-      </Row>
-    </Container>
+          </>
+
   );
 };
 

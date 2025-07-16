@@ -1,8 +1,6 @@
 "use client";
 import React from "react";
-import { Col, Container, Row, Card } from "react-bootstrap";
-import Sidebar from "../components/ui/Sidebar";
-import Header from "../components/ui/Header";
+import { Col, Row, Card } from "react-bootstrap";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 
@@ -74,83 +72,73 @@ const AdminDashboard = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
+    <div className="content p-4">
+      <h5>به پنل ادمین خوش آمدید</h5>
+
+      <Row className="my-4">
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>👤 مجموع کاربران</h6>
+            <h4>1500</h4>
+          </Card>
         </Col>
-        <Col md={9}>
-          <Header />
-          <main className="content p-4">
-            <h5>به پنل ادمین خوش آمدید</h5>
-
-            <Row className="my-4">
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>👤 مجموع کاربران</h6>
-                  <h4>1500</h4>
-                </Card>
-              </Col>
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>💰 فروش امروز</h6>
-                  <h4>5,400,000 تومان</h4>
-                </Card>
-              </Col>
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>📦 سفارشات باز</h6>
-                  <h4>34</h4>
-                </Card>
-              </Col>
-            </Row>
-            <Row className="mb-4">
-              <Col md={6}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={usersChartOptions}
-                />
-              </Col>
-              <Col md={6}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={ordersChartOptions}
-                />
-              </Col>
-            </Row>
-
-            <Row className="my-4">
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>🛒 تعداد فروش امروز</h6>
-                  <h4>25 سفارش</h4>
-                </Card>
-              </Col>
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>📅 تعداد فروش ماه جاری</h6>
-                  <h4>340 سفارش</h4>
-                </Card>
-              </Col>
-              <Col md={4}>
-                <Card className="p-3 text-center">
-                  <h6>📆 تعداد فروش سال جاری</h6>
-                  <h4>3,240 سفارش</h4>
-                </Card>
-              </Col>
-            </Row>
-            <Row className="mb-4">
-              <Col md={12}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={salesCountYearChartOptions}
-                />
-              </Col>
-            </Row>
-          </main>
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>💰 فروش امروز</h6>
+            <h4>5,400,000 تومان</h4>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>📦 سفارشات باز</h6>
+            <h4>34</h4>
+          </Card>
         </Col>
       </Row>
-    </Container>
+      <Row className="mb-4">
+        <Col md={6}>
+          <HighchartsReact
+            highcharts={Highcharts}
+            options={usersChartOptions}
+          />
+        </Col>
+        <Col md={6}>
+          <HighchartsReact
+            highcharts={Highcharts}
+            options={ordersChartOptions}
+          />
+        </Col>
+      </Row>
+
+      <Row className="my-4">
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>🛒 تعداد فروش امروز</h6>
+            <h4>25 سفارش</h4>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>📅 تعداد فروش ماه جاری</h6>
+            <h4>340 سفارش</h4>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="p-3 text-center">
+            <h6>📆 تعداد فروش سال جاری</h6>
+            <h4>3,240 سفارش</h4>
+          </Card>
+        </Col>
+      </Row>
+      <Row className="mb-4">
+        <Col md={12}>
+          <HighchartsReact
+            highcharts={Highcharts}
+            options={salesCountYearChartOptions}
+          />
+        </Col>
+      </Row>
+    </div>
   );
 };
 

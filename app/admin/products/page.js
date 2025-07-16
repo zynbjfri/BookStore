@@ -71,14 +71,8 @@ const Products = () => {
   };
 
   return (
-    <Container fluid>
-      <Row className="vh-100">
-        <Col md={3} className="p-0">
-          <Sidebar />
-        </Col>
-        <Col md={9}>
-          <Header />
-          <main className="p-4">
+
+          <>
             <div className="d-flex justify-content-between align-items-center my-4">
               <h4>مدیریت محصولات</h4>
               <Link href="/admin/products/add">
@@ -192,6 +186,7 @@ const Products = () => {
                 </tbody>
               </Table>
             )}
+<<<<<<< HEAD
           </main>
         </Col>
       </Row>
@@ -212,6 +207,10 @@ const Products = () => {
         </Modal.Footer>
       </Modal>
     </Container>
+=======
+          </>
+
+>>>>>>> main
   );
 };
 
