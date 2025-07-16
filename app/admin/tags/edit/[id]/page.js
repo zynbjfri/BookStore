@@ -1,10 +1,5 @@
 "use client";
-<<<<<<< HEAD
-import Header from "@/app/components/ui/Header";
-import Sidebar from "@/app/components/ui/Sidebar";
 import { tagNameRegex } from "@/app/utils/regex";
-=======
->>>>>>> main
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
@@ -35,12 +30,9 @@ const UpdateTag = () => {
 
     fetchTag();
   }, [id]);
-<<<<<<< HEAD
-  
-  // اعتبارسنجی فرم
-=======
 
->>>>>>> main
+  // اعتبارسنجی فرم
+
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام برچسب الزامی میباشد");

@@ -1,31 +1,30 @@
 "use client";
-
-import GeneralError from "@/app/components/ui/GeneralError";
-import Header from "@/app/components/ui/Header";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
-import Sidebar from "@/app/components/ui/Sidebar";
 import React, { useEffect, useState } from "react";
-import {
-  Alert,
-  Col,
-  Container,
-  Row,
-  Table,
-  Modal,
-  Button,
-} from "react-bootstrap";
+import { Alert, Table, Modal, Button } from "react-bootstrap";
 import { AiOutlineDelete } from "react-icons/ai";
+import GeneralError from "@/app/components/ui/GeneralError";
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+
+// فرمت تاریخ به شمسی
+const formatPersianDate = (date) =>
+  new Date(date).toLocaleDateString("fa-IR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
 const Users = () => {
+  // وضعیت‌های مورد نیاز
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
-  // مدال جزئیات
+  // وضعیت مدال جزئیات
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
+  // دریافت کاربران از سرور در بارگذاری اولیه
   useEffect(() => {
     const fetchUsers = async () => {
       setLoading(true);
@@ -43,7 +42,10 @@ const Users = () => {
     fetchUsers();
   }, []);
 
+  //  حذف کاربر
   const handleDelete = async (id) => {
+    setError(null);
+    setSuccessMessage("");
     try {
       const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
@@ -53,7 +55,10 @@ const Users = () => {
     }
   };
 
+  //  تغییر نقش کاربر بین ادمین و کاربر
   const handleToggleRole = async (id) => {
+    setError(null);
+    setSuccessMessage("");
     try {
       const user = users.find((u) => u._id === id);
       if (!user) return;
@@ -81,11 +86,13 @@ const Users = () => {
     }
   };
 
+  //  باز کردن مدال نمایش جزئیات
   const handleShowDetails = (user) => {
     setSelectedUser(user);
     setShowDetailsModal(true);
   };
 
+  //  بستن مدال
   const handleCloseModal = () => {
     setSelectedUser(null);
     setShowDetailsModal(false);
@@ -95,86 +102,78 @@ const Users = () => {
     <>
       <h4 className="my-4">مدیریت کاربران</h4>
 
-<<<<<<< HEAD
-            {successMessage && (
-              <Alert variant="success" dismissible>
-                {successMessage}
-              </Alert>
-            )}
-            {error && <GeneralError error={error} />}
-            {loading ? (
-              <LoadingSpinner />
-            ) : (
-              <>
-                <Table striped bordered hover responsive>
-                  <thead>
-                    <tr>
-                      <th>ردیف</th>
-                      <th>نام</th>
-                      <th>نام کاربری</th>
-                      <th>موبایل</th>
-                      <th>ایمیل</th>
-                      <th>نقش</th>
-                      <th>عملیات</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.map((user, index) => (
-                      <tr key={user._id}>
-                        <td>{index + 1}</td>
-                        <td>{`${user.firstname} ${user.lastname}`}</td>
-                        <td>{user.username}</td>
-                        <td>{user.phoneNumber}</td>
-                        <td>{user.email}</td>
+      {/* نمایش پیام موفقیت یا خطا */}
+      {successMessage && (
+        <Alert variant="success" dismissible>
+          {successMessage}
+        </Alert>
+      )}
+      {error && <GeneralError error={error} />}
 
-                        <td>
-                          <div
-                            className={`rounded w-75 mx-auto text-center fw-bold ${
-                              user.role === "admin"
-                                ? "text-purple"
-                                : "text-dark"
-                            }`}
-                          >
-                            {user.role === "admin" ? "ادمین" : "کاربر عادی"}
-                          </div>
-                        </td>
+      {/* نمایش جدول یا اسپینر */}
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <Table striped bordered hover responsive className="align-middle custom-table">
+          <thead>
+            <tr>
+              <th>شناسه</th>
+              <th>نام</th>
+              <th>نام کاربری</th>
+              <th>موبایل</th>
+              <th>ایمیل</th>
+              <th>تاریخ ثبت‌نام</th>
+              <th>نقش</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user, index) => (
+              <tr key={user._id}>
+                <td>{index + 1}</td>
+                <td>{`${user.firstname} ${user.lastname}`}</td>
+                <td>{user.username}</td>
+                <td>{user.phoneNumber}</td>
+                <td>{user.email}</td>
+                <td>{formatPersianDate(user.createdAt)}</td>
+                <td>
+                  <div
+                    className={`rounded w-75 mx-auto text-center fw-bold ${
+                      user.role === "admin" ? "text-purple" : "text-dark"
+                    }`}
+                  >
+                    {user.role === "admin" ? "ادمین" : "کاربر عادی"}
+                  </div>
+                </td>
+                <td>
+                  <div className="btn-group-inline d-flex flex-column gap-2">
+                    <button
+                      className="btn-custom-edit"
+                      onClick={() => handleToggleRole(user._id)}
+                    >
+                      {user.role === "admin" ? "تبدیل به کاربر" : "تبدیل به ادمین"}
+                    </button>
+                    <button
+                      className="btn-custom-view"
+                      onClick={() => handleShowDetails(user)}
+                    >
+                      جزئیات
+                    </button>
+                    <button
+                      className="btn-custom-delete"
+                      onClick={() => handleDelete(user._id)}
+                    >
+                      <AiOutlineDelete /> حذف
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
 
-                        <td>
-                          <div className="btn-group-inline d-flex gap-2 justify-content-center">
-                          <button
-                              className="btn-custom-file"
-                              onClick={() => handleShowDetails(user)}
-                            >
-                              مشاهده جزئیات
-                            </button>
-                            <button
-                              className="btn-custom-edit"
-                              onClick={() => handleToggleRole(user._id)}
-                            >
-                              {user.role === "admin"
-                                ? "تبدیل به کاربر"
-                                : "تبدیل به ادمین"}
-                            </button>
-                            <button
-                              onClick={() => handleDelete(user._id)}
-                              className="btn-custom-delete"
-                            >
-                              <AiOutlineDelete /> حذف
-                            </button>
-                      
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </>
-            )}
-          </main>
-        </Col>
-      </Row>
-
-      {/* مدال جزئیات کاربر */}
+      {/*  مدال نمایش جزئیات کاربر */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>جزئیات کاربر</Modal.Title>
@@ -201,23 +200,11 @@ const Users = () => {
                 </tr>
                 <tr>
                   <th>تاریخ ثبت‌نام</th>
-                  <td>
-                    {new Date(selectedUser.createdAt).toLocaleDateString(
-                      "fa-IR",
-                      {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      }
-                    )}
-                  </td>
+                  <td>{formatPersianDate(selectedUser.createdAt)}</td>
                 </tr>
-
                 <tr>
                   <th>نقش</th>
-                  <td>
-                    {selectedUser.role === "admin" ? "ادمین" : "کاربر عادی"}
-                  </td>
+                  <td>{selectedUser.role === "admin" ? "ادمین" : "کاربر عادی"}</td>
                 </tr>
                 <tr>
                   <th>شناسه</th>
@@ -235,87 +222,7 @@ const Users = () => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </Container>
-=======
-      {successMessage && (
-        <Alert variant="success" dismissible>
-          {successMessage}
-        </Alert>
-      )}
-      {error && <GeneralError error={error} />}
-      {loading ? (
-        <LoadingSpinner />
-      ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead>
-            <tr>
-              <th>شناسه</th>
-              <th>نام</th>
-              <th>نام کاربری</th>
-              <th>موبایل</th>
-              <th>ایمیل</th>
-              <th>تاریخ ثبت‌نام</th>
-              <th>نقش</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user, index) => (
-              <tr key={user._id}>
-                <td>{index + 1}</td>
-                <td>{`${user.firstname} ${user.lastname}`}</td>
-                <td>{user.username}</td>
-                <td>{user.phoneNumber}</td>
-                <td>{user.email}</td>
-                <td>
-                  {new Date(user.createdAt).toLocaleDateString("fa-IR", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </td>
-                <td>
-                  <div
-                    className={`rounded w-75 mx-auto text-center fw-bold ${
-                      user.role === "admin" ? "text-purple" : "text-dark"
-                    }`}
-                  >
-                    {user.role === "admin" ? "ادمین" : "کاربر عادی"}
-                  </div>
-                </td>
-
-                <td>
-                  <div className="btn-group-inline">
-                    <button
-                      className="btn-custom-edit"
-                      onClick={() => handleToggleRole(user._id)}
-                    >
-                      {user.role === "admin"
-                        ? "تبدیل به کاربر"
-                        : "تبدیل به ادمین"}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(user._id)}
-                      className="btn-custom-delete"
-                    >
-                      <AiOutlineDelete />
-                      حذف
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      )}
     </>
->>>>>>> main
   );
 };
 
