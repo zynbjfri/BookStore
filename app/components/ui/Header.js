@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { Navbar, Form, FormControl } from "react-bootstrap";
+import { useRouter } from "next/navigation";
 import {
   FaSun,
   FaMoon,
@@ -15,6 +16,7 @@ import {
 } from "react-icons/fa";
 
 const Header = () => {
+  const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -43,6 +45,13 @@ const Header = () => {
       document.body.classList.remove("dark-mode");
     }
   };
+  const handleLogout = () => {
+    // اینجا می‌توانید توکن یا اطلاعات کاربر را پاک کنید
+    // localStorage.removeItem("token");
+
+    // هدایت به صفحه ورود
+    router.push("/"); // مسیر مورد نظر شما
+  };
 
   return (
     <Navbar
@@ -67,24 +76,13 @@ const Header = () => {
         <Link href={dashboardHref} className="text-decoration-none">
           داشبورد
         </Link>
-        <FaSearch size={15} onClick={() => setShowSearch(!showSearch)} />
-        {showSearch && (
-          <Form className="ms-2">
-            <FormControl
-              type="text"
-              placeholder="جستجو..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              autoFocus
-            />
-          </Form>
-        )}
+       
       </div>
       <div className="d-flex align-items-center gap-3">
         <div onClick={toggleMode}>
           {darkMode ? <FaSun size={15} /> : <FaMoon size={15} />}
         </div>
-        <div title="خروج">
+        <div onClick={handleLogout} style={{ cursor: "pointer" }} title="خروج">
           <FaPowerOff size={15} />
         </div>
       </div>

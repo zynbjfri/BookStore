@@ -53,7 +53,7 @@ const Sidebar = () => {
       const { avatar: newAvatar } = await res.json();
       setAvatar(newAvatar);
 
-      // 🔑 update() => trigger === "update" در jwt callback
+      //  update() => trigger === "update" در jwt callback
       await update({ avatar: newAvatar });
     } catch (err) {
       console.error(err.message || err);
