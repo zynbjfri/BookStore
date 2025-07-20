@@ -1,0 +1,53 @@
+"use client";
+import Link from "next/link";
+import React from "react";
+import { Nav } from "react-bootstrap";
+import { FaChartPie } from "react-icons/fa";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useSidebar } from "@/app/context/SidebarContext";
+
+const Sidebar = () => {
+  const pathname = usePathname();
+  const { sidebarMini, sidebarOpen, closeSidebar } = useSidebar();
+
+  const isActive = (path) => pathname === path;
+  const { data: session } = useSession();
+
+  return (
+    <>
+      <div
+        className={`sidebar-overlay ${sidebarOpen ? "show" : ""}`}
+        onClick={closeSidebar}
+      ></div>
+
+      <aside
+        className={`sidebar ${sidebarMini ? "mini" : ""} ${
+          sidebarOpen ? "sidebar-open" : ""
+        }`}
+        onClick={closeSidebar}
+      >
+        <div className="admin-profile text-center py-2">
+          <img
+            src="/avatar.png"
+            alt="Admin Avatar"
+            className="admin-avatar mb-2"
+          />
+          <h6 className="mb-0 text-white">
+            سلام {session?.user.firstname} {session?.user.lastname}
+          </h6>
+          <p className="admin-role mt-2"> پنل کاربری</p>
+        </div>
+
+        <Nav className="flex-column">
+          <Link href="/user" className={isActive("/user") ? "active-link" : ""}>
+            <FaChartPie />
+            <span className="menu-label">داشبورد</span>
+          </Link>
+        </Nav>
+      </aside>
+    </>
+  );
+};
+
+export default Sidebar;

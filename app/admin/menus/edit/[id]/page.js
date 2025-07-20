@@ -1,0 +1,268 @@
+"use client";
+import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Alert, Form, Spinner, Button } from "react-bootstrap";
+
+const initialFormState = {
+  title: "",
+  url: "",
+  type: "internal",
+  order: 0,
+  parent: "",
+  isActive: false,
+};
+
+const UpdateMenu = () => {
+  const { id } = useParams();
+  const router = useRouter();
+
+  const [form, setForm] = useState(initialFormState);
+  const [menuTitle, setMenuTitle] = useState("");
+  const [parentMenuOptions, setParentMenuOptions] = useState([]);
+  const [fetchLoading, setFetchLoading] = useState(true);
+  const [submitLoading, setSubmitLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [menuRes, parentRes] = await Promise.all([
+          fetch(`/api/menus/${id}`),
+          fetch("/api/menus"),
+        ]);
+
+        if (!menuRes.ok) setErrorMessage("خطا در دریافت منو");
+        const menuData = await menuRes.json();
+        const parentData = await parentRes.json();
+
+        setForm({
+          ...initialFormState,
+          ...menuData,
+          parent: menuData.parent ?? "",
+        });
+        setMenuTitle(menuData.title);
+        setParentMenuOptions(
+          parentData
+            .filter((m) => m._id !== id)
+            .sort((a, b) => a.order - b.order)
+        );
+      } catch (err) {
+        console.error(err);
+        setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
+      } finally {
+        setFetchLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [id]);
+
+  const validateForm = () => {
+    const newErrors = {};
+    const url = form.url.trim();
+
+    if (!form.title.trim()) newErrors.title = "عنوان منو الزامی است.";
+    else if (!titleRegex.test(form.title.trim()))
+      newErrors.title = "عنوان باید فقط شامل حروف و بین ۳ تا ۳۰ کاراکتر باشد.";
+
+    if (!url) newErrors.url = "آدرس لینک الزامی است.";
+    else if (form.type === "external" && !externalRegex.test(url))
+      newErrors.url = "لینک خارجی باید معتبر و با http شروع شود.";
+    else if (
+      (form.type === "internal" || form.type === "page") &&
+      !internalRegex.test(url)
+    )
+      newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+
+    const validTypes = ["internal", "external", "page"];
+    if (!validTypes.includes(form.type))
+      newErrors.type = "نوع لینک معتبر نیست.";
+
+    if (
+      form.order !== "" &&
+      (isNaN(Number(form.order)) || Number(form.order) < 0)
+    )
+      newErrors.order = "ترتیب نمایش باید عددی بزرگ‌تر مساوی صفر باشد.";
+
+    return newErrors;
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setSubmitLoading(true);
+    try {
+      const res = await fetch(`/api/menus/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          order: Number(form.order),
+          parent: form.parent || null,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "خطای ویرایش منو");
+      }
+
+      setSuccessMessage("منو با موفقیت ویرایش شد.");
+      setTimeout(() => router.push("/admin/menus"), 1500);
+    } catch (err) {
+      console.error(err);
+      setErrorMessage(err.message);
+    } finally {
+      setSubmitLoading(false);
+    }
+  };
+
+  if (fetchLoading)
+    return (
+      <div className="text-center py-5">
+        <Spinner animation="border" />
+      </div>
+    );
+
+  return (
+    <>
+      <div className="d-flex justify-content-between align-items-center">
+        <h2 className="my-4">ویرایش منو :{menuTitle}</h2>
+
+        <div className="mb-3">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => router.push("/admin/menus")}
+          >
+            بازگشت به لیست منوها
+          </Button>
+        </div>
+      </div>
+      {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+      {successMessage && <Alert variant="success">{successMessage}</Alert>}
+
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>عنوان</Form.Label>
+          <Form.Control
+            type="text"
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            isInvalid={!!errors.title}
+            disabled={submitLoading}
+          />
+          <Form.Control.Feedback type="invalid">
+            {errors.title}
+          </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>لینک</Form.Label>
+          <Form.Control
+            type="text"
+            name="url"
+            value={form.url}
+            onChange={handleChange}
+            isInvalid={!!errors.url}
+            disabled={submitLoading}
+          />
+          <Form.Control.Feedback type="invalid">
+            {errors.url}
+          </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>نوع لینک</Form.Label>
+          <Form.Select
+            name="type"
+            value={form.type}
+            onChange={handleChange}
+            isInvalid={!!errors.type}
+            disabled={submitLoading}
+          >
+            <option value="internal">داخلی</option>
+            <option value="external">خارجی</option>
+            <option value="page">داینامیک</option>
+          </Form.Select>
+          <Form.Control.Feedback type="invalid">
+            {errors.type}
+          </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>ترتیب</Form.Label>
+          <Form.Control
+            type="number"
+            name="order"
+            value={form.order}
+            onChange={handleChange}
+            isInvalid={!!errors.order}
+            disabled={submitLoading}
+          />
+          <Form.Control.Feedback type="invalid">
+            {errors.order}
+          </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>وضعیت</Form.Label>
+          <Form.Check
+            type="checkbox"
+            name="isActive"
+            checked={form.isActive}
+            onChange={handleChange}
+            label="فعال باشد"
+            disabled={submitLoading}
+          />
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>منوی والد</Form.Label>
+          <Form.Select
+            name="parent"
+            value={form.parent || ""}
+            onChange={handleChange}
+            disabled={submitLoading}
+          >
+            <option value="">ندارد (منوی اصلی)</option>
+            {parentMenuOptions.map((menu) => (
+              <option key={menu._id} value={menu._id}>
+                {menu.title}
+              </option>
+            ))}
+          </Form.Select>
+        </Form.Group>
+
+        <button
+          className="btn-custom-submit"
+          type="submit"
+          disabled={submitLoading}
+        >
+          {submitLoading ? "در حال ذخیره..." : "ذخیره"}
+        </button>
+      </Form>
+    </>
+  );
+};
+
+export default UpdateMenu;
