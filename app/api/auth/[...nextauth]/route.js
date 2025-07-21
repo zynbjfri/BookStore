@@ -4,10 +4,9 @@ import bcrypt from "bcryptjs";
 import { emailRegex, phoneNumberRegex } from "@/app/utils/regex";
 import connectToDatabase from "@/app/lib/db";
 import User from "@/models/User";
-import Otp from "@/models/Otp";
 import { hashOtp } from "@/app/utils/hashOtp";
 
-const handler = NextAuth({
+export const authOptions = {
   providers: [
     CredentialProvider({
       id: "credentials",
@@ -98,5 +97,8 @@ const handler = NextAuth({
       return session;
     },
   },
-});
+};
+
+const handler = NextAuth(authOptions);
+
 export { handler as GET, handler as POST };
