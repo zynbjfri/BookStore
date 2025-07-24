@@ -3,6 +3,8 @@ import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
+import * as FaIcons from "react-icons/fa";
+
 const initialFormState = {
   title: "",
   url: "",
@@ -10,7 +12,9 @@ const initialFormState = {
   order: 0,
   parent: "",
   isActive: false,
+  icon: "",
 };
+
 const AddMenu = () => {
   const [form, setForm] = useState(initialFormState);
   const [fetchLoading, setFetchLoading] = useState(true);
@@ -41,7 +45,6 @@ const AddMenu = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    // عنوان منو
     if (!form.title.trim()) {
       newErrors.title = "عنوان منو الزامی است.";
     } else if (!titleRegex.test(form.title.trim())) {
@@ -49,7 +52,6 @@ const AddMenu = () => {
         "عنوان باید فقط شامل حروف باشد و بین ۳ تا ۳۰ کاراکتر باشد.";
     }
 
-    // آدرس لینک
     const url = form.url.trim();
 
     if (!url) {
@@ -60,13 +62,11 @@ const AddMenu = () => {
           "لینک خارجی باید با http:// یا https:// شروع شود و معتبر باشد.";
       }
     } else {
-      // internal یا page
       if (!internalRegex.test(url)) {
         newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
       }
     }
 
-    // نوع لینک
     const validTypes = ["internal", "external", "page"];
     if (!form.type) {
       newErrors.type = "نوع لینک الزامی است.";
@@ -74,11 +74,15 @@ const AddMenu = () => {
       newErrors.type = "نوع لینک معتبر نیست.";
     }
 
-    // ترتیب نمایش (اختیاری ولی اگر وارد شد باید عدد صحیح >= 0 باشد)
     if (form.order !== "" && isNaN(Number(form.order))) {
       newErrors.order = "ترتیب نمایش باید عدد باشد.";
     } else if (Number(form.order) < 0) {
       newErrors.order = "ترتیب نمایش نمی‌تواند منفی باشد.";
+    }
+
+    // اعتبارسنجی آیکون: اگر خواستی می‌تونی چک کنی که نام آیکون معتبره یا نه
+    if (form.icon && !FaIcons[form.icon]) {
+      newErrors.icon = "آیکون وارد شده نامعتبر است.";
     }
 
     return newErrors;
@@ -86,7 +90,6 @@ const AddMenu = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-
     const updatedValue = type === "checkbox" ? checked : value;
 
     setForm((prev) => ({ ...prev, [name]: updatedValue }));
@@ -128,6 +131,9 @@ const AddMenu = () => {
       setSubmitLoading(false);
     }
   };
+
+  // بررسی آیکون برای پیش‌نمایش
+  const IconComponent = form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
     <>
@@ -199,6 +205,25 @@ const AddMenu = () => {
           />
           <Form.Control.Feedback type="invalid">
             {errors.order}
+          </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>آیکون</Form.Label>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Form.Control
+              type="text"
+              placeholder="مثلاً FaHome"
+              value={form.icon}
+              name="icon"
+              onChange={handleChange}
+              isInvalid={!!errors.icon}
+              disabled={submitLoading}
+            />
+            {IconComponent && <IconComponent size={24} color="#007bff" />}
+          </div>
+          <Form.Control.Feedback type="invalid">
+            {errors.icon}
           </Form.Control.Feedback>
         </Form.Group>
 

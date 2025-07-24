@@ -118,6 +118,7 @@ html {
   flex-grow: 1;
   overflow-x: hidden;
 }
+
 .sidebar a {
   color: var(--text-color);
   display: flex;
@@ -230,7 +231,7 @@ html {
   text-decoration: none;
   align-items: center;
   display: inline-flex;
-  padding: 5px 4px;
+  padding: 5px 6px;
   border-radius: 4px;
   gap: 8px;
   cursor: pointer;
@@ -387,7 +388,7 @@ body.dark-mode .dashboard-header {
 body.dark-mode .dashboard-header a {
   color: var(--text-color);
 }
- 
+
 .text-purple {
   color: purple;
 }
@@ -397,7 +398,6 @@ input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-
 
 @media (max-width: 768px) {
   .sidebar {
@@ -413,4 +413,78 @@ input[type="number"]::-webkit-outer-spin-button {
   .sidebar.sidebar-open {
     right: 0;
   }
+}
+
+.category-item {
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+.category-item:hover {
+  background-color: #f8f9fa;
+}
+.header-style{
+color: #71347b;
+font-weight:400;
+margin-bottom: 2;
+}
+.shadow {
+  border: none;
+  height:2px;           
+  background-color: #6c757d; 
+  box-shadow: 0 3px 5px rgba(0,0,0,0.3); 
+  width: 100%;
+  padding-top: 2px;
+}
+.group > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  color: #71347b;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.group > a:hover {
+  background-color: #f0e6f7;
+  color: #551a8b;
+}
+
+.icon {
+  color: #cc7dda;
+  font-size: 1.1rem;
+  margin-left: 6px;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%; /* دقیقاً زیر منوی اصلی */
+  left: 0;
+  background: white;
+  border: 1px solid #ddd;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-top: 4px;
+  min-width: 180px;
+  padding: 6px 0;
+  border-radius: 8px;
+  z-index: 1000;
+  flex-direction: column;
+}
+
+.group:hover > .dropdown-menu {
+  display: flex;
+}
+
+.dropdown-menu > .group > a {
+  padding: 8px 16px;
+  font-weight: 400;
+  color: #555;
+}
+
+.dropdown-menu > .group > a:hover {
+  background-color: #e6d6f1;
+  color: #551a8b;
 }

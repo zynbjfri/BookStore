@@ -9,7 +9,7 @@ function isInvalidId(id) {
 export async function GET(request, {params}) {
   await connectToDatabase();
   try {
-    const { id } = params;
+    const { id } =await params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
@@ -35,7 +35,7 @@ export async function GET(request, {params}) {
 
 export async function DELETE(request, {params}) {
   await connectToDatabase();
-  const { id } = params;
+  const { id } =await params;
 
   try {
     if (isInvalidId(id)) {
@@ -54,7 +54,7 @@ export async function DELETE(request, {params}) {
 
 export async function PUT(request, {params}) {
   await connectToDatabase();
-  const { id } = params;
+  const { id } =await params;
 
   try {
     if (isInvalidId(id)) {
@@ -69,6 +69,7 @@ export async function PUT(request, {params}) {
       order = 0,
       parent = null,
       isActive = true,
+      icon = "",
     } = await request.json();
 
     // validation
@@ -82,6 +83,12 @@ export async function PUT(request, {params}) {
     if (!url?.trim()) {
       return new Response(
         JSON.stringify({ message: "آدرس لینک الزامی است." }),
+        { status: 400 }
+      );
+    }
+    if (icon && typeof icon !== "string") {
+      return new Response(
+        JSON.stringify({ message: "آیکون باید رشته باشد." }),
         { status: 400 }
       );
     }
@@ -102,6 +109,7 @@ export async function PUT(request, {params}) {
         order: Number(order) || 0,
         parent: parent || null,
         isActive: Boolean(isActive),
+        icon: icon.trim(), 
       },
       {
         new: true,
