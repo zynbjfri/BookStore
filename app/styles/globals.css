@@ -488,3 +488,7 @@ margin-bottom: 2;
   background-color: #e6d6f1;
   color: #551a8b;
 }
+.input-purple:focus {
+  border-color: #7b2cbf !important; /* بنفش */
+  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
+}
