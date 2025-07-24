@@ -1,9 +1,10 @@
 "use client";
-
 import React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import LoadingSpinner from "../LoadingSpinner";
+import "../../../styles/auth.css";
+
 
 export default function RoleBasedDashboardLink({ className }) {
   const { data: session, status } = useSession();
@@ -16,7 +17,7 @@ export default function RoleBasedDashboardLink({ className }) {
   }
   if (!session) {
     return (
-      <Link href="/auth/login" className={className ?? "btn btn-warning"}>
+      <Link href="/auth/login" className={className ?? "btn-login"}>
         ورود / ثبت‌نام
       </Link>
     );
@@ -24,7 +25,7 @@ export default function RoleBasedDashboardLink({ className }) {
 
   if (role === "admin") {
     return (
-      <Link href="/admin" className={className ?? "btn btn-primary"}>
+      <Link href="/admin" className={className ?? "btn-login"}>
         ورود به پنل ادمین
       </Link>
     );
@@ -32,7 +33,7 @@ export default function RoleBasedDashboardLink({ className }) {
 
   if (role === "user") {
     return (
-      <Link href="/user" className={className ?? "btn btn-success"}>
+      <Link href="/user" className={className ?? "btn-login"}>
         ورود به پنل کاربر
       </Link>
     );
@@ -40,7 +41,7 @@ export default function RoleBasedDashboardLink({ className }) {
 
   // حالت پیش‌فرض اگر نقش ناشناخته بود
   return (
-    <Link href="auth/login" className={className ?? "btn btn-secondary"}>
+    <Link href="auth/login" className={className ?? "btn-login"}>
       ورود / ثبت‌نام
     </Link>
   );

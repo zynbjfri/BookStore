@@ -11,6 +11,7 @@ const initialFormState = {
   order: 0,
   parent: "",
   isActive: false,
+  icon: "",
 };
 
 const UpdateMenu = () => {
@@ -222,6 +223,17 @@ const UpdateMenu = () => {
           <Form.Control.Feedback type="invalid">
             {errors.order}
           </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>آیکون</Form.Label>
+          <Form.Control
+            type="text"
+            name="icon"
+            value={form.icon}
+            onChange={handleChange}
+            disabled={submitLoading}
+          />
         </Form.Group>
 
         <Form.Group className="mb-3">

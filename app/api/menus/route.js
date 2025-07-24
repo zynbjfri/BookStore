@@ -18,6 +18,7 @@ export async function POST(request) {
       order = 0,
       parent = null,
       isActive = true,
+      icon = "", 
     } = await request.json();
 
     // validation
@@ -34,7 +35,12 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-
+    if (icon && typeof icon !== "string") {
+      return new Response(
+        JSON.stringify({ message: "آیکون باید رشته باشد." }),
+        { status: 400 }
+      );
+    }
     const validTypes = ["internal", "external", "page"];
     if (!validTypes.includes(type)) {
       return new Response(JSON.stringify({ message: "نوع لینک معتبر نیست." }), {
@@ -49,7 +55,9 @@ export async function POST(request) {
       order: Number(order) || 0,
       parent: parent || null,
       isActive: Boolean(isActive),
+      icon: icon.trim(), 
     });
+    console.log("Saved menu:", newMenu);
 
     return new Response(JSON.stringify(newMenu), { status: 201 });
   } catch (err) {
