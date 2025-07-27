@@ -12,13 +12,13 @@ const NewBooksPage = async () => {
   );
 
   return (
-    <section className="container-xxl py-5">
-      <section className="bg-white p-3 rounded-2">
+    <section className="container-lg py-5">
+      <section className="bg-white p-3 rounded-2 shadow-sm">
         {/* عنوان و لینک برگشت */}
         <section className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="content-header-title">
-                  <span>جدیدترین کتاب‌ها</span>
-                </h2>
+          <h2 className="content-header-title">
+            <span>جدیدترین کتاب‌ها</span>
+          </h2>
           <Link href="/" className="text-decoration-none viwe">
             <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
           </Link>
