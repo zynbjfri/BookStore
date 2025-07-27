@@ -88,6 +88,7 @@ const MenuItem = ({ menu }) => {
 const Header = () => {
   const [menus, setMenus] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
 
   const fetchMenus = async () => {
     setLoading(true);
@@ -108,6 +109,17 @@ const Header = () => {
     fetchMenus();
   }, []);
 
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    console.log("جستجو برای:", search);
+    // اینجا می‌تونی انتقال به صفحه جستجو انجام بدی:
+    // router.push(`/search?q=${search}`);
+  };
+
   return (
     <header className="bg-white shadow-sm py-3 px-5 sticky-top z-1000">
       <div className="container-xxl">
@@ -117,7 +129,8 @@ const Header = () => {
             <Image src="/LOGO.jpeg" alt="Logo" width={60} height={60} />
           </a>
 
-          <div
+          <form
+            onSubmit={handleSearchSubmit}
             className="position-relative flex-grow-1"
             style={{ maxWidth: "400px" }}
           >
@@ -126,14 +139,16 @@ const Header = () => {
             </span>
             <input
               type="text"
-              className="form-control rounded-pill text-start pe-5"
+              value={search}
+              onChange={handleSearchChange}
+              className="form-control rounded-pill text-start pe-5 input-purple"
               placeholder="جست‌وجو در کتابکده"
             />
-          </div>
+          </form>
 
           <div className="d-flex gap-2 align-items-center">
             <RoleBasedDashboardLink />
-            <LogoutButton/>
+            <LogoutButton />
           </div>
         </div>
 
@@ -148,8 +163,6 @@ const Header = () => {
           )}
         </nav>
       </div>
-
-    
     </header>
   );
 };
