@@ -422,16 +422,22 @@ input[type="number"]::-webkit-outer-spin-button {
 .category-item:hover {
   background-color: #f8f9fa;
 }
-.header-style{
-color: #71347b;
-font-weight:400;
-margin-bottom: 2;
+.header-style {
+  color: #71347b;
+  font-weight: 400;
+  margin-bottom: 2px;
+}
+.link-style {
+  color: #71347b;
+  text-decoration: none;
+  size: 5px;
+  transition: color 0.3s ease;
 }
 .shadow {
   border: none;
-  height:2px;           
-  background-color: #6c757d; 
-  box-shadow: 0 3px 5px rgba(0,0,0,0.3); 
+  height: 2px;
+  background-color: #986c8b;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
   width: 100%;
   padding-top: 2px;
 }
@@ -465,7 +471,7 @@ margin-bottom: 2;
   left: 0;
   background: white;
   border: 1px solid #ddd;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   margin-top: 4px;
   min-width: 180px;
   padding: 6px 0;
@@ -487,4 +493,209 @@ margin-bottom: 2;
 .dropdown-menu > .group > a:hover {
   background-color: #e6d6f1;
   color: #551a8b;
+}
+.banner {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  background-size: cover;
+  background-position: center;
+  padding: 0;
+  margin: 0;
+}
+/* کانتینر اصلی */
+.content-wrapper {
+  background-color: #fff;
+  padding: 1rem; /* حدود 16px */
+  border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* هدر محتوا */
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  direction: rtl; /* برای راست‌چین */
+}
+
+.content-header-title span {
+  color: #71347b;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.content-header-link a {
+  font-size: 0.9rem;
+  color: #007bff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.content-header-link a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* اسکرول افقی لیست کتاب‌ها */
+.books-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 16px;
+  padding: 10px 0;
+  scroll-behavior: smooth;
+  /* مخفی کردن اسکرول در مرورگرهای وبکیت (اختیاری) */
+  -webkit-overflow-scrolling: touch;
+}
+
+.books-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.books-scroll::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.books-scroll::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 3px;
+}
+
+.books-scroll::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+/* تنظیم عرض کارت‌ها */
+.books-scroll > div {
+  min-width: 200px;
+  flex-shrink: 0;
+}
+/* کارت محصول */
+.item {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+}
+
+.item:hover {
+  box-shadow: 0 3px 16px rgba(32, 1, 54, 0.804);
+  transform: translateY(-5px);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* بخش داخلی کارت */
+.lazyload-item-wrapper {
+  padding: 5px;
+}
+
+/* محصول */
+.product {
+  position: relative;
+}
+
+/* دکمه افزودن به سبد خرید */
+.product-add-to-cart {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  padding: 6px;
+  transition: background-color 0.3s ease;
+  z-index: 10;
+}
+/* لینک کلی محصول */
+.product-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+/* تصویر محصول */
+.product-image {
+  width: 100%;
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.product-image img {
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* نام محصول */
+.product-name h6 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 10px 0 6px 0;
+  color: #222;
+  line-height: 1.2;
+  min-height: 48px; /* برای ثبات اندازه کارت‌ها */
+}
+
+/* قیمت محصول */
+.product-price-wrapper {
+  min-height: 48px; /* تنظیم بر اساس ارتفاع مورد نیاز */
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.product-price {
+  font-size: 0.75rem;
+  direction: rtl;
+  color: #551a8b;
+}
+
+.old-price {
+  text-decoration: line-through;
+  color: #aaa;
+  font-size: 0.75rem;
+}
+
+.discounted-price {
+  color: #551a8b;
+  font-size: 0.75rem;
+}
+.product-description {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 4px;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.add-to-cart-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #71347b;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.add-to-cart-btn:hover {
+  background-color: #551a8b;
+}
+.viwe {
+  color: #551a8b;
+  font-size: 0.8rem;
+  margin-left: 3px;
 }

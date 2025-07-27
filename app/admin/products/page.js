@@ -10,6 +10,7 @@ import {
   AiOutlinePlus,
   AiOutlinePaperClip,
 } from "react-icons/ai";
+import { FaDownload } from "react-icons/fa";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -136,7 +137,7 @@ const Products = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      دانلود
+                      <FaDownload />
                     </a>
                   ) : (
                     "-"
