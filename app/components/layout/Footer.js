@@ -18,7 +18,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-decoration-none text-black"
-                  href={"/page/about"}
+                  href={"/about"}
                 >
                   درباره کتابکده
                 </Link>
@@ -26,7 +26,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-decoration-none text-black"
-                  href={"/page/terms"}
+                  href={"/terms"}
                 >
                   شرایط استفاده
                 </Link>
@@ -34,7 +34,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-decoration-none text-black"
-                  href={"/page/privacy"}
+                  href={"/privacy"}
                 >
                   حریم خصوصی
                 </Link>
@@ -62,7 +62,7 @@ const Footer = () => {
             <ul className="list-unstyled">
               <li>
                 <a
-                  href="/page/contact-us"
+                  href="/contact-us"
                   className="text-decoration-none text-black"
                 >
                   تماس با ما

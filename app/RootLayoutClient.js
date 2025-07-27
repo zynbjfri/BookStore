@@ -19,7 +19,7 @@ export default function RootLayoutClient({ children }) {
         <SessionProviderWrapper>
           <SidebarProvider>
             {!isAdminRoute && <Header />}
-            <main className="flex-grow-1 d-flex flex-column p-3 bg-light-purple">
+            <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
               {children}
             </main>
             {!isAdminRoute && <Footer />}
