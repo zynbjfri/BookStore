@@ -1,46 +1,48 @@
 "use client";
-import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import OtpModal from "@/app/components/common/OtpModal";
+import EditModal from "@/app/components/common/EditModal";
 import { useEffect, useState } from "react";
-import { Alert, Form, Spinner, Button, Row, Col } from "react-bootstrap";
-import {
-  AiOutlineDelete,
-  AiOutlineEdit,
-  AiOutlinePaperClip,
-} from "react-icons/ai";
+import { Alert, Form, Spinner, Row, Col } from "react-bootstrap";
+import { AiOutlineEdit } from "react-icons/ai";
+import { useSession } from "next-auth/react";
 
 const initialFormState = {
   email: "",
   username: "",
   firstname: "",
   lastname: "",
-  password: "",
   phoneNumber: "",
 };
 
 const Profile = () => {
-  const { id } = useParams();
-  const router = useRouter();
-
   const [form, setForm] = useState(initialFormState);
   const [fetchLoading, setFetchLoading] = useState(true);
-  const [submitLoading, setSubmitLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-
   const [errors, setErrors] = useState({});
 
+  // برای EditModal
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [currentField, setCurrentField] = useState("");
+  const [currentValue, setCurrentValue] = useState("");
+
+  // برای OtpModal
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpField, setOtpField] = useState("");
+  const [otpIdentifier, setOtpIdentifier] = useState(""); // آدرس یا شماره‌ای که OTP می‌ره بهش
+
+  const { data: session, update } = useSession();
+
+  // خوندن اطلاعات فعلی
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch(`/api/userPanel/profile`, {
+        const res = await fetch("/api/userPanel/profile", {
           method: "GET",
           credentials: "include",
         });
         if (!res.ok) setErrorMessage("خطا در دریافت اطلاعات");
         const userData = await res.json();
-
         setForm(userData);
       } catch (err) {
         console.error(err);
@@ -53,51 +55,87 @@ const Profile = () => {
     fetchData();
   }, []);
 
-  const validateForm = () => {
-    const newErrors = {};
+  const handleEditClick = (field) => {
+    setCurrentField(field);
+    setCurrentValue(form[field]);
+    setShowEditModal(true);
   };
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
+  const handleSaveField = async (field, value) => {
+    // برای ایمیل و شماره موبایل ابتدا ارسال OTP انجام شود
+    if (field === "email" || field === "phoneNumber") {
+      try {
+        const res = await fetch("/api/auth/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identifier: value,
+            field: field,
+            type: "editProfile",
+          }),
+        });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+        if (!res.ok) throw new Error("ارسال کد تأیید ناموفق بود");
+
+        setShowEditModal(false);
+        setOtpField(field);
+        setOtpIdentifier(value);
+        setShowOtpModal(true);
+      } catch (err) {
+        alert(err.message);
+      }
       return;
     }
 
-    setSubmitLoading(true);
+    // برای فیلدهای نام و نام خانوادگی)
+    if (field === "firstname" || field === "lastname") {
+      try {
+        const res = await fetch("/api/userPanel/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ field, value }),
+        });
+
+        if (!res.ok) throw new Error("ذخیره اطلاعات ناموفق بود");
+
+        setForm((prev) => ({ ...prev, [field]: value }));
+        setShowEditModal(false);
+        setSuccessMessage("اطلاعات با موفقیت ذخیره شد.");
+      } catch (err) {
+        alert(err.message);
+      }
+      return;
+    }
+
+    // اگر فیلد دیگری هست و قرار نیست ویرایش شود یا اجازه ندارد
+    alert("امکان ویرایش این فیلد وجود ندارد.");
+  };
+
+  const handleSaveVerifiedField = async () => {
     try {
-      const res = await fetch(`/api/menus/${id}`, {
+      const res = await fetch("/api/userPanel/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          order: Number(form.order),
-          parent: form.parent || null,
-        }),
+        body: JSON.stringify({ field: otpField, value: otpIdentifier }),
       });
 
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "خطای ویرایش منو");
-      }
+      if (!res.ok) throw new Error("خطا در ذخیره اطلاعات");
 
-      setSuccessMessage("منو با موفقیت ویرایش شد.");
-      setTimeout(() => router.push("/admin/menus"), 1500);
+      setForm((prev) => ({ ...prev, [otpField]: otpIdentifier }));
+      setSuccessMessage(
+        `${
+          otpField === "email" ? "ایمیل" : "شماره موبایل"
+        } با موفقیت تأیید و ذخیره شد.`
+      );
+      //  بروزرسانی session در سمت کلاینت:
+      await update({
+        user: {
+          ...session?.user,
+          [otpField]: otpIdentifier,
+        },
+      });
     } catch (err) {
-      console.error(err);
-      setErrorMessage(err.message);
-    } finally {
-      setSubmitLoading(false);
+      setErrorMessage(err.message || "خطا در ذخیره فیلد تأیید شده");
     }
   };
 
@@ -116,7 +154,7 @@ const Profile = () => {
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
-      <Form onSubmit={handleSubmit}>
+      <Form>
         <Row>
           <Col sm={6}>
             <Form.Group className="mb-3">
@@ -126,15 +164,16 @@ const Profile = () => {
                   type="text"
                   name="firstname"
                   value={form.firstname}
-                  onChange={handleChange}
                   isInvalid={!!errors.firstname}
                   disabled={true}
                 />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
+                <button
+                  className="btn-custom-edit"
+                  type="button"
+                  onClick={() => handleEditClick("firstname")}
+                >
+                  <AiOutlineEdit />
+                </button>
               </div>
             </Form.Group>
           </Col>
@@ -146,15 +185,16 @@ const Profile = () => {
                   type="text"
                   name="lastname"
                   value={form.lastname}
-                  onChange={handleChange}
                   isInvalid={!!errors.lastname}
                   disabled={true}
                 />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
+                <button
+                  className="btn-custom-edit"
+                  onClick={() => handleEditClick("lastname")}
+                  type="button"
+                >
+                  <AiOutlineEdit />
+                </button>
               </div>
             </Form.Group>
           </Col>
@@ -166,15 +206,38 @@ const Profile = () => {
                   type="text"
                   name="email"
                   value={form.email}
-                  onChange={handleChange}
                   isInvalid={!!errors.email}
                   disabled={true}
                 />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
+                <button
+                  className="btn-custom-edit"
+                  onClick={() => handleEditClick("email")}
+                  type="button"
+                >
+                  <AiOutlineEdit />
+                </button>
+              </div>
+            </Form.Group>
+          </Col>
+
+          <Col sm={6}>
+            <Form.Group className="mb-3">
+              <Form.Label>شماره موبایل :</Form.Label>
+              <div className="d-flex align-items-center gap-2">
+                <Form.Control
+                  type="number"
+                  name="phoneNumber"
+                  value={form.phoneNumber}
+                  isInvalid={!!errors.phoneNumber}
+                  disabled={true}
+                />
+                <button
+                  className="btn-custom-edit"
+                  onClick={() => handleEditClick("phoneNumber")}
+                  type="button"
+                >
+                  <AiOutlineEdit />
+                </button>
               </div>
             </Form.Group>
           </Col>
@@ -186,62 +249,30 @@ const Profile = () => {
                   type="text"
                   name="username"
                   value={form.username}
-                  onChange={handleChange}
                   isInvalid={!!errors.username}
                   disabled={true}
                 />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
-              </div>
-            </Form.Group>
-          </Col>
-          <Col sm={6}>
-            <Form.Group className="mb-3">
-              <Form.Label>شماره موبایل :</Form.Label>
-              <div className="d-flex align-items-center gap-2">
-                <Form.Control
-                  type="number"
-                  name="phoneNumber"
-                  value={form.phoneNumber}
-                  onChange={handleChange}
-                  isInvalid={!!errors.phoneNumber}
-                  disabled={true}
-                />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
-              </div>
-            </Form.Group>
-          </Col>
-          <Col sm={6}>
-            <Form.Group className="mb-3">
-              <Form.Label>رمز عبور :</Form.Label>
-              <div className="d-flex align-items-center gap-2">
-                <Form.Control
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  isInvalid={!!errors.password}
-                  disabled={true}
-                />
-                <Link href={`/admin/products/edit/`}>
-                  <button className="btn-custom-edit">
-                    <AiOutlineEdit />
-                  </button>
-                </Link>
               </div>
             </Form.Group>
           </Col>
         </Row>
       </Form>
 
-      
+      <EditModal
+        show={showEditModal}
+        onHide={() => setShowEditModal(false)}
+        field={currentField}
+        value={currentValue}
+        onSave={handleSaveField}
+      />
+
+      <OtpModal
+        show={showOtpModal}
+        onHide={() => setShowOtpModal(false)}
+        identifier={otpIdentifier}
+        field={otpField}
+        onSuccess={handleSaveVerifiedField}
+      />
     </>
   );
 };

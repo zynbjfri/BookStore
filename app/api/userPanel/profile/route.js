@@ -39,66 +39,37 @@ export async function GET(request, { params }) {
     });
   }
 }
+export async function PUT(request) {
+  await connectToDatabase();
 
-// export async function PUT(request, { params }) {
-//   await connectToDatabase();
-//   const { id } = params;
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
+        status: 401,
+      });
+    }
 
-//   try {
-//     if (isInvalidId(id)) {
-//       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
-//         status: 400,
-//       });
-//     }
-//     const {
-//       title,
-//       url,
-//       type = "internal",
-//       order = 0,
-//       parent = null,
-//       isActive = true,
-//     } = await request.json();
+    const userId = session.user.id;
+    const { field, value } = await request.json(); // این خط مهمه!
 
-//     // validation
-//     if (!title?.trim() || title.trim().length < 3 || title.trim().length > 30) {
-//       return new Response(
-//         JSON.stringify({ message: "عنوان باید ۳ تا ۳۰ کاراکتر باشد." }),
-//         { status: 400 }
-//       );
-//     }
+    const user = await User.findById(userId);
+    if (!user) {
+      return new Response(
+        JSON.stringify({ message: "کاربر یافت نشد." }),
+        { status: 404 }
+      );
+    }
 
-//     if (!url?.trim()) {
-//       return new Response(
-//         JSON.stringify({ message: "آدرس لینک الزامی است." }),
-//         { status: 400 }
-//       );
-//     }
+    user[field] = value;
+    await user.save();
 
-//     const validTypes = ["internal", "external", "page"];
-//     if (!validTypes.includes(type)) {
-//       return new Response(JSON.stringify({ message: "نوع لینک معتبر نیست." }), {
-//         status: 400,
-//       });
-//     }
-
-//     const updatedMenu = await Menu.findByIdAndUpdate(
-//       id,
-//       {
-//         title: title.trim(),
-//         url: url.trim(),
-//         type,
-//         order: Number(order) || 0,
-//         parent: parent || null,
-//         isActive: Boolean(isActive),
-//       },
-//       {
-//         new: true,
-//       }
-//     );
-//     return new Response(JSON.stringify(updatedMenu), { status: 200 });
-//   } catch (error) {
-//     return new Response(JSON.stringify({ message: error.message }), {
-//       status: 500,
-//     });
-//   }
-// }
+    return new Response(JSON.stringify({ message: "با موفقیت ذخیره شد." }), {
+      status: 200,
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ message: error.message }), {
+      status: 500,
+    });
+  }
+}
