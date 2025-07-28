@@ -13,7 +13,7 @@ export default async function sendOtp(
   identifier,
   field = "",
   type,
-  currentUserId  = null
+  currentUserId = null
 ) {
   try {
     await connectToDatabase();
@@ -52,11 +52,11 @@ export default async function sendOtp(
 
     switch (type) {
       case "register":
-        exist = await User.findOne({ [queryField]: identifier });
-        if (exist) {
+        user = await User.findOne({ [queryField]: identifier });
+        if (!user) {
           return {
             success: false,
-            message: "کاربری با این اطلاعات وجود دارد.",
+            message: "کاربری با این اطلاعات وجود ندارد.",
           };
         }
         break;
@@ -89,14 +89,12 @@ export default async function sendOtp(
           return { success: false, message: "کاربر فعلی یافت نشد." };
         }
 
-        console.log(user);
-
         break;
 
       default:
         return { success: false, message: "نوع درخواست معتبر نیست." };
     }
-    console.log(user);
+
     // Update last sent time
     otpRequests.set(identifier, now);
 

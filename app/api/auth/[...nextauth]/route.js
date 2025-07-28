@@ -44,7 +44,7 @@ export const authOptions = {
             const hashedOtp = hashOtp(otpCode);
             const Otp = (await import("@/models/Otp")).default;
             const otp = await Otp.findOne({
-              phoneNumber: user.phoneNumber,
+              identifier: user.phoneNumber,
               code: hashedOtp,
             });
 

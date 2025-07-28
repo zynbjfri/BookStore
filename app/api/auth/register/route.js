@@ -14,14 +14,8 @@ export async function POST(request) {
   await connectToDatabase();
 
   try {
-    const {
-      email,
-      phoneNumber,
-      username,
-      firstname,
-      lastname,
-      password,
-    } = await request.json();
+    const { email, phoneNumber, username, firstname, lastname, password } =
+      await request.json();
 
     // اعتبارسنجی (validation)
     if (!phoneNumber.trim() || !phoneNumberRegex.test(phoneNumber.trim())) {
@@ -53,7 +47,8 @@ export async function POST(request) {
       return Response.json(
         {
           success: false,
-          message: "نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد.",
+          message:
+            "نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد.",
         },
         { status: 400 }
       );
@@ -122,14 +117,13 @@ export async function POST(request) {
     await newUser.save();
 
     // ارسال کد تایید
-    await sendOtp(phoneNumber, "register");
+    await sendOtp(phoneNumber, "phoneNumber", "register");
 
     return Response.json(
       { success: true, message: "ثبت نام با موفقیت انجام شد." },
       { status: 201 }
     );
   } catch (err) {
-    console.error("Register Error:", err);
     return Response.json(
       { success: false, message: "خطا در ثبت نام. لطفاً دوباره تلاش کنید." },
       { status: 500 }

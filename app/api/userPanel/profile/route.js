@@ -13,7 +13,6 @@ export async function GET(request, { params }) {
 
   try {
     const session = await getServerSession(authOptions);
-    console.log(session);
     if (!session || !session.user) {
       return new Response(JSON.stringify({ message: "Unauthorized" }), {
         status: 401,
@@ -22,7 +21,6 @@ export async function GET(request, { params }) {
 
     const userId = session.user.id;
     const user = await User.findOne({ _id: userId });
-    console.log(user);
 
     if (!user) {
       return new Response(

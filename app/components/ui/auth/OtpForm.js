@@ -13,6 +13,7 @@ const OtpForm = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState("otp");
+  const [type, setType] = useState("login");
   const [resendTimer, setResendTimer] = useState(0);
 
   const searchParams = useSearchParams();
@@ -20,6 +21,7 @@ const OtpForm = () => {
 
   useEffect(() => {
     const phone = searchParams.get("phoneNumber");
+    setType(searchParams.get("type"));
     if (phone) {
       setForm((prev) => ({ ...prev, phoneNumber: phone }));
       setStep("phone");
@@ -50,12 +52,15 @@ const OtpForm = () => {
       setLoading(false);
       return;
     }
-
     try {
       const res = await fetch("/api/auth/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phoneNumber, type: "login" }),
+        body: JSON.stringify({
+          identifier: phoneNumber,
+          field: "phoneNumber",
+          type: type,
+        }),
       });
 
       const data = await res.json();
@@ -69,7 +74,6 @@ const OtpForm = () => {
       }
     } catch (err) {
       toast.error("خطای سرور");
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -101,9 +105,10 @@ const OtpForm = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phoneNumber: form.phoneNumber,
+          identifier: form.phoneNumber,
           otpCode: form.otpCode,
-          type: searchParams.get("type") || "login",
+          type: type,
+          field: "phoneNumber",
         }),
       });
 
@@ -122,7 +127,6 @@ const OtpForm = () => {
       }
     } catch (err) {
       toast.error("خطا در ارتباط با سرور");
-      console.error(err);
     } finally {
       setLoading(false);
     }

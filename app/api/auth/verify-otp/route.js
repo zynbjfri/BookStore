@@ -63,7 +63,6 @@ export async function POST(request) {
     }
 
     const hashedOtp = hashOtp(trimmedOtp);
-    console.log(trimmedIdentifier, hashedOtp, kind);
 
     const otp = await Otp.findOne({
       identifier: trimmedIdentifier,
@@ -112,11 +111,10 @@ export async function POST(request) {
       return Response.json({ message: "کاربر یافت نشد" }, { status: 404 });
     }
 
-    await Otp.deleteOne({ _id: otp._id });
+    // await Otp.deleteOne({ _id: otp._id });
 
     return Response.json({ message: "کد تایید شد." }, { status: 200 });
   } catch (err) {
-    console.error("Verify OTP Error:", err);
     return new Response(JSON.stringify({ message: "خطا در تایید کد" }), {
       status: 500,
     });
