@@ -35,9 +35,11 @@ const ProductCard = ({ product }) => {
                   : product.name}
               </h6>
               <p className="product-description">
-                {product.description.length > 30
-                  ? product.description.slice(0, 30) + "..."
-                  : product.description}
+                {product.description
+                  ? product.description.length > 30
+                    ? product.description.slice(0, 30) + "..."
+                    : product.description
+                  : "بدون توضیحات"}
               </p>
             </section>
             <section

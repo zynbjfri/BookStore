@@ -703,3 +703,90 @@ input[type="number"]::-webkit-outer-spin-button {
   border-color: #7b2cbf !important; /* بنفش */
   box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
 }
+.search-wrapper {
+  position: relative;
+  flex-grow: 1;
+  max-width: 400px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 40px 8px 12px; /* فضای کافی برای آیکون سمت راست */
+  font-size: 16px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  outline: none;
+  direction: rtl;
+}
+
+.search-input:focus {
+  border-color: #7b3fe4; /* رنگ دلخواه برای حالت فوکوس */
+  box-shadow: 0 0 5px #7b3fe4aa;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: #888;
+  pointer-events: none;
+}
+.search-icon-item {
+  color: #e5abef;
+  font-size: 0.75rem;
+  margin-left: 6px;
+}
+.search-results {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  right: 0;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1100;
+  margin-top: 4px;
+  box-shadow: 0 4px 6px rgba(123, 44, 191, 0.25) !important;
+}
+
+.search-result-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  direction: rtl;
+}
+
+.search-result-item:hover {
+  background-color: #f5f5f5;
+}
+
+.search-loading,
+.search-no-results {
+  padding: 8px 12px;
+  color: #666;
+  text-align: center;
+  direction: rtl;
+}
+.product-image {
+  width: 200px;
+  height: 250px;
+  position: relative;  /* برای next/image ضروری */
+  overflow: hidden;
+  border-radius: 8px;  /* اختیاری */
+  background-color: #f9f9f9; /* اختیاری */
+  margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
+
+}
+
+/* به عکس داخل next/image بگو */
+.product-image :global(img) {
+  object-fit: contain;
+  object-position: center;
+  width: 100% !important;
+  height: 100% !important;
+}
+
