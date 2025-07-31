@@ -1,7 +1,7 @@
 import connectToDatabase from "@/app/lib/db";
-import Comment from "@/app/models/Comment";
-import User from "@/app/models/User";
-import Product from "@/app/models/Product";
+import Comment from "@/models/Comment";
+import User from "@/models/User";
+import Product from "@/models/Product";
 
 export async function GET() {
   try {

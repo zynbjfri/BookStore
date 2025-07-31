@@ -1,5 +1,5 @@
 import connectToDatabase from "@/app/lib/db";
-import Comment from "@/app/models/Comment";
+import Comment from "@/models/Comment";
 
 export async function POST(req, { params }) {
   try {
