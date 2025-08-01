@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Modal, Button, Form, Alert, Spinner } from "react-bootstrap";
+import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import { emailRegex, nameRegex, phoneNumberRegex } from "@/app/utils/regex";
-
 
 const EditModal = ({ show, onHide, field, value, onSave }) => {
   const [inputValue, setInputValue] = useState(value || "");
@@ -11,10 +10,9 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
 
   // هر بار که مودال باز می‌شود مقدار ورودی و خطا رو ریست کن و فوکوس بزن روی input
   useEffect(() => {
+    setInputValue(value || "");
+    setError("");
     if (show) {
-      setInputValue(value || "");
-      setError("");
-      setLoading(false);
       setTimeout(() => {
         inputRef.current?.focus();
       }, 100);
@@ -37,31 +35,39 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
   };
   // ساده‌ترین اعتبارسنجی مثلا خالی نبودن
   const validate = () => {
-    if (!inputValue.trim()) {
-      setError(`فیلد ${getLabel(field)} نمی‌تواند خالی باشد.`);
+    const trimmed = inputValue.trim();
+
+    if (!trimmed) {
+      setError("لطفاً مقدار را وارد کنید.");
       return false;
     }
-    if (field === "firstname" && !nameRegex.test(inputValue.trim())) {
-      setError("نام وارد شده معتبر نیست.");
+    if (trimmed === value.trim()) {
+      setError("مقدار جدید باید با مقدار فعلی متفاوت باشد.");
       return false;
     }
 
-    if (field === "lastname" && !nameRegex.test(inputValue.trim())) {
-      setError("نام خانوادگی وارد شده معتبر نیست.");
+    if (field === "firstname" && !nameRegex.test(trimmed)) {
+      setError("نام باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد.");
       return false;
     }
 
-    if (field === "email" && !emailRegex.test(inputValue.trim())) {
-      setError("ایمیل وارد شده معتبر نیست.");
+    if (field === "lastname" && !nameRegex.test(trimmed)) {
+      setError(
+        "نام خانوادگی باید فقط شامل حروف فارسی باشد و حداقل ۲ حرف داشته باشد."
+      );
       return false;
     }
 
-    if (field === "phoneNumber" && !phoneNumberRegex.test(inputValue.trim())) {
-      setError("شماره موبایل وارد شده معتبر نیست.");
+    if (field === "email" && !emailRegex.test(trimmed)) {
+      setError("ایمیل باید معتبر باشد. مثل example@mail.com");
       return false;
     }
 
-    setError("");
+    if (field === "phoneNumber" && !phoneNumberRegex.test(trimmed)) {
+      setError("شماره موبایل باید با 09 شروع شود و 11 رقم باشد.");
+      return false;
+    }
+
     return true;
   };
   const handleSave = async () => {
@@ -70,10 +76,10 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
     setLoading(true);
     try {
       // اطلاع به والد که مقدار جدید ذخیره شود
-      await onSave(field, inputValue);
-      onHide(); // بستن مودال بعد از ذخیره موفق
-    } catch (e) {
-      setError(e.message || "خطایی رخ داد");
+      await onSave(field, inputValue.trim());
+      setError("");
+    } catch (err) {
+      setError(err?.message || "خطایی رخ داده است.");
     } finally {
       setLoading(false);
     }
@@ -82,12 +88,12 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
   return (
     <Modal show={show} onHide={onHide} centered>
       <Modal.Header closeButton>
-        <Modal.Title>ویرایش {field}</Modal.Title>
+        <Modal.Title>{`ویرایش ${getLabel(field)}`}</Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
         <Form.Group>
-          <Form.Label>{field}</Form.Label>
+          <Form.Label>{`${getLabel(field)} جدید :`}</Form.Label>
           <Form.Control
             type="text"
             value={inputValue}
@@ -95,13 +101,11 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
             ref={inputRef}
             autoComplete="off"
             disabled={loading}
+            placeholder={`مقدار جدید ${getLabel(field)}`}
+            autoFocus
           />
         </Form.Group>
-        {error && (
-          <Alert variant="danger" className="mt-2">
-            {error}
-          </Alert>
-        )}
+        {error && <p className="mt-2 text-danger">{error}</p>}
       </Modal.Body>
 
       <Modal.Footer>

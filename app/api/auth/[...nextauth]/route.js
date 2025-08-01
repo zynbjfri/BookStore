@@ -73,23 +73,31 @@ export const authOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
-        token.firstname=user.firstname;
-        token.lastname=user.lastname;
+        token.firstname = user.firstname;
+        token.lastname = user.lastname;
         token.phoneNumber = user.phoneNumber;
+        token.email = user.email;
         token.role = user.role;
         token.isActive = user.isActive;
       }
+      if (trigger === "update" && session?.user) {
+        token.firstname = session.user.firstname;
+        token.lastname = session.user.lastname;
+        token.phoneNumber = session.user.phoneNumber;
+        token.email = session.user.email;
+      }
+
       return token;
     },
 
     async session({ session, token }) {
       session.user = {
         id: token.id,
-        firstname:token.firstname,
-        lastname:token.lastname,
+        firstname: token.firstname,
+        lastname: token.lastname,
         phoneNumber: token.phoneNumber,
         role: token.role,
         isActive: token.isActive,

@@ -49,7 +49,7 @@ export async function PUT(request) {
     }
 
     const userId = session.user.id;
-    const { field, value } = await request.json(); // این خط مهمه!
+    const { field, value } = await request.json();
 
     const user = await User.findById(userId);
     if (!user) {

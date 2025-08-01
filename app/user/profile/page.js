@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Alert, Form, Spinner, Row, Col } from "react-bootstrap";
 import { AiOutlineEdit } from "react-icons/ai";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 const initialFormState = {
   email: "",
@@ -31,6 +32,7 @@ const Profile = () => {
   const [otpField, setOtpField] = useState("");
   const [otpIdentifier, setOtpIdentifier] = useState(""); // آدرس یا شماره‌ای که OTP می‌ره بهش
 
+  const router = useRouter();
   const { data: session, update } = useSession();
 
   // خوندن اطلاعات فعلی
@@ -51,10 +53,19 @@ const Profile = () => {
         setFetchLoading(false);
       }
     };
-
+    console.log(session);
     fetchData();
   }, []);
+  useEffect(() => {
+    if (successMessage || errorMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage("");
+        setErrorMessage("");
+      }, 2000);
 
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage, errorMessage]);
   const handleEditClick = (field) => {
     setCurrentField(field);
     setCurrentValue(form[field]);
@@ -62,6 +73,11 @@ const Profile = () => {
   };
 
   const handleSaveField = async (field, value) => {
+    const trimmedValue = value.trim();
+    if (form[field] === trimmedValue) {
+      setErrorMessage("مقداری جدید وارد نشده است.");
+      return;
+    }
     // برای ایمیل و شماره موبایل ابتدا ارسال OTP انجام شود
     if (field === "email" || field === "phoneNumber") {
       try {
@@ -69,20 +85,22 @@ const Profile = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            identifier: value,
+            identifier: trimmedValue,
             field: field,
             type: "editProfile",
           }),
         });
 
-        if (!res.ok) throw new Error("ارسال کد تأیید ناموفق بود");
-
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.message || "خطا در ارسال کد تأیید");
+        }
         setShowEditModal(false);
         setOtpField(field);
-        setOtpIdentifier(value);
+        setOtpIdentifier(trimmedValue);
         setShowOtpModal(true);
       } catch (err) {
-        alert(err.message);
+        throw new Error(err.message || "خطایی در ارسال کد تأیید رخ داد");
       }
       return;
     }
@@ -93,22 +111,31 @@ const Profile = () => {
         const res = await fetch("/api/userPanel/profile", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ field, value }),
+          body: JSON.stringify({ field, value: trimmedValue }),
         });
+        const data = await res.json();
 
-        if (!res.ok) throw new Error("ذخیره اطلاعات ناموفق بود");
+        if (!res.ok) {
+          throw new Error(data?.message || "خطا در ذخیره اطلاعات");
+        }
 
-        setForm((prev) => ({ ...prev, [field]: value }));
+        setForm((prev) => ({ ...prev, [field]: trimmedValue }));
         setShowEditModal(false);
         setSuccessMessage("اطلاعات با موفقیت ذخیره شد.");
+        await update({
+          user: {
+            ...session?.user,
+            [field]: trimmedValue,
+          },
+        });
+        router.refresh();
       } catch (err) {
-        alert(err.message);
+        setErrorMessage(err.message || "خطای ناشناخته در ذخیره اطلاعات");
       }
       return;
     }
 
-    // اگر فیلد دیگری هست و قرار نیست ویرایش شود یا اجازه ندارد
-    alert("امکان ویرایش این فیلد وجود ندارد.");
+    setErrorMessage("امکان ویرایش این فیلد وجود ندارد.");
   };
 
   const handleSaveVerifiedField = async () => {
@@ -118,8 +145,9 @@ const Profile = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ field: otpField, value: otpIdentifier }),
       });
+      const data = await res.json();
 
-      if (!res.ok) throw new Error("خطا در ذخیره اطلاعات");
+      if (!res.ok) throw new Error(data.message || "خطا در ذخیره اطلاعات");
 
       setForm((prev) => ({ ...prev, [otpField]: otpIdentifier }));
       setSuccessMessage(
@@ -134,6 +162,7 @@ const Profile = () => {
           [otpField]: otpIdentifier,
         },
       });
+      router.refresh();
     } catch (err) {
       setErrorMessage(err.message || "خطا در ذخیره فیلد تأیید شده");
     }
@@ -148,9 +177,7 @@ const Profile = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center">
-        <h2 className="my-4">اطلاعات حساب کاربری : </h2>
-      </div>
+      <h2 className="my-4">اطلاعات حساب کاربری : </h2>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
