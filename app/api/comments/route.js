@@ -9,7 +9,7 @@ export async function GET() {
 
     const comments = await Comment.find({})
       .populate("user", "firstname lastname")
-      .populate("productName", "name")
+      .populate({ path: "product", select: "name" })
       .sort({ createdAt: -1 });
 
     return Response.json(comments);
@@ -24,7 +24,12 @@ export async function POST(req) {
     await connectToDatabase();
 
     const body = await req.json();
-    const { user, commentText, rating, product } = body;
+    const { user, commentText, rating, product, type = "product" } = body;
+
+    // اعتبارسنجی type
+    const validTypes = ["site", "product"];
+    if (!validTypes.includes(type))
+      return new Response("نوع نظر نامعتبر است", { status: 400 });
 
     if (!user || typeof user !== "string" || user.trim() === "")
       return new Response("شناسه کاربر نامعتبر است", { status: 400 });
@@ -36,22 +41,26 @@ export async function POST(req) {
     if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5)
       return new Response("امتیاز باید بین ۱ تا ۵ باشد", { status: 400 });
 
-    if (!product || typeof product !== "string" || product.trim() === "")
-      return new Response("شناسه محصول الزامی است", { status: 400 });
+    // اگر نوع نظر مربوط به محصول بود، بررسی محصول انجام شود
+    if (type === "product") {
+      if (!product || typeof product !== "string" || product.trim() === "")
+        return new Response("شناسه محصول الزامی است", { status: 400 });
+
+      const existingProduct = await Product.findById(product);
+      if (!existingProduct)
+        return new Response("محصول موردنظر یافت نشد", { status: 404 });
+    }
 
     const existingUser = await User.findById(user);
     if (!existingUser)
       return new Response("کاربر موردنظر یافت نشد", { status: 404 });
 
-    const existingProduct = await Product.findById(product);
-    if (!existingProduct)
-      return new Response("محصول موردنظر یافت نشد", { status: 404 });
-
     const newComment = await Comment.create({
       user,
       commentText,
       rating: parsedRating,
-      product,
+      product: type === "product" ? product : null,
+      type,
     });
 
     const savedComment = await Comment.findById(newComment._id)

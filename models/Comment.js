@@ -22,7 +22,12 @@ const CommentSchema = new mongoose.Schema(
     productName: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
-      required: true,
+      default: null,
+    },
+    type: {
+      type: String,
+      enum: ["product", "site"],
+      default: "product",
     },
     approved: {
       type: Boolean,
