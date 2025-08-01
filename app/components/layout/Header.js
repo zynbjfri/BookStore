@@ -1,13 +1,14 @@
 "use client";
-
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as FaIcons from "react-icons/fa";
 import { FiSearch } from "react-icons/fi";
-import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
+import { FaBook, FaTag } from "react-icons/fa";
 
-// تابع ساختار درختی منوها
+// تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
   const map = {};
   const roots = [];
@@ -43,7 +44,7 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-// کامپوننت بازگشتی برای منو و زیرمنوها با قابلیت باز/بسته شدن
+// کامپوننت آیتم منو (با پشتیبانی از منوهای تو در تو)
 const MenuItem = ({ menu }) => {
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
@@ -51,13 +52,13 @@ const MenuItem = ({ menu }) => {
 
   const handleClick = (e) => {
     if (hasChildren) {
-      e.preventDefault(); // جلوگیری از تغییر صفحه وقتی زیرمنو هست
+      e.preventDefault();
       setOpen((prev) => !prev);
     }
   };
 
   return (
-    <div className="group" style={{ position: "relative" }}>
+    <div className="group position-relative">
       <a
         href={menu.url || "#"}
         className="d-flex align-items-center gap-1 px-2 py-1 text-muted text-decoration-none"
@@ -72,10 +73,7 @@ const MenuItem = ({ menu }) => {
         )}
       </a>
       {hasChildren && open && (
-        <div
-          className="dropdown-menu"
-          style={{ position: "absolute", top: "100%", left: 0 }}
-        >
+        <div className="dropdown-menu position-absolute" style={{ top: "100%", left: 0 }}>
           {menu.children.map((child) => (
             <MenuItem key={child._id} menu={child} />
           ))}
@@ -87,11 +85,19 @@ const MenuItem = ({ menu }) => {
 
 const Header = () => {
   const [menus, setMenus] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
+  const [loadingMenus, setLoadingMenus] = useState(false);
 
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState([]);
+  const [loadingSearch, setLoadingSearch] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  const debounceRef = useRef(null);
+  const router = useRouter();
+
+  // بارگذاری منوها
   const fetchMenus = async () => {
-    setLoading(true);
+    setLoadingMenus(true);
     try {
       const res = await fetch("/api/menus");
       const data = await res.json();
@@ -101,7 +107,7 @@ const Header = () => {
     } catch (error) {
       console.error("خطا در دریافت منوها:", error);
     } finally {
-      setLoading(false);
+      setLoadingMenus(false);
     }
   };
 
@@ -109,42 +115,92 @@ const Header = () => {
     fetchMenus();
   }, []);
 
-  const handleSearchChange = (e) => {
-    setSearch(e.target.value);
-  };
+  // بسته شدن لیست نتایج با کلیک بیرون
+  useEffect(() => {
+    const handleClickOutside = () => setShowResults(false);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    console.log("جستجو برای:", search);
-    // اینجا می‌تونی انتقال به صفحه جستجو انجام بدی:
-    // router.push(`/search?q=${search}`);
+  // تغییر مقدار سرچ با دیبونس
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    debounceRef.current = setTimeout(async () => {
+      if (!value.trim()) {
+        setResults([]);
+        setShowResults(false);
+        return;
+      }
+
+      setLoadingSearch(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
+        const data = await res.json();
+        setResults(data);
+        setShowResults(true);
+      } catch (err) {
+        console.error("خطا در جست‌وجو:", err);
+        setResults([]);
+        setShowResults(true);
+      } finally {
+        setLoadingSearch(false);
+      }
+    }, 400);
   };
 
   return (
     <header className="bg-white shadow-sm py-3 px-5 sticky-top z-1000">
       <div className="container-xxl">
-        {/* ردیف اول */}
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
           <a href="/">
             <Image src="/LOGO.jpeg" alt="Logo" width={60} height={60} />
           </a>
 
-          <form
-            onSubmit={handleSearchSubmit}
-            className="position-relative flex-grow-1"
-            style={{ maxWidth: "400px" }}
-          >
-            <span className="position-absolute top-50 translate-middle-y end-0 me-3 text-muted">
-              <FiSearch size={18} />
-            </span>
+          <div className="search-wrapper" onClick={(e) => e.stopPropagation()}>
             <input
               type="text"
+              className="search-input"
+              placeholder="جست‌وجو در کتابکده"
               value={search}
               onChange={handleSearchChange}
-              className="form-control rounded-pill text-start pe-5 input-purple"
-              placeholder="جست‌وجو در کتابکده"
+              autoComplete="off"
             />
-          </form>
+            <span className="search-icon">
+              <FiSearch size={18} />
+            </span>
+
+            {search.trim() && showResults && (
+              <div className="search-results">
+                {loadingSearch ? (
+                  <div className="search-loading">در حال جست‌وجو...</div>
+                ) : results.length > 0 ? (
+                  results.map((item) => (
+                    <div
+                      key={item._id}
+                      className="search-result-item"
+                      onClick={() => {
+                        setSearch(item.name);
+                        setShowResults(false);
+                        if (item.type === "tag") {
+                          router.push(`/products/tags?q=${encodeURIComponent(item.name)}`);
+                        } else if (item.type === "product") {
+                          router.push(`/product/${item._id}`);
+                        }}}
+                    >
+                      {item.type === "product" && <FaBook className="search-icon-item"/> }
+                      {item.type === "tag" && <FaTag className="search-icon-item"/>} {item.name}
+                    </div>
+                  ))
+                ) : (
+                  <div className="search-no-results">چیزی یافت نشد</div>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="d-flex gap-2 align-items-center">
             <RoleBasedDashboardLink />
@@ -152,9 +208,8 @@ const Header = () => {
           </div>
         </div>
 
-        {/* ردیف دوم: منوها */}
         <nav className="d-flex gap-4 justify-content-start text-muted position-relative mt-4">
-          {loading ? (
+          {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
             menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
