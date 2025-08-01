@@ -78,7 +78,7 @@ html {
   padding: 0;
 }
 .vh-100 {
-  min-height: 100vh;
+  min-height: 110vh;
 }
 :root {
   --primary-bg: #ffffff;
