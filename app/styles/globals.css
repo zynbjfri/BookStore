@@ -751,7 +751,6 @@ input[type="number"]::-webkit-outer-spin-button {
   margin-top: 4px;
   box-shadow: 0 4px 6px rgba(123, 44, 191, 0.25) !important;
 }
-
 .search-result-item {
   padding: 8px 12px;
   border-bottom: 1px solid #eee;
@@ -759,11 +758,9 @@ input[type="number"]::-webkit-outer-spin-button {
   transition: background-color 0.2s ease;
   direction: rtl;
 }
-
 .search-result-item:hover {
   background-color: #f5f5f5;
 }
-
 .search-loading,
 .search-no-results {
   padding: 8px 12px;
@@ -781,7 +778,6 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
 
 }
-
 /* به عکس داخل next/image بگو */
 .product-image :global(img) {
   object-fit: contain;
@@ -789,4 +785,89 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 100% !important;
   height: 100% !important;
 }
+button:hover .icon-wrapper {
+  transform: scale(1.5);
+}
+.link-style {
+  text-decoration: none;
+  color: #000; /* text-black */
 
+  transition: color 0.2s ease;
+}
+
+.link-style:hover {
+  color: #9ca3af; /* hover:text-gray-400 */
+}
+.category-button {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background-color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+
+.category-button:hover {
+  background-color: #e6d6f1;
+}
+
+.category-button .icon-wrapper {
+  color: #71347b;
+  transition: transform 0.3s ease;
+}
+
+.category-button .category-label {
+  position: absolute;
+  bottom: -25px;
+  font-size: 0.8rem;
+  color: #71347b;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.category-button:hover .category-label {
+  opacity: 1;
+}
+
+/* scroll buttons */
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(239, 214, 238, 0.3); /* طوسی خیلی کمرنگ */
+  border: none;
+  font-size: 1.8rem;
+  color: #785c81;
+  cursor: pointer;
+  z-index: 10;
+  padding: 0.3rem 0.6rem;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.scroll-btn:hover {
+  background: rgba(136, 91, 134, 0.213);
+}
+
+.scroll-btn-left {
+  right: -10px;
+}
+
+.scroll-btn-right {
+  left: -10px;
+}
+
+.books-scroll {
+  scroll-behavior: smooth;
+  gap: 1rem;
+  -ms-overflow-style: none; 
+  scrollbar-width: none; 
+}
+
+.books-scroll::-webkit-scrollbar {
+  display: none; }
