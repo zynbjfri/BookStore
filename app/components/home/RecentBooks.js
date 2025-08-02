@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
 import Link from "next/link";
@@ -9,6 +9,7 @@ const RecentBooks = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const scrollRef = useRef(null);
 
   useEffect(() => {
     const fetchRecentBooks = async () => {
@@ -32,6 +33,17 @@ const RecentBooks = () => {
 
     fetchRecentBooks();
   }, []);
+
+  const scroll = (direction) => {
+    const container = scrollRef.current;
+    if (container) {
+      const scrollAmount = 300;
+      container.scrollBy({
+        left: direction === "right" ? scrollAmount : -scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
 
   if (loading) return <div>در حال بارگذاری کتاب‌ها...</div>;
   if (error) return <div>خطا در بارگذاری کتاب‌ها</div>;
@@ -57,16 +69,39 @@ const RecentBooks = () => {
                   </Link>
                 </div>
               </section>
-              <section className="books-scroll">
-                {books.map((book) => (
-                  <div
-                    key={book._id}
-                    style={{ minWidth: "200px", flexShrink: 0 }}
-                  >
-                    <ProductCard product={book} />
-                  </div>
-                ))}
-              </section>
+
+              <div className="position-relative">
+                {/* دکمه سمت راست (رفتن به عقب) */}
+                <button
+                  onClick={() => scroll("left")}
+                  className="scroll-btn scroll-btn-right"
+                >
+                  {">"}
+                </button>
+
+                {/* لیست کتاب‌ها */}
+                <div
+                  className="books-scroll d-flex overflow-auto py-2"
+                  ref={scrollRef}
+                >
+                  {books.map((book) => (
+                    <div
+                      key={book._id}
+                      style={{ minWidth: "200px", flexShrink: 0 }}
+                    >
+                      <ProductCard product={book} />
+                    </div>
+                  ))}
+                </div>
+
+                {/* دکمه سمت چپ (رفتن به جلو) */}
+                <button
+                  onClick={() => scroll("right")}
+                  className="scroll-btn scroll-btn-left"
+                >
+                  {"<"}
+                </button>
+              </div>
             </section>
           </section>
         </section>

@@ -73,11 +73,11 @@ const UpdateMenu = () => {
     if (!url) newErrors.url = "آدرس لینک الزامی است.";
     else if (form.type === "external" && !externalRegex.test(url))
       newErrors.url = "لینک خارجی باید معتبر و با http شروع شود.";
-    else if (
-      (form.type === "internal" || form.type === "page") &&
-      !internalRegex.test(url)
-    )
-      newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+    // else if (
+    //   (form.type === "internal" || form.type === "page") &&
+    //   !internalRegex.test(url)
+    // )
+    //   newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
 
     const validTypes = ["internal", "external", "page"];
     if (!validTypes.includes(form.type))
@@ -116,9 +116,10 @@ const UpdateMenu = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          url: encodeURI(form.url.trim()), 
           order: Number(form.order),
           parent: form.parent || null,
-        }),
+        }),        
       });
 
       if (!res.ok) {
