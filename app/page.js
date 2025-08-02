@@ -2,7 +2,7 @@
 import Image from "next/image";
 import React from "react";
 import RecentBooks from "./components/home/RecentBooks";
-import DiscountedProducts from "./components/home/discountedProducts";
+import DiscountedProducts from "./components/home/DiscountedProducts";
 
 const Home = () => {
   return (
