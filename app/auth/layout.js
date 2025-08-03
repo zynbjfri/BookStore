@@ -46,7 +46,7 @@ export default function Layout({ children }) {
                   height={230}
                   alt="slider 1"
                 />
-                <div className="text-center">
+                <div className="text-center mt-4">
                   میتوانی
                   <div className="fs-5">بیش از 1000 کتاب</div>
                   را قانونی دانلود کنی .
