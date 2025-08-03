@@ -14,7 +14,7 @@ const LogoutButton = () => {
   };
 
   return (
-    <Button variant="danger" onClick={handleLogout}>
+    <Button className="btn-login" onClick={handleLogout}>
       خروج
     </Button>
   );

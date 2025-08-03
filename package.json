@@ -9,21 +9,28 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "animate.css": "^4.1.1",
     "bcryptjs": "^3.0.2",
     "bootstrap": "^5.3.6",
     "highcharts": "^12.3.0",
     "highcharts-react-official": "^3.2.2",
+    "jquery": "^3.7.1",
+    "lucide-react": "^0.536.0",
+    "moment-jalaali": "^0.10.4",
     "mongodb": "^6.16.0",
     "mongoose": "^8.15.0",
     "next": "15.3.2",
     "next-auth": "^4.24.11",
     "nodemailer": "^6.10.1",
+    "owl.carousel": "^2.3.4",
     "react": "^18.0.0",
     "react-bootstrap": "^2.10.10",
     "react-date-object": "^2.1.9",
     "react-dom": "^18.0.0",
     "react-icons": "^5.5.0",
     "react-multi-date-picker": "^4.5.2",
-    "react-toastify": "^11.0.5"
+    "react-owl-carousel": "^2.3.3",
+    "react-toastify": "^11.0.5",
+    "swiper": "^11.2.10"
   }
 }

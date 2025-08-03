@@ -27,6 +27,10 @@ const MenuSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    icon: {
+      type: String,   
+      default: "",    
+    },
   },
   {
     timestamps: true,

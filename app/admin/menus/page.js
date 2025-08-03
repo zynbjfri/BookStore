@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Modal, Table } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
+import * as FaIcons from "react-icons/fa";
 
 const Menus = () => {
   const [error, setError] = useState("");
@@ -105,6 +106,7 @@ const Menus = () => {
           <thead className="custom-header">
             <tr className="text-center">
               <th>شناسه</th>
+              <th className="text-center">آیکون</th>
               <th className="text-center">عنوان منو</th>
               <th className="text-center align-middle">آدرس لینک</th>
               <th className="text-center align-middle">نوع لینک</th>
@@ -118,7 +120,7 @@ const Menus = () => {
           <tbody>
             {hasFetchOnce && menus.length === 0 ? (
               <tr>
-                <td colSpan="8" className="text-center text-muted py-4">
+                <td colSpan="9" className="text-center text-muted py-4">
                   هیچ منویی وجود ندارد.
                 </td>
               </tr>
@@ -126,6 +128,13 @@ const Menus = () => {
               menus.map((menu, index) => (
                 <tr key={menu._id} className="text-center">
                   <td>{index + 1}</td>
+                  <td className="text-center align-middle">
+                    {(() => {
+                      const Icon = FaIcons[menu.icon];
+                      return Icon ? <Icon size={20} /> : <span>—</span>;
+                    })()}
+                  </td>
+
                   <td className="text-center align-middle">{menu.title}</td>
                   <td className="text-center align-middle">{menu.url}</td>
                   <td className="text-center align-middle">
