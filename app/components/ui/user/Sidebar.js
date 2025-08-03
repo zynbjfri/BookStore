@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
-import { FaChartPie, FaUser } from "react-icons/fa";
+import { FaChartPie, FaKey, FaUser } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/app/context/SidebarContext";
@@ -46,9 +46,21 @@ const Sidebar = () => {
           </Link>
         </Nav>
         <Nav className="flex-column">
-          <Link href="/user/profile" className={isActive("/user/profile") ? "active-link" : ""}>
+          <Link
+            href="/user/profile"
+            className={isActive("/user/profile") ? "active-link" : ""}
+          >
             <FaUser />
             <span className="menu-label">پروفایل من</span>
+          </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
+            href="/user/change-password"
+            className={isActive("/user/change-password") ? "active-link" : ""}
+          >
+            <FaKey />
+            <span className="menu-label">تغییر رمز عبور</span>
           </Link>
         </Nav>
       </aside>
