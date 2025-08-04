@@ -1,4 +1,3 @@
-// app/utils/hashOtp.js
 import crypto from "crypto";
 
 export function hashOtp(code) {

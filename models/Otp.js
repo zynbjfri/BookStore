@@ -2,9 +2,9 @@ import mongoose from "mongoose";
 
 const OtpSchema = new mongoose.Schema(
   {
-    phoneNumber: {
+    identifier: {
       type: String,
-      required: [true, "phoneNumber is required"],
+      required: [true, "identifier is required"],
       trim: true,
     },
     code: {
@@ -15,8 +15,13 @@ const OtpSchema = new mongoose.Schema(
       type: Number,
       required: [true, "kind is required"],
       default: 1,
-      enum: [1, 2,3],
-      comment: "1 for register, 2 for login ,3 for activate",
+      enum: [1, 2, 3, 4],
+      comment: "1 for register, 2 for login ,3 for activate , 4 for edit",
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     expiresAt: {
       type: Date,

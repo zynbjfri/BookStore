@@ -21,6 +21,7 @@
     "mongoose": "^8.15.0",
     "next": "15.3.2",
     "next-auth": "^4.24.11",
+    "nodemailer": "^6.10.1",
     "owl.carousel": "^2.3.4",
     "react": "^18.0.0",
     "react-bootstrap": "^2.10.10",
