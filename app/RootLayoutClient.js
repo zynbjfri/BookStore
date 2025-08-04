@@ -8,6 +8,7 @@ import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import { SidebarProvider } from "@/app/context/SidebarContext";
 import { usePathname } from "next/navigation";
+import ScrollToTop from "./components/ui/ScrollToTop";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
@@ -18,6 +19,7 @@ export default function RootLayoutClient({ children }) {
       <body className="d-flex flex-column min-vh-100 m-0 p-0">
         <SessionProviderWrapper>
           <SidebarProvider>
+            <ScrollToTop />
             {!isAdminRoute && <Header />}
             <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
               {children}

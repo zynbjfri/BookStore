@@ -51,7 +51,7 @@ const CategoriesList = () => {
 
     const interval = setInterval(() => {
       setStartIndex((prevIndex) => (prevIndex + 5) % categories.length);
-    }, 1500);
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [categories, isPaused]);

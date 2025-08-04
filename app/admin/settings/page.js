@@ -8,16 +8,26 @@ import GeneralError from "@/app/components/ui/GeneralError";
 
 const Settings = () => {
   const router = useRouter();
+
   const [setting, setSetting] = useState({
     logo: "",
     siteTitle: "",
-    supportEmail: "",
-    supportPhone: "",
-    social: { instagram: "", telegram: "", whatsapp: "" },
+    contactInfo: {
+      phone: "",
+      email: "",
+      address: "",
+    },
+    social: {
+      instagram: "",
+      telegram: "",
+      whatsapp: "",
+    },
     paymentMethods: { gateway: true, wallet: false, bank: false },
     about: "",
     rules: "",
-    contact: "",
+    privacy: "",
+    shoppingGuide: "",
+    employ: "",
   });
 
   const [logoPreview, setLogoPreview] = useState("");
@@ -31,13 +41,19 @@ const Settings = () => {
         return res.json();
       })
       .then((data) => {
+        // fallback برای social
         const mergedSocial = {
-          instagram: data.social?.instagram || data.instagram || "",
-          telegram: data.social?.telegram || data.telegram || "",
-          whatsapp: data.social?.whatsapp || data.whatsapp || "",
+          instagram: data.social?.instagram || "",
+          telegram: data.social?.telegram || "",
+          whatsapp: data.social?.whatsapp || "",
         };
 
-        setSetting({ ...data, social: mergedSocial });
+        setSetting({
+          ...data,
+          social: mergedSocial,
+          contactInfo: data.contactInfo || { phone: "", email: "", address: "" },
+        });
+
         if (data.logo) setLogoPreview(data.logo);
         setLoading(false);
       })
@@ -51,7 +67,7 @@ const Settings = () => {
     <Container fluid className="max-w-4xl mx-auto p-6 space-y-6">
       <Row>
         <main className="p-4">
-          <h2 className="p-4 text-lg"> تنظیمات سایت</h2>
+          <h2 className="p-4 text-lg">تنظیمات سایت</h2>
           {error && <GeneralError error={error} />}
           {loading ? (
             <LoadingSpinner />
@@ -76,14 +92,20 @@ const Settings = () => {
                     عنوان سایت: {setting.siteTitle || "تعریف نشده"}
                   </strong>
                 </div>
+
                 <div className="mt-3">
                   <strong>
-                    ایمیل پشتیبانی: {setting.supportEmail || "تعریف نشده"}
+                    ایمیل پشتیبانی: {setting.contactInfo.email || "تعریف نشده"}
                   </strong>
                 </div>
                 <div className="mt-3">
                   <strong>
-                    شماره تماس پشتیبانی: {setting.supportPhone || "تعریف نشده"}
+                    شماره تماس: {setting.contactInfo.phone || "تعریف نشده"}
+                  </strong>
+                </div>
+                <div className="mt-3">
+                  <strong>
+                    آدرس: {setting.contactInfo.address || "تعریف نشده"}
                   </strong>
                 </div>
 
@@ -111,6 +133,7 @@ const Settings = () => {
                     )
                     .join("، ") || "هیچکدام فعال نیست"}
                 </div>
+
                 <div>
                   <p className="mt-4 text-gray-700 whitespace-pre-line">
                     <strong className="me-3">درباره ما:</strong>
@@ -127,8 +150,22 @@ const Settings = () => {
 
                 <div>
                   <p className="mt-4 text-gray-700 whitespace-pre-line">
-                    <strong className="me-3">تماس با ما:</strong>
-                    {setting.contact || "ثبت نشده"}
+                    <strong className="me-3">حریم خصوصی:</strong>
+                    {setting.privacy || "ثبت نشده"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mt-4 text-gray-700 whitespace-pre-line">
+                    <strong className="me-3">راهنمای خرید:</strong>
+                    {setting.shoppingGuide || "ثبت نشده"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mt-4 text-gray-700 whitespace-pre-line">
+                    <strong className="me-3">فرصت شغلی:</strong>
+                    {setting.employ || "ثبت نشده"}
                   </p>
                 </div>
 

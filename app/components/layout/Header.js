@@ -73,7 +73,10 @@ const MenuItem = ({ menu }) => {
         )}
       </a>
       {hasChildren && open && (
-        <div className="dropdown-menu position-absolute" style={{ top: "100%", left: 0 }}>
+        <div
+          className="dropdown-menu position-absolute"
+          style={{ top: "100%", left: 0 }}
+        >
           {menu.children.map((child) => (
             <MenuItem key={child._id} menu={child} />
           ))}
@@ -86,14 +89,26 @@ const MenuItem = ({ menu }) => {
 const Header = () => {
   const [menus, setMenus] = useState([]);
   const [loadingMenus, setLoadingMenus] = useState(false);
-
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [showResults, setShowResults] = useState(false);
-
   const debounceRef = useRef(null);
   const router = useRouter();
+  const [setting, setSetting] = useState(null);
+  useEffect(() => {
+    const fetchSetting = async () => {
+      try {
+        const res = await fetch("/api/settings");
+        const data = await res.json();
+        setSetting(data);
+      } catch (error) {
+        console.error("خطا در دریافت تنظیمات:", error);
+      }
+    };
+
+    fetchSetting();
+  }, []);
 
   // بارگذاری منوها
   const fetchMenus = async () => {
@@ -157,7 +172,23 @@ const Header = () => {
       <div className="container-xxl">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
           <a href="/">
-            <Image src="/LOGO.jpeg" alt="Logo" width={60} height={60} />
+            {setting?.logo ? (
+              <Image
+                src={setting.logo}
+                alt="Logo"
+                width={60}
+                height={60}
+                priority
+              />
+            ) : (
+              <Image
+                src="/LOGO.jpeg"
+                alt="Default Logo"
+                width={60}
+                height={60}
+                priority
+              />
+            )}
           </a>
 
           <div className="search-wrapper" onClick={(e) => e.stopPropagation()}>
@@ -186,13 +217,21 @@ const Header = () => {
                         setSearch(item.name);
                         setShowResults(false);
                         if (item.type === "tag") {
-                          router.push(`/products/tags?q=${encodeURIComponent(item.name)}`);
+                          router.push(
+                            `/products/tags?q=${encodeURIComponent(item.name)}`
+                          );
                         } else if (item.type === "product") {
                           router.push(`/product/${item._id}`);
-                        }}}
+                        }
+                      }}
                     >
-                      {item.type === "product" && <FaBook className="search-icon-item"/> }
-                      {item.type === "tag" && <FaTag className="search-icon-item"/>} {item.name}
+                      {item.type === "product" && (
+                        <FaBook className="search-icon-item" />
+                      )}
+                      {item.type === "tag" && (
+                        <FaTag className="search-icon-item" />
+                      )}{" "}
+                      {item.name}
                     </div>
                   ))
                 ) : (

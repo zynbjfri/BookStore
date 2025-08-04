@@ -2,8 +2,10 @@
 import Image from "next/image";
 import React from "react";
 import RecentBooks from "./components/home/RecentBooks";
-import DiscountedProducts from "./components/home/discountedProducts";
-
+import CategoriesList from "./components/home/CategoriesList";
+import ProductAdvantages from "./components/home/ProductAdvantages";
+import DiscountedProducts from "./components/home/DiscountedProducts";
+import AppDownloadSection from "./components/home/AppDownloadSection";
 
 const Home = () => {
   return (
@@ -27,6 +29,9 @@ const Home = () => {
       </section>
       <section className="container-xxl my-4">
         <ProductAdvantages />{" "}
+      </section>
+      <section className="container-xxl my-4">
+        <AppDownloadSection />{" "}
       </section>
     </div>
   );
