@@ -13,18 +13,13 @@ const ProductsByCategory = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    console.log("CategoryQuery:", CategoryQuery);
     if (!CategoryQuery.trim()) return;
 
     const fetchProducts = async () => {
       setLoading(true);
       try {
         const res = await fetch(`/api/products/byCategory?q=${CategoryQuery}`);
-
-        console.log("Fetch response status:", res.status);
-
         const data = await res.json();
-        console.log("Fetched data:", data);
 
         if (Array.isArray(data)) {
           setProducts(data);

@@ -2,7 +2,10 @@
 import Image from "next/image";
 import React from "react";
 import RecentBooks from "./components/home/RecentBooks";
+import CategoriesList from "./components/home/CategoriesList";
+import ProductAdvantages from "./components/home/ProductAdvantages";
 import DiscountedProducts from "./components/home/DiscountedProducts";
+import AppDownloadSection from "./components/home/AppDownloadSection";
 
 const Home = () => {
   return (
@@ -15,7 +18,9 @@ const Home = () => {
           style={{ objectFit: "cover" }}
         />
       </section>
-
+      <section className="container-xxl my-4">
+        <CategoriesList />
+      </section>
       <section className="container-xxl my-4">
         <RecentBooks />{" "}
       </section>
@@ -23,7 +28,10 @@ const Home = () => {
         <DiscountedProducts />
       </section>
       <section className="container-xxl my-4">
-        <p>نظرات کاربران....</p>
+        <ProductAdvantages />{" "}
+      </section>
+      <section className="container-xxl my-4">
+        <AppDownloadSection />{" "}
       </section>
     </div>
   );

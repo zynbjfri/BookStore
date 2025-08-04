@@ -16,10 +16,7 @@ export async function GET() {
     }
     return NextResponse.json(setting, { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      { error: "خطا در دریافت تنظیمات" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "خطا در دریافت تنظیمات" }, { status: 500 });
   }
 }
 
@@ -29,10 +26,8 @@ export async function PUT(req) {
     const jsonData = JSON.parse(formData.get("data"));
     const file = formData.get("logo");
 
-    if (
-      jsonData.paymentMethods &&
-      typeof jsonData.paymentMethods === "object"
-    ) {
+    // تبدیل مقادیر استرینگ به بولین برای paymentMethods
+    if (jsonData.paymentMethods && typeof jsonData.paymentMethods === "object") {
       for (const key of Object.keys(jsonData.paymentMethods)) {
         const val = jsonData.paymentMethods[key];
         if (val === "true") jsonData.paymentMethods[key] = true;
@@ -42,47 +37,51 @@ export async function PUT(req) {
 
     const errors = {};
 
+    // اعتبارسنجی فایل لوگو
     if (file instanceof Blob && file.size > 0) {
       if (file.size > MAX_SIZE) errors.logo = "حجم فایل لوگو زیاد است";
       if (!allowedTypes.includes(file.type))
         errors.logo = "فرمت فایل لوگو نامعتبر است";
     }
 
+    // اعتبارسنجی عنوان سایت
     if (!jsonData.siteTitle?.trim())
       errors.siteTitle = "عنوان سایت الزامی است.";
-    if (!jsonData.supportEmail?.trim()) {
-      errors.supportEmail = "ایمیل پشتیبانی الزامی است.";
+
+    // اعتبارسنجی contactInfo
+    const contact = jsonData.contactInfo || {};
+    if (!contact.email?.trim()) {
+      errors.email = "ایمیل الزامی است.";
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(jsonData.supportEmail)) {
-        errors.supportEmail = "فرمت ایمیل نامعتبر است.";
+      if (!emailRegex.test(contact.email)) {
+        errors.email = "فرمت ایمیل نامعتبر است.";
       }
     }
 
-    if (!jsonData.supportPhone?.trim()) {
-      errors.supportPhone = "شماره تماس الزامی است.";
+    if (!contact.phone?.trim()) {
+      errors.phone = "شماره تماس الزامی است.";
     } else {
       const phoneRegex = /^[0-9+\-()\s]{7,}$/;
-      if (!phoneRegex.test(jsonData.supportPhone)) {
-        errors.supportPhone = "فرمت شماره تماس نامعتبر است.";
+      if (!phoneRegex.test(contact.phone)) {
+        errors.phone = "فرمت شماره تماس نامعتبر است.";
       }
     }
 
+    // اعتبارسنجی شبکه‌های اجتماعی
     if (jsonData.social && typeof jsonData.social === "object") {
       for (const [key, val] of Object.entries(jsonData.social)) {
         if (typeof val !== "string") {
-          errors[`social_${key}`] = ` مقدار ${key} باید رشته باشد.`;
+          errors[`social_${key}`] = `مقدار ${key} باید رشته باشد.`;
         }
       }
     }
 
-    if (
-      jsonData.paymentMethods &&
-      typeof jsonData.paymentMethods === "object"
-    ) {
+    // اعتبارسنجی paymentMethods
+    if (jsonData.paymentMethods && typeof jsonData.paymentMethods === "object") {
       for (const [key, val] of Object.entries(jsonData.paymentMethods)) {
         if (typeof val !== "boolean") {
-          errors[`paymentMethods_${key}`] = ` مقدار ${key} باید بولین باشد.`;
+          errors[`paymentMethods_${key}`] = `مقدار ${key} باید بولین باشد.`;
         }
       }
     }
@@ -97,6 +96,7 @@ export async function PUT(req) {
     await connectToDatabase();
     let setting = await Setting.findOne({});
 
+    // ذخیره فایل لوگو
     if (file instanceof Blob && file.size > 0) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const filename = Date.now() + "-" + file.name.replaceAll(" ", "-");
@@ -112,6 +112,7 @@ export async function PUT(req) {
       jsonData.logo = "/uploads/" + filename;
     }
 
+    // ذخیره تنظیمات
     if (setting) {
       await Setting.updateOne({ _id: setting._id }, { $set: jsonData });
     } else {
