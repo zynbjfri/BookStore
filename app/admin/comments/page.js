@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { Container, Row, Table, Button, Alert } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
@@ -16,7 +15,6 @@ const Comments = () => {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
   const [replyingTo, setReplyingTo] = useState(null);
-  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     const fetchComments = async () => {
@@ -85,42 +83,11 @@ const Comments = () => {
     );
   };
 
-  const filteredComments = comments.filter((c) => {
-    if (filter === "site") return c.type === "site";
-    if (filter === "product") return c.type === "product";
-    return true;
-  });
-
   return (
     <Container fluid>
       <Row>
         <main className="p-4">
-          <h2 className="my-4">مدیریت نظرات سایت و محصولات</h2>
-
-          <div className="mb-3 d-flex gap-2">
-            <Button
-              size="sm"
-              variant={filter === "all" ? "primary" : "outline-primary"}
-              onClick={() => setFilter("all")}
-            >
-              همه
-            </Button>
-            <Button
-              size="sm"
-              variant={filter === "product" ? "primary" : "outline-primary"}
-              onClick={() => setFilter("product")}
-            >
-              نظرات محصول
-            </Button>
-            <Button
-              size="sm"
-              variant={filter === "site" ? "primary" : "outline-primary"}
-              onClick={() => setFilter("site")}
-            >
-              نظرات سایت
-            </Button>
-          </div>
-
+          <h2 className="my-4">مدیریت نظرات</h2>
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
 
@@ -140,14 +107,14 @@ const Comments = () => {
                   <th>نام کاربر</th>
                   <th>متن نظر</th>
                   <th>امتیاز</th>
-                  <th>مربوط به</th>
+                  <th>محصول</th>
                   <th>وضعیت</th>
                   <th>تاریخ</th>
                   <th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredComments.map((comment, index) => (
+                {comments.map((comment, index) => (
                   <tr key={comment._id}>
                     <td>{index + 1}</td>
                     <td>
@@ -163,14 +130,9 @@ const Comments = () => {
                         </div>
                       )}
                     </td>
-                    <td>
-                      {comment.rating ? renderStars(comment.rating) : "بدون امتیاز"}
-                    </td>
-                    <td>
-                      {comment.type === "site"
-                        ? "نظر مربوط به سایت"
-                        : comment.productName?.name || "نام محصول نامشخص"}
-                    </td>
+                    <td>{renderStars(comment.rating)}</td>
+                    <td>{comment.productName?.name || "نام محصول نامشخص"}</td>
+
                     <td>
                       {comment.approved ? "تایید شده" : "در انتظار تایید"}
                     </td>
