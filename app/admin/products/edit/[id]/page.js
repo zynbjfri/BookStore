@@ -123,6 +123,8 @@ const UpdateProduct = () => {
       const allowedTypes = {
         zip: "application/zip",
         pdf: "application/pdf",
+        mp3: "audio/mpeg",
+        wav: "audio/wav",
       };
 
       const selectedExtension = fileType.toLowerCase().trim();
@@ -310,7 +312,7 @@ const UpdateProduct = () => {
           <Form.Label>فایل محصول</Form.Label>
           <Form.Control
             type="file"
-            accept=".pdf,.zip"
+            accept=".pdf,.zip,.mp3,.wav"
             onChange={handleFileChange}
           />
 
@@ -347,6 +349,8 @@ const UpdateProduct = () => {
             <option value="">انتخاب نوع فایل...</option>
             <option value="pdf">PDF</option>
             <option value="zip">ZIP</option>
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
           </Form.Select>
         </Form.Group>
 
