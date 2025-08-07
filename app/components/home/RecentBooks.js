@@ -20,6 +20,7 @@ const RecentBooks = () => {
         }
 
         const sorted = data
+          .filter((book) => book.category?.name !== "صوتی") // حذف صوتی‌ها
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
 
