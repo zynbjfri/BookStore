@@ -6,7 +6,7 @@ import * as FaIcons from "react-icons/fa";
 
 const allowedCategories = [
   "شعر",
-  "سرگرمی",
+  "صوتی",
   "ادبیات",
   "رمان",
   "کودک و نوجوان",
@@ -15,7 +15,7 @@ const allowedCategories = [
 ];
 
 const iconMap = {
-  سرگرمی: FaIcons.FaGamepad,
+  صوتی: FaIcons.FaHeadphonesAlt,
   ادبیات: FaIcons.FaBookOpen,
   رمان: FaIcons.FaPenFancy,
   شعر: FaIcons.FaFeather,

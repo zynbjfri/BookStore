@@ -4,8 +4,9 @@ import React from "react";
 import RecentBooks from "./components/home/RecentBooks";
 import CategoriesList from "./components/home/CategoriesList";
 import ProductAdvantages from "./components/home/ProductAdvantages";
-import DiscountedProducts from "./components/home/DiscountedProducts";
 import AppDownloadSection from "./components/home/AppDownloadSection";
+import DiscountedProducts from "./components/home/DiscountedProducts";
+import AudioBooks from "./components/home/AudioBooks";
 
 const Home = () => {
   return (
@@ -26,6 +27,9 @@ const Home = () => {
       </section>
       <section className="container-xxl my-4">
         <DiscountedProducts />
+      </section>
+      <section className="container-xxl my-4">
+        <AudioBooks />{" "}
       </section>
       <section className="container-xxl my-4">
         <ProductAdvantages />{" "}
