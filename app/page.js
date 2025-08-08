@@ -22,19 +22,30 @@ const Home = () => {
         <CategoriesList />
       </section>
       <section className="container-xxl my-4">
-        <RecentBooks />{" "}
+        <RecentBooks />
       </section>
       <section className="container-xxl my-4">
         <DiscountedProducts />
       </section>
       <section className="container-xxl my-4">
-        <ProductAdvantages />{" "}
+        <ProductAdvantages />
       </section>
       <section className="container-xxl my-4">
-        <AppDownloadSection />{" "}
+        <AppDownloadSection />
       </section>
     </div>
   );
 };
 
 export default Home;
+
+
+
+
+
+
+
+
+
+
+
