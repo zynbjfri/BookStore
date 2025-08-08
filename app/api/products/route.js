@@ -127,19 +127,18 @@ export async function POST(request) {
       );
     }
 
-    if (!/\.(pdf|zip)$/i.test(file.name)) {
+    if (!/\.(pdf|zip|mp3|wav)$/i.test(file.name)) {
       return new Response(
         JSON.stringify({
-          message: "فرمت فایل باید pdf یا zip باشد",
+          message: "فرمت فایل باید pdf، zip، mp3 یا wav باشد",
         }),
         { status: 400 }
       );
     }
-
-    if (!["pdf", "zip"].includes(fileType)) {
+    if (!["pdf", "zip", "mp3", "wav"].includes(fileType)) {
       return new Response(
         JSON.stringify({
-          message: "نوع فایل باید pdf یا zip باشد",
+          message: "نوع فایل باید pdf، zip، mp3 یا wav باشد",
         }),
         { status: 400 }
       );

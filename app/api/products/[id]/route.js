@@ -97,10 +97,10 @@ export async function PUT(request, { params }) {
       );
     }
 
-    if (!["pdf", "zip"].includes(fileType)) {
+    if (!["pdf", "zip", "mp3", "wav"].includes(fileType)) {
       return new Response(
         JSON.stringify({
-          message: "نوع فایل باید pdf یا zip باشد",
+          message: "نوع فایل باید pdf، zip، mp3 یا wav باشد",
         }),
         { status: 400 }
       );
@@ -147,11 +147,17 @@ export async function PUT(request, { params }) {
         await unlink(oldImagePath).catch(() => {});
       }
     }
-
     if (file && file.name) {
+      const validExtensions = /\.(pdf|zip|mp3|wav)$/i;
+      if (!validExtensions.test(file.name)) {
+        return NextResponse.json(
+          { message: "فرمت فایل باید pdf، zip، mp3 یا wav باشد" },
+          { status: 400 }
+        );
+      }
+
       const fileName = file.name.toLowerCase();
       const filePath = join(uploadDir, fileName);
-
       if (existsSync(filePath)) {
         return NextResponse.json(
           { message: "فایلی با این نام قبلاً وجود دارد" },
