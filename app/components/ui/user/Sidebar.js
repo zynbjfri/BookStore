@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
-import { FaChartPie, FaKey, FaUser } from "react-icons/fa";
+import { FaChartPie, FaKey, FaUser, FaEnvelopeOpenText } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/app/context/SidebarContext";
@@ -61,6 +61,15 @@ const Sidebar = () => {
           >
             <FaKey />
             <span className="menu-label">تغییر رمز عبور</span>
+          </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
+            href="/user/ticket"
+            className={isActive("/user/ticket") ? "active-link" : ""}
+          >
+            <FaEnvelopeOpenText />
+            <span className="menu-label">تیکت ها</span>
           </Link>
         </Nav>
       </aside>
