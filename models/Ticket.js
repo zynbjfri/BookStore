@@ -5,6 +5,7 @@ const TicketSchema = new mongoose.Schema(
     title: {
       type: String,
       required: true,
+      maxlength: 100,
     },
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -21,6 +22,7 @@ const TicketSchema = new mongoose.Schema(
         text: {
           type: String,
           required: true,
+          maxlength: 2000,
         },
         date: {
           type: Date,
