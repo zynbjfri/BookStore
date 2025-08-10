@@ -168,7 +168,10 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-white shadow-sm py-3 px-5 sticky-top z-1000">
+    <header
+      // ref={headerRef}
+      className="header-fixed bg-white shadow-sm py-3 px-5 z-1000"
+    >
       <div className="container-xxl">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
           <a href="/">

@@ -8,5 +8,5 @@ export const metadata = {
 };
 
 export default function Layout({ children }) {
-  return <RootLayoutClient>{children}</RootLayoutClient>;
+  return <RootLayoutClient >{children}</RootLayoutClient>;
 }

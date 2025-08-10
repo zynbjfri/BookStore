@@ -29,16 +29,7 @@ const ProductCard = ({ product }) => {
 
               {(product.fileType === "mp3" || product.fileType === "wav") && (
                 <FaHeadphones
-                  style={{
-                    position: "absolute",
-                    top: 8,
-                    right: 8,
-                    color: "white",
-                    backgroundColor: "rgba(0,0,0,0.6)",
-                    borderRadius: "50%",
-                    padding: "4px",
-                    fontSize: "22px",
-                  }}
+                className="audio-icon"
                   title="محصول صوتی"
                 />
               )}
