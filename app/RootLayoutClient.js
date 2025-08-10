@@ -13,6 +13,7 @@ import ScrollToTop from "./components/ui/ScrollToTop";
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
   const isAdminRoute = pathname.startsWith("/admin");
+  const isUserRoute = pathname.startsWith("/user");
 
   return (
     <html lang="fa" dir="rtl">
@@ -20,11 +21,11 @@ export default function RootLayoutClient({ children }) {
         <SessionProviderWrapper>
           <SidebarProvider>
             <ScrollToTop />
-            {!isAdminRoute && <Header />}
+            {!isAdminRoute && !isUserRoute && <Header />}
             <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
               {children}
             </main>
-            {!isAdminRoute && <Footer />}
+            {!isAdminRoute && !isUserRoute && <Footer />}
           </SidebarProvider>
           <GlobalToast />
         </SessionProviderWrapper>
