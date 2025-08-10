@@ -83,6 +83,7 @@ export async function POST(request, { params }) {
       date: new Date(),
     };
     ticket.messages.push(newMessage);
+    ticket.status = "pending";
     ticket.updatedAt = new Date();
     await ticket.save();
 
