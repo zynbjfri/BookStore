@@ -45,7 +45,7 @@ const Employ = () => {
   if (error) return <p className="text-center py-5 text-red-500">{error}</p>;
 
   return (
-    <div dir="rtl" className="container px-4 my-6 text-justify leading-8">
+    <div dir="rtl" className="container px-4 my-6 text-justify leading-8 padding-top">
       {updatedAt && (
         <p className="text-sm text-gray-500 my-3">
           آخرین بروز رسانی : {formatJalali(updatedAt)}

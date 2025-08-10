@@ -498,15 +498,14 @@ input[type="number"]::-webkit-outer-spin-button {
   position: relative;
   width: 100%;
   height: 300px;
-  background-size: cover;
-  background-position: center;
-  padding: 0;
-  margin: 0;
+  margin-top: 170px; /* ارتفاع هدر */
 }
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
   padding: 1rem; /* حدود 16px */
+  padding-top: 170px !important; /* فضای خالی برای هدر */
+
   border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
@@ -871,3 +870,34 @@ button:hover .icon-wrapper {
 
 .books-scroll::-webkit-scrollbar {
   display: none; }
+/* global.css یا فایل CSS اصلی */
+.header-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 165px;
+  width: 100%;
+  z-index: 2000; /* بالاتر از سایدبار و بقیه */
+  background: var(--primary-bg, #fff);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  /* اگر می‌خوای ظاهر قدیمی‌ات حفظ بشه: */
+  /* padding: 12px 20px; */ 
+}
+.margin-top{
+  margin-top: 180px;
+}
+.padding-top{
+  padding-top: 180px;
+}
+.audio-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  padding: 4px;
+  font-size: 22px;
+  pointer-events: none;
+}

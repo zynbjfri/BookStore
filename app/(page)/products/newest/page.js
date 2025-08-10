@@ -12,7 +12,7 @@ const NewBooksPage = async () => {
   );
 
   return (
-    <section className="container-lg py-5">
+    <section className="container-lg py-5 margin-top">
       <section className="bg-white p-3 rounded-2 shadow-sm">
         {/* عنوان و لینک برگشت */}
         <section className="d-flex justify-content-between align-items-center mb-4">
