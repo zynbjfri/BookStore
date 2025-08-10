@@ -1,7 +1,7 @@
 "use client";
 
 import "./styles/globals.css";
-import './styles/responsive.css';
+import "./styles/responsive.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 import GlobalToast from "@/app/components/ui/GlobalToast";
 import SessionProviderWrapper from "./components/ui/auth/SessionProviderWrapper";
@@ -15,7 +15,9 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
   const hideHeaderFooter =
-    pathname.startsWith("/admin") || pathname.startsWith("/auth");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/user");
 
   return (
     <html lang="fa" dir="rtl">

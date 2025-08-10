@@ -33,8 +33,8 @@ const TicketSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["در انتظار پاسخ", "پاسخ داده شده", "بسته شده"],
-      default: "در انتظار پاسخ",
+      enum: ["pending", "answered", "closed"],
+      default: "pending",
     },
   },
   { timestamps: true }

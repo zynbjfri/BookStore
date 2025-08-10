@@ -5,12 +5,17 @@ import { Badge, Button, Form, ListGroup, Modal } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import moment from "moment-jalaali";
 import GeneralError from "@/app/components/ui/GeneralError";
+import { useRouter } from "next/navigation";
 
 const initialFormState = {
   title: "",
   text: "",
 };
-
+const statusMap = {
+  pending: "در انتظار پاسخ",
+  answered: "پاسخ داده شده",
+  closed: "بسته شده",
+};
 const MAX_TITLE = 100;
 const MAX_TEXT = 2000;
 
@@ -23,7 +28,7 @@ const Ticket = () => {
   const [errors, setErrors] = useState({}); // خطاهای فرم (مثلاً عنوان یا متن)
   const [tickets, setTickets] = useState([]); // لیست تیکت‌ها
   const [showNewTicketModal, setShowNewTicketModal] = useState(false); // کنترل نمایش مودال ایجاد تیکت جدید
-
+  const router = useRouter();
   // بارگذاری اولیه تیکت‌ها هنگام mount شدن کامپوننت
   useEffect(() => {
     setErrorMessage("");
@@ -38,6 +43,7 @@ const Ticket = () => {
 
         if (!res.ok) {
           setErrorMessage("خطا در دریافت اطلاعات");
+          setTickets([]);
           return;
         }
         const ticketsData = await res.json();
@@ -47,6 +53,7 @@ const Ticket = () => {
         setErrorMessage(
           err.message || "مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید."
         );
+        setTickets([]);
       } finally {
         setFetchLoading(false);
       }
@@ -62,7 +69,15 @@ const Ticket = () => {
     setErrorMessage("");
     setSuccessMessage("");
   };
-
+  useEffect(() => {
+    if (successMessage || errorMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage("");
+        setErrorMessage("");
+      }, 3000); // بعد از ۳ ثانیه حذف شود
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage, errorMessage]);
   // اعتبارسنجی فرم
   const validateTicket = () => {
     const errs = {};
@@ -151,19 +166,23 @@ const Ticket = () => {
       ) : (
         <ListGroup>
           {tickets.map((ticket) => (
-            <ListGroup.Item key={ticket._id} action>
+            <ListGroup.Item
+              key={ticket._id}
+              action
+              onClick={() => router.push(`/user/ticket/${ticket._id}`)}
+            >
               <div className="d-flex justify-content-between align-items-center">
                 <div>{ticket.title}</div>
                 <Badge
                   bg={
-                    ticket.status === "در انتظار پاسخ"
+                    ticket.status === "pending"
                       ? "warning"
-                      : ticket.status === "پاسخ داده شده"
+                      : ticket.status === "answered"
                       ? "success"
                       : "secondary"
                   }
                 >
-                  {ticket.status}
+                  {statusMap[ticket.status] || ticket.status}
                 </Badge>
               </div>
               <small className="text-muted">

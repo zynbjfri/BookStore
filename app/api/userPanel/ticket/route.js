@@ -4,11 +4,10 @@ import connectToDatabase from "@/app/lib/db";
 import Ticket from "@/models/Ticket";
 import sanitizeHtml from "sanitize-html";
 
-
 const MAX_TITLE = 100;
 const MAX_TEXT = 2000;
 
-export async function GET(params) {
+export async function GET(request, params) {
   await connectToDatabase();
 
   try {
@@ -20,9 +19,12 @@ export async function GET(params) {
     }
 
     const userId = session.user.id;
-    const tickets = await Ticket.find({ user: userId }).sort({ updatedAt: -1 });
+    const tickets = await Ticket.find({ user: userId })
+      .select("title status updatedAt")
+      .sort({ updatedAt: -1 })
+      .lean();
 
-    if (!tickets) {
+    if (!tickets || tickets.length === 0) {
       return new Response(JSON.stringify({ message: "تیکتی یافت نشد" }), {
         status: 401,
       });
@@ -103,7 +105,7 @@ export async function POST(request) {
       title: cleanTitle,
       user: userId,
       messages: cleanMessages,
-      status: "در انتظار پاسخ",
+      status: "pending",
     });
 
     await newTicket.save();
