@@ -901,3 +901,101 @@ button:hover .icon-wrapper {
   font-size: 22px;
   pointer-events: none;
 }
+
+/* برای هدرها */
+.accordion-purple-border .accordion-header {
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+  box-shadow: none !important; /* حذف سایه آبی */
+
+}
+
+/* وقتی هاور می‌کنی روی هدر */
+.accordion-purple-border .accordion-header:hover {
+  background-color: #d8b8ff; /* بنفش کمرنگ */
+  box-shadow: none !important; /* حذف سایه آبی */
+
+}
+
+/* وقتی باز هست (expanded) */
+.accordion-purple-border .accordion-button:not(.collapsed) {
+  background-color: #c7a3ff !important; /* رنگ بنفش کمرنگ به جای آبی */
+  color: #4b0082; /* رنگ متن بنفش تیره */
+  box-shadow: none !important; /* حذف سایه آبی */
+}
+
+.accordion-purple-border .accordion-button:focus {
+  outline: none;
+  outline-offset: none;
+  box-shadow: none !important;
+}
+.custom-text {
+  color: #9b59b6;
+  font-weight: bold;
+}
+.modal-header-purple {
+  background-color: #6f42c1 !important;
+  color: white !important;
+}
+
+.modal-body-purple {
+  background-color: #8e63d6;
+  color: white;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.75rem;
+}
+
+.modal-footer-purple {
+  background-color: #6f42c1;
+  display: flex;
+  justify-content: flex-end;
+}
+.notification-bell {
+  position: relative;
+  cursor: pointer;
+  display: inline-block;
+  user-select: none;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  background-color: red;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.notification-popup {
+  position: absolute;
+  top: 130%;
+  right: 50%;
+  transform: translateX(50%);
+  min-width: 220px;
+  background-color: white;
+  padding: 8px 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  border-radius: 6px;
+  z-index: 1000;
+  white-space: nowrap;
+  border: 1px solid #ccc;
+  user-select: none;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: black;
+  font-weight: normal;
+}
+
+.notification-popup.new-question {
+  color: purple;
+  font-weight: bold;
+}
+
+.notification-popup.new-question .question-icon {
+  color: purple;
+}
