@@ -75,6 +75,11 @@ const Footer = () => {
                     تماس با ما
                   </Link>
                 </li>
+                <li>
+                  <Link className="link-style" href={"/questions"}>
+                    سوالات متداول{" "}
+                  </Link>
+                </li>
               </ul>
             </section>
 
@@ -104,9 +109,9 @@ const Footer = () => {
           </div>
 
           <div>
-            <section className="d-flex flex-column gap-3 mb-4">
+            <section className="d-flex flex-column justify-content-center gap-3 mb-4">
               <h6 className="header-style mb-3">شبکه های اجتماعی</h6>
-              <div className="d-flex justify-content-between me-4 mb-4">
+              <div className="d-flex justify-content-center align-items-center gap-2">
                 {social.telegram && (
                   <a
                     href={social.telegram}

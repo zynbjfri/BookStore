@@ -96,6 +96,7 @@ const Header = () => {
   const debounceRef = useRef(null);
   const router = useRouter();
   const [setting, setSetting] = useState(null);
+
   useEffect(() => {
     const fetchSetting = async () => {
       try {
@@ -169,7 +170,6 @@ const Header = () => {
 
   return (
     <header
-      // ref={headerRef}
       className="header-fixed bg-white shadow-sm py-3 px-5 z-1000"
     >
       <div className="container-xxl">
