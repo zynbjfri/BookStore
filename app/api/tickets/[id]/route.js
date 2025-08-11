@@ -2,38 +2,35 @@ import connectToDatabase from "@/app/lib/db";
 import Ticket from "@/models/Ticket";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
+import sanitizeHtml from "sanitize-html";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
-await connectToDatabase();
+const MAX_TEXT = 2000;
 
-export async function GET(_, { params }) {
+export async function GET(request, { params }) {
+  await connectToDatabase();
+
   const { id } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
-    return NextResponse.json(
-      { message: "شناسه نامعتبر است." },
-      { status: 400 }
-    );
+    return new Response(JSON.stringify({ message: "شناسه نامعتبر است." }), {
+      status: 400,
+    });
   }
 
   try {
     const ticket = await Ticket.findById(id).populate(
       "user",
-      "firstname lastname"
+      "firstname lastname email username phoneNumber createdAt isActive"
     );
     if (!ticket) {
-      return NextResponse.json({ message: "تیکت پیدا نشد." }, { status: 404 });
+      return new Response(JSON.stringify({ message: "تیکت پیدا نشد." }), {
+        status: 404,
+      });
     }
 
-    const obj = ticket.toObject();
-    if (
-      obj.adminReply &&
-      obj.adminReply.trim().length > 0 &&
-      obj.status !== "بسته شده"
-    ) {
-      obj.status = "پاسخ داده شده";
-    }
-
-    return NextResponse.json(obj);
+    return new Response(JSON.stringify(ticket), { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { message: "خطا در دریافت تیکت", error: error.message },
@@ -42,7 +39,8 @@ export async function GET(_, { params }) {
   }
 }
 
-export async function PATCH(req, { params }) {
+export async function POST(request, { params }) {
+  await connectToDatabase();
   const { id } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -53,86 +51,64 @@ export async function PATCH(req, { params }) {
   }
 
   try {
-    const body = await req.json();
-    const updates = {};
-    const errors = {};
-
-    if (body.title !== undefined) {
-      if (typeof body.title !== "string" || !body.title.trim()) {
-        errors.title = "عنوان نمی‌تواند خالی باشد.";
-      } else {
-        updates.title = body.title.trim();
-      }
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
+        status: 401,
+      });
     }
 
-    if (body.message !== undefined) {
-      if (typeof body.message !== "string" || !body.message.trim()) {
-        errors.message = "متن پیام نمی‌تواند خالی باشد.";
-      } else {
-        updates.message = body.message.trim();
-      }
+    const userId = session.user.id;
+    const { text } = await request.json();
+
+    // basic validation
+
+    if (!text || !text.trim()) {
+      return new Response(JSON.stringify({ message: "متن پیام الزامی است" }), {
+        status: 400,
+      });
+    }
+    if (text.length > MAX_TEXT) {
+      return new Response(
+        JSON.stringify({
+          message: `متن پیام باید حداکثر ${MAX_TEXT} کاراکتر باشد`,
+        }),
+        { status: 400 }
+      );
     }
 
-    if (body.user !== undefined) {
-      if (!mongoose.Types.ObjectId.isValid(body.user)) {
-        errors.user = "شناسه کاربر نامعتبر است.";
-      } else {
-        updates.user = body.user;
-      }
+    // پاکسازی متن برای جلوگیری از XSS
+    const cleanText = sanitizeHtml(text, {
+      allowedTags: [],
+      allowedAttributes: {},
+    }).trim();
+    const ticket = await Ticket.findById(id);
+    if (!ticket) {
+      return new Response(JSON.stringify({ message: "تیکت پیدا نشد" }), {
+        status: 404,
+      });
     }
 
-    if (body.status !== undefined) {
-      const allowedStatuses = ["در انتظار پاسخ", "پاسخ داده شده", "بسته شده"];
-      if (!allowedStatuses.includes(body.status)) {
-        errors.status = "وضعیت وارد شده نامعتبر است.";
-      } else {
-        updates.status = body.status;
-      }
-    }
+    // اضافه کردن پیام جدید
+    const newMessage = {
+      sender: "admin", // چون سمت ادمین هست
+      text: cleanText,
+      date: new Date(),
+    };
+    ticket.messages.push(newMessage);
+    ticket.status = "answered";
+    ticket.updatedAt = new Date();
+    await ticket.save();
 
-    if (body.adminReply !== undefined) {
-      if (
-        typeof body.adminReply !== "string" ||
-        body.adminReply.trim().length < 3
-      ) {
-        errors.adminReply = "پاسخ ادمین باید حداقل ۳ کاراکتر باشد.";
-      } else {
-        updates.adminReply = body.adminReply.trim();
-      }
-    }
-
-    if (Object.keys(errors).length > 0) {
-      return NextResponse.json({ errors }, { status: 400 });
-    }
-
-    const updatedTicket = await Ticket.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    }).populate("user", "firstname lastname");
-
-    if (!updatedTicket) {
-      return NextResponse.json({ message: "تیکت پیدا نشد." }, { status: 404 });
-    }
-
-    const obj = updatedTicket.toObject();
-    if (
-      obj.adminReply &&
-      obj.adminReply.trim().length > 0 &&
-      obj.status !== "بسته شده"
-    ) {
-      obj.status = "پاسخ داده شده";
-    }
-
-    return NextResponse.json(obj);
-  } catch (error) {
-    return NextResponse.json(
-      { message: "خطا در بروزرسانی تیکت", error: error.message },
-      { status: 500 }
-    );
+    return new Response(JSON.stringify(newMessage), { status: 201 });
+  } catch (err) {
+    return new Response(JSON.stringify({ message: err.message }), {
+      status: 500,
+    });
   }
 }
 
-export async function DELETE(_, { params }) {
+export async function DELETE(request, { params }) {
   const { id } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -154,5 +130,48 @@ export async function DELETE(_, { params }) {
       { message: "خطا در حذف تیکت", error: error.message },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(request, { params }) {
+  const { id } = params;
+  await connectToDatabase();
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return NextResponse.json(
+      { message: "شناسه نامعتبر است." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { status } = await request.json();
+
+    // اعتبارسنجی وضعیت
+    const allowedStatuses = ["pending", "answered", "closed"];
+    if (!allowedStatuses.includes(status)) {
+      return NextResponse.json(
+        { message: "وضعیت نامعتبر است." },
+        { status: 400 }
+      );
+    }
+
+    const ticket = await Ticket.findById(id);
+    if (!ticket) {
+      return NextResponse.json({ message: "تیکت پیدا نشد." }, { status: 404 });
+    }
+
+    ticket.status = status;
+    ticket.updatedAt = new Date();
+    await ticket.save();
+
+    return NextResponse.json({ message: "وضعیت تیکت به‌روزرسانی شد." });
+  } catch (error) {
+    return NextResponse.json({ message: error.message }, { status: 500 });
   }
 }

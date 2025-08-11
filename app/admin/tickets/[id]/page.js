@@ -1,276 +1,240 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { Container, Row, Col, Form, Alert } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
+import { useParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Button, Card, Form } from "react-bootstrap";
 import moment from "moment-jalaali";
 
-moment.loadPersian({ dialect: "persian-modern" });
+const MAX_TEXT = 2000;
+const statusOptions = [
+  { value: "pending", label: "در انتظار پاسخ" },
+  { value: "answered", label: "پاسخ داده شده" },
+  { value: "closed", label: "بسته شده" },
+];
 
-const TICKET_STATUSES = ["در انتظار پاسخ", "پاسخ داده شده", "بسته شده"];
-
-const EditTicket = () => {
-  const router = useRouter();
+export default function TicketDetail() {
   const { id } = useParams();
-
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-  const [message, setMessage] = useState("");
+  const [replyLoading, setReplyLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [reply, setReply] = useState("");
+  const [errors, setErrors] = useState({});
+  const messagesEndRef = useRef(null);
+  const [status, setStatus] = useState();
 
-  const [formData, setFormData] = useState({
-    title: "",
-    userId: "",
-    message: "",
-    status: "",
-    adminReply: "",
-  });
-
-  const [users, setUsers] = useState([]);
-  const [formErrors, setFormErrors] = useState({});
-
+  // گرفتن جزئیات تیکت
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await fetch("/api/users");
-        if (!res.ok) throw new Error("خطا در دریافت کاربران");
-        const data = await res.json();
-        setUsers(data);
-      } catch (err) {
-        setError(err.message);
-      }
-    };
-
     const fetchTicket = async () => {
       try {
-        setLoading(true);
-        const res = await fetch(`/api/tickets/${id}`);
-
+        const res = await fetch(`/api/tickets/${id}`, {
+          credentials: "include",
+        });
         if (!res.ok) {
-          throw new Error(
-            res.status === 404
-              ? "تیکت مورد نظر یافت نشد"
-              : "خطا در دریافت اطلاعات تیکت"
-          );
+          setErrorMessage("خطا در دریافت اطلاعات تیکت");
+          return;
         }
-
         const data = await res.json();
         setTicket(data);
-
-        setFormData({
-          title: data.title || "",
-          userId: data.user?._id || data.user || "",
-          message: data.message || "",
-          status: data.status || "",
-          adminReply: data.adminReply || "",
-        });
+        setStatus(data.status);
       } catch (err) {
-        setError(err.message);
+        setErrorMessage(err.message || "خطا در ارتباط با سرور");
       } finally {
         setLoading(false);
       }
     };
-
-    fetchUsers();
     fetchTicket();
   }, [id]);
-
-  const validateForm = () => {
-    const errors = {};
-
-    if (!formData.title.trim()) {
-      errors.title = "عنوان تیکت الزامی است";
+  // اسکرول به آخرین پیام
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
+  }, [ticket?.messages]);
 
-    if (!formData.userId) {
-      errors.userId = "انتخاب کاربر الزامی است";
+  useEffect(() => {
+    if (successMessage || errorMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage("");
+        setErrorMessage("");
+      }, 3000); // بعد از ۳ ثانیه حذف شود
+      return () => clearTimeout(timer);
     }
-
-    if (!formData.message.trim()) {
-      errors.message = "متن پیام الزامی است";
-    }
-
-    if (!formData.status) {
-      errors.status = "وضعیت تیکت الزامی است";
-    }
-
-    if (!formData.adminReply.trim()) {
-      errors.adminReply = "پاسخ ادمین الزامی است";
-    } else if (formData.adminReply.trim().length < 3) {
-      errors.adminReply = "پاسخ ادمین باید حداقل ۳ کاراکتر باشد";
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+  }, [successMessage, errorMessage]);
+  // اعتبارسنجی ریپلای
+  const validateReply = () => {
+    const errs = {};
+    if (!reply.trim()) errs.text = "پیام الزامی است";
+    else if (reply.length > MAX_TEXT)
+      errs.text = `پیام حداکثر ${MAX_TEXT} کاراکتر باشد`;
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  // ارسال پاسخ
+  const handleSendReply = async () => {
+    if (!validateReply()) return;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
+    setReplyLoading(true);
+    setErrorMessage("");
+    setSuccessMessage("");
 
     try {
-      setSubmitting(true);
-      setError(null);
+      const res = await fetch(`/api/tickets/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          text: reply.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMessage(data.message || "خطا در ارسال پیام");
+        return;
+      }
 
+      // اضافه کردن پیام جدید به لیست
+      setTicket((prev) => ({
+        ...prev,
+        messages: [...prev.messages, data],
+      }));
+      setReply("");
+      setSuccessMessage("پیام با موفقیت ارسال شد");
+    } catch (err) {
+      setErrorMessage(err.message || "خطای ناشناخته");
+    } finally {
+      setReplyLoading(false);
+    }
+  };
+  const handleStatusChange = async (newStatus) => {
+    try {
       const res = await fetch(`/api/tickets/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: formData.title,
-          user: formData.userId,
-          message: formData.message,
-          status: formData.status,
-          adminReply: formData.adminReply,
-        }),
+        body: JSON.stringify({ status: newStatus }),
       });
-
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "خطا در ذخیره تغییرات");
+        const data = await res.json();
+        throw new Error(data.message || "خطا در تغییر وضعیت");
       }
-
-      setMessage("تغییرات با موفقیت ذخیره شد");
-      setTimeout(() => router.push("/admin/tickets"), 1500);
+      setStatus(newStatus);
+      setSuccessMessage("وضعیت با موفقیت تغییر کرد");
     } catch (err) {
-      setError(err.message || "خطا در بروزرسانی تیکت");
-    } finally {
-      setSubmitting(false);
+      setErrorMessage(err.message);
     }
   };
 
+  if (loading) return <LoadingSpinner />;
+
+  if (!ticket) return <GeneralError error={errorMessage || "تیکت یافت نشد"} />;
+
   return (
-    <Container fluid className="max-w-6xl mx-auto p-4">
-      <Row>
-        <main className="p-4">
-        <div className="admin-header">
+    <div className="container my-4" dir="rtl">
+      <h4>{ticket.title}</h4>
+      <div className="text-muted mb-3">
+        آخرین بروزرسانی:
+        {moment(ticket.updatedAt).format("jYYYY/jMM/jDD HH:mm")}
+      </div>
+      <div className="user-info-card p-3 border rounded mb-3">
+        <h5>اطلاعات کاربر</h5>
+        <p>
+          <strong>نام:</strong> {ticket.user?.firstname} {ticket.user?.lastname}
+        </p>
+        <p>
+          <strong>ایمیل:</strong> {ticket.user?.email || "نامشخص"}
+        </p>
+        <p>
+          <strong>شماره موبایل:</strong> {ticket.user?.phoneNumber || "نامشخص"}
+        </p>
+        <p>
+          <strong>تاریخ ثبت‌نام:</strong>{" "}
+          {moment(ticket.user?.createdAt).format("jYYYY/jMM/jDD")}
+        </p>
+        <p>
+          <strong>وضعیت حساب:</strong>{" "}
+          {ticket.user?.isActive ? "فعال" : "غیرفعال"}
+        </p>
+      </div>
+      {successMessage && (
+        <div className="alert alert-success">{successMessage}</div>
+      )}
+      <div className="mb-3">
+        <label>وضعیت تیکت:</label>
+        <select
+          value={status}
+          onChange={(e) => handleStatusChange(e.target.value)}
+          className="form-select w-auto d-inline-block mx-2"
+        >
+          {statusOptions.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {/* لیست پیام‌ها */}
+      <div className="mb-4" style={{ maxHeight: "400px", overflowY: "auto" }}>
+        {ticket.messages.map((msg, index) => (
+          <Card
+            key={index}
+            className={`mb-2 ${msg.sender === "admin" ? "" : "bg-light"}`}
+          >
+            <Card.Body>
+              <div className="d-flex justify-content-between">
+                <strong>
+                  {msg.sender === "user"
+                    ? `${ticket.user?.firstname || ""} ${
+                        ticket.user?.lastname || ""
+                      }`.trim() || "نام نامشخص"
+                    : "شما"}
+                </strong>
+                <small className="text-muted">
+                  {moment(msg.date).format("jYYYY/jMM/jDD HH:mm")}
+                </small>
+              </div>
+              <div className="mt-2">{msg.text}</div>
+            </Card.Body>
+          </Card>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
 
-          <h4 className="mb-4 text-right">ویرایش تیکت</h4>
-</div>
-          {error && (
-            <GeneralError
-              error={error}
-              onRetry={() => window.location.reload()}
-            />
-          )}
-
-          {message && (
-            <Alert variant="success" onClose={() => setMessage("")} dismissible>
-              {message}
-            </Alert>
-          )}
-
-          {loading ? (
-            <LoadingSpinner />
-          ) : (
-            <Form onSubmit={handleSubmit} className="text-right">
-              <Form.Group className="mb-3">
-                <Form.Label>عنوان تیکت</Form.Label>
-                <Form.Control
-                  type="text"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.title}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.title}
-                </Form.Control.Feedback>
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label>کاربر</Form.Label>
-                <Form.Select
-                  name="userId"
-                  value={formData.userId}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.userId}
-                >
-                  <option value="">انتخاب کاربر...</option>
-                  {users.map((user) => (
-                    <option key={user._id} value={user._id}>
-                      {`${user.firstname} ${user.lastname}`}
-                    </option>
-                  ))}
-                </Form.Select>
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.userId}
-                </Form.Control.Feedback>
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label>متن پیام</Form.Label>
-                <Form.Control
-                  as="textarea"
-                  rows={4}
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.message}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.message}
-                </Form.Control.Feedback>
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label>وضعیت</Form.Label>
-                <Form.Select
-                  name="status"
-                  value={formData.status}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.status}
-                >
-                  <option value="">انتخاب وضعیت...</option>
-                  {TICKET_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </Form.Select>
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.status}
-                </Form.Control.Feedback>
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label>پاسخ ادمین</Form.Label>
-                <Form.Control
-                  as="textarea"
-                  rows={4}
-                  name="adminReply"
-                  value={formData.adminReply}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.adminReply}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.adminReply}
-                </Form.Control.Feedback>
-              </Form.Group>
-
-              <button
-                type="submit"
-                className="btn-custom-add rounded p-2"
-                disabled={submitting}
+      {/* فرم ارسال پاسخ */}
+      {ticket.status !== "closed" && (
+        <Card>
+          <Card.Body>
+            <Form.Group>
+              <Form.Label>پاسخ شما</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                value={reply}
+                onChange={(e) => {
+                  setReply(e.target.value);
+                  setErrors({});
+                }}
+                maxLength={MAX_TEXT}
+                disabled={replyLoading}
+              />
+              {errors.text && (
+                <div className="text-danger small mt-1">{errors.text}</div>
+              )}
+            </Form.Group>
+            <div className="mt-3">
+              <Button
+                variant="success"
+                onClick={handleSendReply}
+                disabled={replyLoading}
               >
-                {submitting ? "در حال ذخیره..." : "بروزرسانی تیکت"}
-              </button>
-            </Form>
-          )}
-        </main>
-      </Row>
-    </Container>
+                {replyLoading ? "در حال ارسال..." : "ارسال پاسخ"}
+              </Button>
+            </div>
+          </Card.Body>
+        </Card>
+      )}
+    </div>
   );
-};
-
-export default EditTicket;
+}
