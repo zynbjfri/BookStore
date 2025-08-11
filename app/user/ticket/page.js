@@ -186,7 +186,7 @@ const Ticket = () => {
                 </Badge>
               </div>
               <small className="text-muted">
-                آخرین به‌روزرسانی:{" "}
+                آخرین به‌روزرسانی:
                 {moment(ticket.updatedAt).format("jYYYY/jMM/jDD HH:mm")}
               </small>
             </ListGroup.Item>
