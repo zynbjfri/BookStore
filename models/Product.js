@@ -11,7 +11,7 @@ const ProductSchema = new mongoose.Schema(
     },
     imageUrl: {
       type: String,
-      required: [true, "آدرس تصویر محصول الزامی است"], 
+      required: [true, "آدرس تصویر محصول الزامی است"],
     },
     fileUrl: {
       type: String,
@@ -37,8 +37,8 @@ const ProductSchema = new mongoose.Schema(
     fileType: {
       type: String,
       enum: {
-        values: ["pdf", "zip"],
-        message: "نوع فایل فقط می‌تواند pdf یا zip باشد",
+        values: ["pdf", "zip", "mp3", "wav"],
+        message: "نوع فایل فقط می‌تواند pdf، zip، mp3 یا wav باشد",
       },
       required: [true, "نوع فایل الزامی است"],
     },
@@ -46,7 +46,7 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    saleStatus: { 
+    saleStatus: {
       type: Boolean,
       default: true,
     },
@@ -61,13 +61,15 @@ const ProductSchema = new mongoose.Schema(
       min: [0, "قیمت تخفیفی نمی‌تواند منفی باشد"],
       validate: {
         validator: function (value) {
-              return value == null || value === 0 || value <= this.price;
+          return value == null || value === 0 || value <= this.price;
         },
-        message: "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
+        message:
+          "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
       },
     },
   },
   { timestamps: true }
 );
 
-export default mongoose.models.Product || mongoose.model("Product", ProductSchema);
+export default mongoose.models.Product ||
+  mongoose.model("Product", ProductSchema);

@@ -76,8 +76,9 @@ const AddDiscountCodes = () => {
 
   return (
     <>
-      <h2 className="my-4">افزودن کد تخفیف جدید</h2>
-
+      <div className="admin-header">
+        <h4 className="my-4">افزودن کد تخفیف جدید</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

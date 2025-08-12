@@ -71,7 +71,11 @@ const LoginForm = () => {
         await fetch("/api/auth/send-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phoneNumber: phone, type: "activate" }),
+          body: JSON.stringify({
+            identifier: phone,
+            field: "phoneNumber",
+            type: "activate",
+          }),
         });
         router.push(`/auth/otp?phoneNumber=${phone}&type=activate`);
       } else {

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Table, Button } from "react-bootstrap";
 import Link from "next/link";
 import { AiOutlinePlus, AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 
 const ProductFiles = () => {
   const { id } = useParams();
@@ -13,6 +14,10 @@ const ProductFiles = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [fileToDelete, setFileToDelete] = useState(null);
+
+  // دریافت اطلاعات محصول
   const fetchProduct = async () => {
     try {
       const res = await fetch(`/api/products/${id}`);
@@ -20,20 +25,19 @@ const ProductFiles = () => {
       const data = await res.json();
       setProduct(data);
       return data;
-    } catch (err) {
+    } catch {
       setError("خطا در دریافت اطلاعات محصول");
     }
   };
 
+  // دریافت فایل‌ها
   const fetchFiles = async (productData) => {
     try {
       const res = await fetch(`/api/productFiles?productId=${id}`);
       if (!res.ok) throw new Error("خطا در دریافت فایل‌ها");
       const data = await res.json();
 
-      // فایل اصلی اگر از قبل در لیست نیست، فقط یک بار اضافه شود
       const hasMainFile = data.some((f) => f.fileUrl === productData?.fileUrl);
-
       const allFiles = hasMainFile
         ? data
         : [
@@ -45,7 +49,6 @@ const ProductFiles = () => {
             ...data,
           ];
 
-      // حذف فایل‌های تکراری بر اساس fileUrl
       const uniqueFiles = allFiles.filter(
         (f, index, self) =>
           self.findIndex((x) => x.fileUrl === f.fileUrl) === index
@@ -53,7 +56,7 @@ const ProductFiles = () => {
 
       setFiles(uniqueFiles);
       return uniqueFiles;
-    } catch (err) {
+    } catch {
       setError("خطا در دریافت فایل‌ها");
     } finally {
       setLoading(false);
@@ -65,45 +68,51 @@ const ProductFiles = () => {
       const productData = await fetchProduct();
       const fileData = await fetchFiles(productData);
 
-      // اگر فایل اصلی ثبت نشده، ثبتش کن
+      // اگر فایل اصلی در لیست نبود، اضافه کن
       if (
         productData?.fileUrl &&
         !fileData?.some((f) => f.fileUrl === productData.fileUrl)
       ) {
         await fetch("/api/productFiles", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             product: productData._id,
             fileUrl: productData.fileUrl,
             fileType: productData.fileUrl.split(".").pop(),
           }),
         });
-
-        await fetchFiles(productData); // Refresh
+        await fetchFiles(productData);
       }
     };
-
     init();
   }, [id]);
 
-  const handleDelete = async (fileId) => {
-    if (!confirm("آیا از حذف فایل مطمئن هستید؟")) return;
+  // باز کردن مدال حذف
+  const confirmDelete = (fileId) => {
+    setFileToDelete(fileId);
+    setShowDeleteModal(true);
+  };
 
+  // حذف فایل
+  const handleDelete = async () => {
+    if (!fileToDelete) return;
     try {
-      const res = await fetch(`/api/productFiles/${fileId}/`, {
+      const res = await fetch(`/api/productFiles/${fileToDelete}/`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("حذف ناموفق بود");
 
-      setFiles(files.filter((f) => f._id !== fileId));
-    } catch (err) {
+      setFiles(files.filter((f) => f._id !== fileToDelete));
+    } catch {
       setError("خطا در حذف فایل");
+    } finally {
+      setShowDeleteModal(false);
+      setFileToDelete(null);
     }
   };
 
+  // تنظیم به عنوان فایل اصلی
   const setAsMainFile = async (fileUrl) => {
     try {
       const res = await fetch(`/api/products/${id}`, {
@@ -111,19 +120,21 @@ const ProductFiles = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileUrl }),
       });
-
-      if (!res.ok) throw new Error("خطا در تغییر فایل اصلی");
+      if (!res.ok) throw new Error();
 
       const updatedProduct = await fetchProduct();
       await fetchFiles(updatedProduct);
-    } catch (err) {
+    } catch {
       setError("خطا در تنظیم فایل اصلی");
     }
   };
 
   return (
     <>
-      <h4>مدیریت فایل‌های محصول</h4>
+      <div className="admin-header">
+        <h4>مدیریت فایل‌های محصول</h4>
+      </div>
+
       <div className="d-flex justify-content-between align-items-center m-4">
         {product && (
           <p className="text-muted">
@@ -134,8 +145,7 @@ const ProductFiles = () => {
           className="btn-custom-add"
           href={`/admin/products/${id}/files/add`}
         >
-          <AiOutlinePlus />
-          افزودن
+          <AiOutlinePlus /> افزودن
         </Link>
       </div>
 
@@ -180,18 +190,16 @@ const ProductFiles = () => {
                         >
                           تنظیم به عنوان فایل اصلی
                         </Button>
-
                         <Link
                           href={`/admin/products/${id}/files/edit/${f._id}`}
                           className="btn-custom-edit"
                         >
                           <AiOutlineEdit /> ویرایش
                         </Link>
-
                         <Button
                           variant="danger"
                           size="sm"
-                          onClick={() => handleDelete(f._id)}
+                          onClick={() => confirmDelete(f._id)}
                         >
                           <AiOutlineDelete /> حذف
                         </Button>
@@ -204,6 +212,15 @@ const ProductFiles = () => {
           </tbody>
         </Table>
       )}
+
+      {/* مدال حذف عمومی */}
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title="تأیید حذف فایل"
+        message="آیا از حذف این فایل مطمئن هستید؟"
+      />
 
       <div className="mt-4 text-start">
         <Link href="/admin/products" className="btn-custom-add">

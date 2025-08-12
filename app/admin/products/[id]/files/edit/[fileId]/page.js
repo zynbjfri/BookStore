@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {  Form, Alert } from "react-bootstrap";
+import { Form, Alert } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 
@@ -59,7 +59,9 @@ const EditFile = () => {
 
   return (
     <>
-      <h4>ویرایش فایل محصول</h4>
+      <div className="admin-header">
+        <h4>ویرایش فایل محصول</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       <Form onSubmit={handleSubmit}>
         <Form.Group className="mb-3">

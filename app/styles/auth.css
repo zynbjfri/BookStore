@@ -78,3 +78,22 @@ hr {
   }
 
 }
+.btn-login {
+  border-radius: 50rem;
+  padding: 0.5rem 1.5rem;
+  font-weight: 200;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #f3e8ff; /* بنفش کم‌رنگ */
+  color: #8b42ab;
+  border: 1px solid #e0c6ff;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+}
+
+.btn-login:hover {
+  background-color: #e2d0ff;
+  color: #8630b5;
+}

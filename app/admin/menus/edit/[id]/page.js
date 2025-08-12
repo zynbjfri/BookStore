@@ -11,6 +11,7 @@ const initialFormState = {
   order: 0,
   parent: "",
   isActive: false,
+  icon: "",
 };
 
 const UpdateMenu = () => {
@@ -72,11 +73,11 @@ const UpdateMenu = () => {
     if (!url) newErrors.url = "آدرس لینک الزامی است.";
     else if (form.type === "external" && !externalRegex.test(url))
       newErrors.url = "لینک خارجی باید معتبر و با http شروع شود.";
-    else if (
-      (form.type === "internal" || form.type === "page") &&
-      !internalRegex.test(url)
-    )
-      newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+    // else if (
+    //   (form.type === "internal" || form.type === "page") &&
+    //   !internalRegex.test(url)
+    // )
+    //   newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
 
     const validTypes = ["internal", "external", "page"];
     if (!validTypes.includes(form.type))
@@ -115,9 +116,10 @@ const UpdateMenu = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          url: encodeURI(form.url.trim()), 
           order: Number(form.order),
           parent: form.parent || null,
-        }),
+        }),        
       });
 
       if (!res.ok) {
@@ -222,6 +224,17 @@ const UpdateMenu = () => {
           <Form.Control.Feedback type="invalid">
             {errors.order}
           </Form.Control.Feedback>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>آیکون</Form.Label>
+          <Form.Control
+            type="text"
+            name="icon"
+            value={form.icon}
+            onChange={handleChange}
+            disabled={submitLoading}
+          />
         </Form.Group>
 
         <Form.Group className="mb-3">

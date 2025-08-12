@@ -2,7 +2,9 @@
 import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
-import { FaChartPie } from "react-icons/fa";
+import { FaChartPie, FaClipboardList, FaKey, FaUser } from "react-icons/fa";
+import { FaFileInvoice, FaCheckCircle, FaDownload, FaTimesCircle } from "react-icons/fa";
+
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/app/context/SidebarContext";
@@ -43,6 +45,33 @@ const Sidebar = () => {
           <Link href="/user" className={isActive("/user") ? "active-link" : ""}>
             <FaChartPie />
             <span className="menu-label">داشبورد</span>
+          </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
+            href="/user/profile"
+            className={isActive("/user/profile") ? "active-link" : ""}
+          >
+            <FaUser />
+            <span className="menu-label">پروفایل من</span>
+          </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
+            href="/user/change-password"
+            className={isActive("/user/change-password") ? "active-link" : ""}
+          >
+            <FaKey />
+            <span className="menu-label">تغییر رمز عبور</span>
+          </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
+            href="/user/orders-list"
+            className={isActive("/user/orders-list") ? "active-link" : ""}
+          >
+            <FaClipboardList />
+            <span className="menu-label">لیست سفارشات</span>
           </Link>
         </Nav>
       </aside>

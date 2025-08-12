@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { Alert, Form } from "react-bootstrap";
 
 const AddCategory = () => {
-    // وضعیت‌های فرم: نام دسته، فعال بودن، خطاهای کلی و خطاهای اعتبارسنجی
+  // وضعیت‌های فرم: نام دسته، فعال بودن، خطاهای کلی و خطاهای اعتبارسنجی
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [error, setError] = useState(null);
@@ -53,7 +53,9 @@ const AddCategory = () => {
   };
   return (
     <>
-      <h2 className="my-4">افزودن دسته بندی جدید</h2>
+      <div className="admin-header">
+        <h4 className="my-4">افزودن دسته بندی جدید</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

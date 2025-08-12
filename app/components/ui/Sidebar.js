@@ -11,10 +11,13 @@ import {
   FaTasks,
   FaWallet,
   FaUser,
+  FaComment,
+  FaQuestion,
 } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/app/context/SidebarContext";
+import { FaGear, FaTicket } from "react-icons/fa6";
 
 const Sidebar = () => {
   const pathname = usePathname();
@@ -53,7 +56,7 @@ const Sidebar = () => {
       const { avatar: newAvatar } = await res.json();
       setAvatar(newAvatar);
 
-      // 🔑 update() => trigger === "update" در jwt callback
+      //  update() => trigger === "update" در jwt callback
       await update({ avatar: newAvatar });
     } catch (err) {
       console.error(err.message || err);
@@ -72,7 +75,7 @@ const Sidebar = () => {
         }`}
         onClick={closeSidebar}
       >
-        <div className="d-flex flex-column align-items-center justify-content-center text-center py-3">
+        <div className="d-flex flex-column align-items-center justify-content-center text-center py-1">
           <div
             className="admin-profile text-center py-2"
             style={{ cursor: isAdmin ? "pointer" : "default" }}
@@ -108,7 +111,7 @@ const Sidebar = () => {
           <p className="admin-role mt-2">مدیریت پنل ادمین</p>
         </div>
 
-        <Nav className="flex-column mt-4">
+        <Nav className="flex-column mt-2 mb-5">
           <Link
             href="/admin"
             className={isActive("/admin") ? "active-link" : ""}
@@ -123,13 +126,7 @@ const Sidebar = () => {
             <FaShoppingBag />
             <span className="menu-label">مدیریت محصولات</span>
           </Link>
-          <Link
-            href="/admin/categories"
-            className={isActive("/admin/categories") ? "active-link" : ""}
-          >
-            <FaLayerGroup />
-            <span className="menu-label">مدیریت دسته بندی ها</span>
-          </Link>
+
           <Link
             href="/admin/tags"
             className={isActive("/admin/tags") ? "active-link" : ""}
@@ -138,19 +135,20 @@ const Sidebar = () => {
             <span className="menu-label">مدیریت برچسب ها</span>
           </Link>
           <Link
+            href="/admin/categories"
+            className={isActive("/admin/categories") ? "active-link" : ""}
+          >
+            <FaLayerGroup />
+            <span className="menu-label">مدیریت دسته بندی ها</span>
+          </Link>
+          <Link
             href="/admin/discountCodes"
             className={isActive("/admin/discountCodes") ? "active-link" : ""}
           >
             <FaPercentage />
             <span className="menu-label">مدیریت کدهای تخفیف</span>
           </Link>
-          <Link
-            href="/admin/menus"
-            className={isActive("/admin/menus") ? "active-link" : ""}
-          >
-            <FaTasks />
-            <span className="menu-label">مدیریت منو ها</span>
-          </Link>
+
           <Link
             href="/admin/payments"
             className={isActive("/admin/payments") ? "active-link" : ""}
@@ -159,11 +157,48 @@ const Sidebar = () => {
             <span className="menu-label">مدیریت پرداخت ها</span>
           </Link>
           <Link
+            href="/admin/tickets"
+            className={isActive("/admin/tickets") ? "active-link" : ""}
+          >
+            <FaTicket />
+            <span className="menu-label">مدیریت تیکت ها</span>
+          </Link>
+          <Link
+            href="/admin/questions"
+            className={isActive("/admin/questions") ? "active-link" : ""}
+          >
+            <FaQuestion />
+            <span className="menu-label">مدیریت سوالات</span>
+          </Link>
+          <Link
+            href="/admin/comments"
+            className={isActive("/admin/comments") ? "active-link" : ""}
+          >
+            <FaComment />
+            <span className="menu-label">مدیریت نظرات</span>
+          </Link>
+          <Link
             href="/admin/users"
             className={isActive("/admin/users") ? "active-link" : ""}
           >
             <FaUser />
             <span className="menu-label">مدیریت کاربران</span>
+          </Link>
+
+          <Link
+            href="/admin/menus"
+            className={isActive("/admin/menus") ? "active-link" : ""}
+          >
+            <FaTasks />
+            <span className="menu-label">مدیریت منو ها</span>
+          </Link>
+
+          <Link
+            href="/admin/settings"
+            className={isActive("/admin/settings") ? "active-link" : ""}
+          >
+            <FaGear />
+            <span className="menu-label">تنظیمات</span>
           </Link>
         </Nav>
       </aside>

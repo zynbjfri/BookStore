@@ -1,30 +1,34 @@
 "use client";
-import { useSidebar } from "@/app/context/SidebarContext";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import React, { useState, useEffect } from "react";
-import { Navbar, Form, FormControl } from "react-bootstrap";
+
+import React, { useState, useEffect, useRef } from "react";
 import {
-  FaSun,
-  FaMoon,
   FaPowerOff,
-  FaSearch,
   FaBars,
   FaAngleDoubleRight,
   FaAngleDoubleLeft,
+  FaSun,
+  FaMoon,
+  FaHome,
 } from "react-icons/fa";
+import { useSidebar } from "@/app/context/SidebarContext";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Navbar } from "react-bootstrap";
+import { signOut } from "next-auth/react";
+import NotificationBell from "@/app/components/ui/NotificationBell";
+import { useNotification } from "@/app/context/NotificationContext";
 
 const Header = () => {
   const [darkMode, setDarkMode] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
-  const [searchValue, setSearchValue] = useState("");
+  const [showNotification, setShowNotification] = useState(false);
   const pathname = usePathname();
-
   const { toggleSidebar, toggleMini, sidebarMini } = useSidebar();
   const isAdmin = pathname.startsWith("/admin");
   const dashboardHref = isAdmin ? "/admin" : "/user";
+  const { hasNewQuestion, setHasNewQuestion } = useNotification();
+  const timeoutRef = useRef(null);
+
   useEffect(() => {
-    // اگر dark-mode ذخیره شده بود، اعمال کن
     const savedMode = localStorage.getItem("darkMode");
     if (savedMode === "true") {
       document.body.classList.add("dark-mode");
@@ -36,13 +40,36 @@ const Header = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
     localStorage.setItem("darkMode", newMode.toString());
+    if (newMode) document.body.classList.add("dark-mode");
+    else document.body.classList.remove("dark-mode");
+  };
 
-    if (newMode) {
-      document.body.classList.add("dark-mode");
+  const handleLogout = () => {
+    signOut({ callbackUrl: "/" });
+  };
+
+  const handleNotificationClick = () => {
+    if (showNotification) {
+      // وقتی نوتیفیکیشن باز است و دوباره کلیک می‌کنی
+      setShowNotification(false);
+      setHasNewQuestion(false);
+      localStorage.setItem("hasNewQuestion", "false");
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
     } else {
-      document.body.classList.remove("dark-mode");
+      // وقتی نوتیفیکیشن بسته است و کلیک می‌کنی که بازش کنی
+      setShowNotification(true);
+      timeoutRef.current = setTimeout(() => {
+        setHasNewQuestion(false);
+        setShowNotification(false);
+        localStorage.setItem("hasNewQuestion", "false");
+        timeoutRef.current = null;
+      }, 33000);
     }
   };
+  
 
   return (
     <Navbar
@@ -51,7 +78,6 @@ const Header = () => {
     >
       <div className="d-flex align-items-center gap-3">
         <FaBars onClick={toggleSidebar} className="d-md-none" />
-
         {sidebarMini ? (
           <FaAngleDoubleLeft
             onClick={toggleMini}
@@ -63,28 +89,29 @@ const Header = () => {
             className="d-none d-md-inline"
           />
         )}
-
         <Link href={dashboardHref} className="text-decoration-none">
           داشبورد
         </Link>
-        <FaSearch size={15} onClick={() => setShowSearch(!showSearch)} />
-        {showSearch && (
-          <Form className="ms-2">
-            <FormControl
-              type="text"
-              placeholder="جستجو..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              autoFocus
-            />
-          </Form>
-        )}
       </div>
+
       <div className="d-flex align-items-center gap-3">
-        <div onClick={toggleMode}>
+        <NotificationBell
+          hasNewQuestion={hasNewQuestion}
+          onClick={handleNotificationClick}
+          showNotification={showNotification}
+        />
+        <Link href={"/"}>
+          <FaHome size={18} />
+        </Link>
+        <div
+          onClick={toggleMode}
+          style={{ cursor: "pointer" }}
+          title="تغییر تم"
+        >
           {darkMode ? <FaSun size={15} /> : <FaMoon size={15} />}
         </div>
-        <div title="خروج">
+
+        <div onClick={handleLogout} style={{ cursor: "pointer" }} title="خروج">
           <FaPowerOff size={15} />
         </div>
       </div>
