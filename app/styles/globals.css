@@ -871,7 +871,6 @@ button:hover .icon-wrapper {
   display: none;
 }
 
-
 /* user panel */
 
 .orders-container {
@@ -885,7 +884,7 @@ button:hover .icon-wrapper {
   border-radius: 12px;
   padding: 15px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 .order-header {
   display: flex;
@@ -969,6 +968,7 @@ button:hover .icon-wrapper {
 }
 .download-btn:hover {
   background: var(--hover-bg);
+}
 /* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
