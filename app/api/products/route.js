@@ -10,8 +10,6 @@ export async function GET(request) {
   try {
     await connectToDatabase();
     const products = await Product.find({})
-      .populate("category")
-      .populate("tags", "name");
     return new Response(JSON.stringify(products), {
       status: 200,
       headers: {

@@ -1,6 +1,7 @@
 "use client";
 
 import "./styles/globals.css";
+import './styles/responsive.css';
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 import GlobalToast from "@/app/components/ui/GlobalToast";
 import SessionProviderWrapper from "./components/ui/auth/SessionProviderWrapper";
@@ -13,7 +14,8 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname.startsWith("/admin");
+  const hideHeaderFooter =
+    pathname.startsWith("/admin") || pathname.startsWith("/auth");
 
   return (
     <html lang="fa" dir="rtl">
@@ -22,11 +24,11 @@ export default function RootLayoutClient({ children }) {
           <SidebarProvider>
             <NotificationProvider>
               <ScrollToTop />
-              {!isAdminRoute && <Header />}
+              {!hideHeaderFooter && <Header />}
               <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
                 {children}
               </main>
-              {!isAdminRoute && <Footer />}
+              {!hideHeaderFooter && <Footer />}
             </NotificationProvider>
           </SidebarProvider>
           <GlobalToast />

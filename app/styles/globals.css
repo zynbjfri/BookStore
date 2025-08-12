@@ -770,12 +770,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-image {
   width: 200px;
   height: 250px;
-  position: relative;  /* برای next/image ضروری */
+  position: relative; /* برای next/image ضروری */
   overflow: hidden;
-  border-radius: 8px;  /* اختیاری */
+  border-radius: 8px; /* اختیاری */
   background-color: #f9f9f9; /* اختیاری */
   margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
-
 }
 /* به عکس داخل next/image بگو */
 .product-image :global(img) {
@@ -864,12 +863,13 @@ button:hover .icon-wrapper {
 .books-scroll {
   scroll-behavior: smooth;
   gap: 1rem;
-  -ms-overflow-style: none; 
-  scrollbar-width: none; 
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .books-scroll::-webkit-scrollbar {
-  display: none; }
+  display: none;
+}
 /* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
@@ -880,14 +880,14 @@ button:hover .icon-wrapper {
   width: 100%;
   z-index: 2000; /* بالاتر از سایدبار و بقیه */
   background: var(--primary-bg, #fff);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   /* اگر می‌خوای ظاهر قدیمی‌ات حفظ بشه: */
-  /* padding: 12px 20px; */ 
+  /* padding: 12px 20px; */
 }
-.margin-top{
+.margin-top {
   margin-top: 180px;
 }
-.padding-top{
+.padding-top {
   padding-top: 180px;
 }
 .audio-icon {
@@ -907,14 +907,12 @@ button:hover .icon-wrapper {
   transition: background-color 0.3s ease;
   cursor: pointer;
   box-shadow: none !important; /* حذف سایه آبی */
-
 }
 
 /* وقتی هاور می‌کنی روی هدر */
 .accordion-purple-border .accordion-header:hover {
   background-color: #d8b8ff; /* بنفش کمرنگ */
   box-shadow: none !important; /* حذف سایه آبی */
-
 }
 
 /* وقتی باز هست (expanded) */
@@ -977,7 +975,7 @@ button:hover .icon-wrapper {
   min-width: 220px;
   background-color: white;
   padding: 8px 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   border-radius: 6px;
   z-index: 1000;
   white-space: nowrap;
@@ -998,4 +996,107 @@ button:hover .icon-wrapper {
 
 .notification-popup.new-question .question-icon {
   color: purple;
+}
+.hamburger-btn {
+  /* position: relative; */
+  cursor: pointer;
+  color: #333;
+}
+
+.search-wrapper {
+  position: relative;
+  flex-grow: 1;
+  max-width: 400px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+}
+
+.search-icon {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666;
+}
+
+.search-results {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 0.25rem;
+  z-index: 1100;
+}
+
+.search-result-item {
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-result-item:hover {
+  background-color: #f0f0f0;
+}
+
+.search-icon-item {
+  color: #666;
+}
+
+.search-loading,
+.search-no-results {
+  padding: 0.5rem 0.75rem;
+  color: #666;
+  font-style: italic;
+}
+
+.mobile-menu {
+  background: white; /* یا هر رنگی که میخوای */
+  width: max-content; /* فقط به اندازه آیتم‌ها */
+  position: fixed;
+  top: 0px;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* منوی موبایل آیتم ها را به صورت عمودی چیده */
+.mobile-menu > div,
+.mobile-menu > a {
+  width: 100%;
+}
+.chevron-icon {
+  margin-left: auto;
+  font-size: 0.7rem;
+}
+
+.dropdown-menu-custom {
+  top: 100%;
+  left: 0;
+}
+.footer-paragraph {
+  line-height: 1.9;
+  font-size: 13px;
+  text-align: justify;
+  color: #6c757d;
+}
+.footer-column {
+  min-width: 150px;
+}
+.footer-text-block {
+  min-width: 150px;
+  max-width: 300px;
 }
