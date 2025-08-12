@@ -65,6 +65,15 @@ const Sidebar = () => {
         </Nav>
         <Nav className="flex-column">
           <Link
+            href="/user/ticket"
+            className={isActive("/user/ticket") ? "active-link" : ""}
+          >
+            <FaEnvelopeOpenText />
+            <span className="menu-label">تیکت ها</span>
+           </Link>
+        </Nav>
+        <Nav className="flex-column">
+          <Link
             href="/user/orders-list"
             className={isActive("/user/orders-list") ? "active-link" : ""}
           >

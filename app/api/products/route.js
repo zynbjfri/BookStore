@@ -7,6 +7,7 @@ import { existsSync } from "fs";
 import mongoose from "mongoose";
 import "@/models/Tag"; 
 import "@/models/Category";
+
 // دریافت لیست تمام محصولات با اطلاعات مرتبط (دسته‌بندی و تگ‌ها)
 export async function GET(request) {
   try {

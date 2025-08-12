@@ -14,10 +14,9 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
+  
   const hideHeaderFooter =
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/auth") ||
-    pathname.startsWith("/user");
+    pathname.startsWith("/admin") || pathname.startsWith("/auth") || pathname.startsWith("/user");
 
   return (
     <html lang="fa" dir="rtl">
