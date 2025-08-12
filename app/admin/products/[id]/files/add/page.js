@@ -5,7 +5,17 @@ import { useState, useEffect } from "react";
 import { Form, Alert } from "react-bootstrap";
 import Link from "next/link";
 
-const allowedTypes = ["pdf", "zip", "rar", "jpg", "jpeg", "png", "gif","mp3", "wav"];
+const allowedTypes = [
+  "pdf",
+  "zip",
+  "rar",
+  "jpg",
+  "jpeg",
+  "png",
+  "gif",
+  "mp3",
+  "wav",
+];
 
 const AddFile = () => {
   const { id } = useParams();
@@ -88,8 +98,9 @@ const AddFile = () => {
 
   return (
     <>
-      <h4>افزودن فایل</h4>
-
+      <div className="admin-header">
+        <h4>افزودن فایل</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
 
       <Form onSubmit={handleSubmit}>

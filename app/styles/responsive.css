@@ -1,17 +1,11 @@
-/* Large devices (≤ 991px) - Tablet و کوچکتر */
 @media (max-width: 991.98px) {
-  /* بنر کوچکتر */
   .banner {
     height: 200px;
   }
-
-  /* حذف بخش شبکه‌های اجتماعی */
   .social-section {
     display: none !important;
   }
 }
-
-/* Medium devices (≤ 768px) - موبایل‌های بزرگ */
 @media (max-width: 768px) {
   /* مخفی کردن منوی اصلی */
   nav.d-md-flex,
@@ -37,9 +31,7 @@
     height: 130px;
   }
 }
-
-/* بین 500px و 700px - تبلت و موبایل افقی */
-@media (min-width: 500px) and (max-width: 700px) {
+@media (min-width: 576px) and (max-width: 768px) {
   footer section.d-flex.justify-content-between.flex-wrap {
     flex-wrap: nowrap;
     justify-content: space-between;
@@ -76,23 +68,24 @@
     > section.d-flex.flex-column.me-4.mb-4 {
     display: none;
   }
+  .auth-buttons > * {
+    font-size: 0.8rem !important;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 6px !important;
+  }
 }
-
-/* Small devices (≤ 575px) - موبایل کوچک */
 @media (max-width: 576px) {
   nav.d-sm-flex,
   .d-none.d-sm-flex,
   .categories-list {
     display: none !important;
   }
-  /* بنر خیلی کوچک */
   .banner {
     height: 130px;
   }
   .header-fixed {
     margin-top: 50px !important;
   }
-  /* تنظیم متن هدر محتوا */
   .content-header-title span {
     font-size: 0.65rem;
   }
@@ -105,12 +98,9 @@
     padding-top: 100px !important;
   }
 
-  /* کوچک کردن لینک "مشاهده" */
   .viwe {
     font-size: 0.65rem;
   }
-
-  /* کوچک کردن فونت فوتر */
   footer li ul,
   footer ul li a {
     font-size: 0.7rem !important;
@@ -144,11 +134,28 @@
   footer ul.list-unstyled li {
     margin-bottom: 0.5rem;
   }
-
-  /* مخفی کردن شبکه‌های اجتماعی */
   .social-section {
     display: none !important;
   }
+
+.admin-header {
+  gap: 10px;
+}
+.admin-header h4 {
+  font-size: 0.8rem;
+}
+.admin-header .btn-custom-add {
+  padding: 4px 12px;
+  font-size: 0.5rem;
+}
+.btn-custom-edit,
+.btn-custom-delete,
+.btn-custom-file {
+  padding: 2px 4px;
+  font-size: 0.7rem;
+  min-width: 24px;
+  height: 24px;
+}
 }
 @media (max-width: 386px) {
   .header-fixed {
@@ -157,11 +164,12 @@
   .banner {
     height: 100px;
   }
-}
-@media (min-width: 576px) and (max-width: 768px) {
-  .auth-buttons > * {
-    font-size: 0.8rem !important;
-    padding: 0.25rem 0.5rem !important;
-    border-radius: 6px !important;
+  .btn-custom-edit,
+  .btn-custom-delete,
+  .btn-custom-file {
+    padding: 1px 2px;
+    font-size: 0.5rem;
+    min-width: 18px;
+    height: 18px;
   }
 }

@@ -171,7 +171,9 @@ const EditSettings = () => {
     <Container fluid className="max-w-4xl mx-auto p-6 space-y-6">
       <Row>
         <main className="p-4">
-          <h2 className="p-4 text-lg">ویرایش تنظیمات سایت</h2>
+          <div className="admin-header">
+            <h4 className="p-4">ویرایش تنظیمات سایت</h4>
+          </div>
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
           {loading ? (

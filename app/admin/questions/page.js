@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Container, Row, Alert, Table, Modal, Button } from "react-bootstrap";
+import { Container, Row, Alert, Table } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
-import { CiEdit } from "react-icons/ci";
-import { FaRegTrashCan } from "react-icons/fa6";
-import { FaCheck } from "react-icons/fa";
 import Link from "next/link";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import { FaRegTrashCan } from "react-icons/fa6";
+import { CiEdit } from "react-icons/ci";
+import { FaCheck } from "react-icons/fa";
 
 const Questions = () => {
   const [faqs, setFaqs] = useState([]);
@@ -36,19 +37,16 @@ const Questions = () => {
     fetchFaqs();
   }, []);
 
-  // باز کردن مدال حذف و تنظیم سوال مورد نظر
   const openDeleteModal = (faq) => {
     setFaqToDelete(faq);
     setShowDeleteModal(true);
   };
 
-  // بستن مدال حذف
   const closeDeleteModal = () => {
     setFaqToDelete(null);
     setShowDeleteModal(false);
   };
 
-  // حذف پس از تایید مدال
   const confirmDelete = async () => {
     if (!faqToDelete) return;
 
@@ -100,8 +98,9 @@ const Questions = () => {
     <Container fluid className="max-w-6xl mx-auto p-4">
       <Row>
         <main className="p-4">
-          <h2 className="font-bold mb-4 text-right">مدیریت سوالات متداول</h2>
-
+          <div className="admin-header">
+            <h4 className="font-bold mb-4 text-right">مدیریت سوالات متداول</h4>
+          </div>
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
 
@@ -109,7 +108,6 @@ const Questions = () => {
             <LoadingSpinner />
           ) : (
             <>
-              {/* جدول سوالات پاسخ داده شده */}
               <div className="p-6 max-w-5xl mx-auto">
                 <h3 className="mb-3 text-right text-purple-600">
                   سوالات پاسخ داده شده
@@ -135,7 +133,6 @@ const Questions = () => {
                         <th className="p-1 text-center align-middle">
                           پاسخ سوال
                         </th>
-
                         <th className="p-1 text-center align-middle">وضعیت</th>
                         <th className="p-1 text-center align-middle">عملیات</th>
                       </tr>
@@ -177,7 +174,6 @@ const Questions = () => {
                 )}
               </div>
 
-              {/* جدول سوالات پاسخ داده نشده یا غیر فعال */}
               <div className="p-6 max-w-5xl mx-auto">
                 <h3 className="mb-3 text-right text-purple-600">
                   سوالات پاسخ داده نشده یا غیرفعال
@@ -202,21 +198,19 @@ const Questions = () => {
                         <th className="p-1 text-center align-middle">
                           پاسخ سوال
                         </th>
-
                         <th className="p-1 text-center align-middle">وضعیت</th>
                         <th className="p-1 text-center align-middle">عملیات</th>
                       </tr>
                     </thead>
                     <tbody>
                       {unansweredFaqs
-                        .sort((a, b) => a.order - b.order) // اول مرتب می‌کنیم بر اساس order واقعی
-                        .map((faq, index) => (
+                        .sort((a, b) => a.order - b.order)
+                        .map((faq) => (
                           <tr key={faq._id} className="border-t">
                             <td className="p-2">{faq.question}</td>
                             <td className="p-2">
                               {faq.answer || <em>بدون پاسخ</em>}
                             </td>
-                            {/* اینجا order جدید نمایش داده میشه */}
                             <td className="p-2 text-center">
                               <button
                                 onClick={() => toggleStatus(faq._id)}
@@ -250,30 +244,17 @@ const Questions = () => {
             </>
           )}
 
-          {/* مدال حذف */}
-          <Modal show={showDeleteModal} onHide={closeDeleteModal} centered>
-            <Modal.Header closeButton>
-              <Modal.Title>تأیید حذف سوال</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              {faqToDelete ? (
-                <p>
-                  آیا مطمئن هستید که می‌خواهید سوال "{faqToDelete.question}" را
-                  حذف کنید؟
-                </p>
-              ) : (
-                <p>هیچ سوالی انتخاب نشده است.</p>
-              )}
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={closeDeleteModal}>
-                لغو
-              </Button>
-              <Button variant="danger" onClick={confirmDelete}>
-                حذف کن
-              </Button>
-            </Modal.Footer>
-          </Modal>
+          <ConfirmDeleteModal
+            show={showDeleteModal}
+            onClose={closeDeleteModal}
+            onConfirm={confirmDelete}
+            title="تأیید حذف سوال"
+            message={
+              faqToDelete
+                ? `آیا مطمئن هستید که می‌خواهید سوال "${faqToDelete.question}" را حذف کنید؟`
+                : undefined
+            }
+          />
         </main>
       </Row>
     </Container>

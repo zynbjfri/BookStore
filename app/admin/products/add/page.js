@@ -160,7 +160,9 @@ const AddProduct = () => {
 
   return (
     <>
-      <h2 className="my-4">افزودن محصول</h2>
+      <div className="admin-header">
+        <h4 className="my-4">افزودن محصول</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

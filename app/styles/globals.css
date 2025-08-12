@@ -99,13 +99,13 @@ html {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
   width: 240px;
-  height: 100%;
+  height: 100vh;
   flex-shrink: 0;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
   box-sizing: border-box;
+  overflow-y: auto;
   transition: all 0.3s ease;
-  overflow: hidden;
   z-index: 1001;
   position: relative;
 }
@@ -287,6 +287,21 @@ html {
 .btn-group-inline {
   display: inline-flex;
   gap: 5px;
+}
+.status-active {
+  background-color: #d4edda; /* سبز روشن */
+  color: #155724; /* سبز تیره */
+  border-radius: 5px;
+  padding: 5px 10px;
+  display: inline-block;
+}
+
+.status-inactive {
+  background-color: #f8d7da; /* قرمز روشن */
+  color: #721c24; /* قرمز تیره */
+  border-radius: 5px;
+  padding: 5px 10px;
+  display: inline-block;
 }
 
 .custom-thead {
@@ -1198,4 +1213,12 @@ button:hover .icon-wrapper {
 .footer-text-block {
   min-width: 150px;
   max-width: 300px;
+}
+.admin-header {
+  display: flex; /* معادل d-flex */
+  justify-content: space-between; /* معادل justify-content-between */
+  align-items: center; /* معادل align-items-center */
+  margin-top: 1.5rem; /* معادل my-4 (تقریباً 1.5rem) */
+  margin-bottom: 1.5rem;
+  /* اینجا هر استایل دیگه هم اضافه کن */
 }

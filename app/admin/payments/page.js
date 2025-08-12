@@ -61,7 +61,7 @@ const Payments = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center m-3">
+      <div className="admin-header">
         <h4 className="my-4">مدیریت پرداخت ها</h4>
       </div>
       {success && <div className="alert alert-success">{success}</div>}

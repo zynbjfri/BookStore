@@ -30,8 +30,8 @@ const UpdateCategory = () => {
 
     fetchData();
   }, [id]);
-  
-//اعتبارسنجی
+
+  //اعتبارسنجی
   const validateForm = () => {
     if (name.trim() === "") {
       setFormError("نام دسته بندی الزامی میباشد");
@@ -70,7 +70,9 @@ const UpdateCategory = () => {
   };
   return (
     <>
-      <h2 className="my-4">ویرایش دسته بندی :{name}</h2>
+      <div className="admin-header">
+        <h4 className="my-4">ویرایش دسته بندی :{name}</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

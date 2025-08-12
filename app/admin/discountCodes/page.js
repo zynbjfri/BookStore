@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import { Table, Modal, Button } from "react-bootstrap";
 import Link from "next/link";
 import {
@@ -23,7 +24,7 @@ const DiscountCodes = () => {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedDiscount, setSelectedDiscount] = useState(null);
 
-  // مودال حذف
+  // مودال حذف عمومی
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [discountToDelete, setDiscountToDelete] = useState(null);
 
@@ -59,10 +60,9 @@ const DiscountCodes = () => {
       });
       if (!response.ok) throw new Error("مشکلی در حذف کد تخفیف پیش آمد");
       setDiscounts(discounts.filter((d) => d._id !== discountToDelete));
-      setShowDeleteModal(false);
-      setDiscountToDelete(null);
     } catch (err) {
       setError(err.message);
+    } finally {
       setShowDeleteModal(false);
       setDiscountToDelete(null);
     }
@@ -80,7 +80,7 @@ const DiscountCodes = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center m-3">
+      <div className="admin-header">
         <h4 className="my-4 d-flex align-items-center gap-2">
           مدیریت کدهای تخفیف
         </h4>
@@ -138,14 +138,10 @@ const DiscountCodes = () => {
                 </td>
                 <td>
                   {discount.status ? (
-                    <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                      فعال
-                    </div>
+                    <div className="status-active">فعال</div>
                   ) : (
-                    <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                      غیرفعال
-                    </div>
-                  )}{" "}
+                    <div className="status-inactive">غیرفعال</div>
+                  )}
                 </td>
                 <td>
                   <div className="btn-group-inline">
@@ -175,6 +171,7 @@ const DiscountCodes = () => {
           </tbody>
         </Table>
       )}
+
       {/* مودال جزئیات */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
@@ -232,7 +229,6 @@ const DiscountCodes = () => {
                       : "-"}
                   </td>
                 </tr>
-
                 <tr>
                   <th>شناسه</th>
                   <td>{selectedDiscount._id}</td>
@@ -250,25 +246,14 @@ const DiscountCodes = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* مودال حذف */}
-      <Modal
+      {/* مودال حذف عمومی */}
+      <ConfirmDeleteModal
         show={showDeleteModal}
-        onHide={() => setShowDeleteModal(false)}
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>تأیید حذف</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>آیا از حذف این کد تخفیف مطمئن هستید؟</Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
-            انصراف
-          </Button>
-          <Button variant="danger" onClick={handleDelete}>
-            حذف
-          </Button>
-        </Modal.Footer>
-      </Modal>
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title="تأیید حذف کد تخفیف"
+        message="آیا از حذف این کد تخفیف مطمئن هستید؟"
+      />
     </>
   );
 };

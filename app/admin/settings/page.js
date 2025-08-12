@@ -51,7 +51,11 @@ const Settings = () => {
         setSetting({
           ...data,
           social: mergedSocial,
-          contactInfo: data.contactInfo || { phone: "", email: "", address: "" },
+          contactInfo: data.contactInfo || {
+            phone: "",
+            email: "",
+            address: "",
+          },
         });
 
         if (data.logo) setLogoPreview(data.logo);
@@ -67,7 +71,9 @@ const Settings = () => {
     <Container fluid className="max-w-4xl mx-auto p-6 space-y-6">
       <Row>
         <main className="p-4">
-          <h2 className="p-4 text-lg">تنظیمات سایت</h2>
+          <div className="admin-header">
+            <h2 className="p-4 ">تنظیمات سایت</h2>
+          </div>
           {error && <GeneralError error={error} />}
           {loading ? (
             <LoadingSpinner />

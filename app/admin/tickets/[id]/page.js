@@ -153,8 +153,10 @@ const EditTicket = () => {
     <Container fluid className="max-w-6xl mx-auto p-4">
       <Row>
         <main className="p-4">
-          <h3 className="mb-4 text-right">ویرایش تیکت</h3>
+        <div className="admin-header">
 
+          <h4 className="mb-4 text-right">ویرایش تیکت</h4>
+</div>
           {error && (
             <GeneralError
               error={error}

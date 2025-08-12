@@ -249,10 +249,12 @@ const UpdateProduct = () => {
 
   return (
     <>
-      <h2 className="my-4">ویرایش محصول: {name}</h2>
+      {" "}
+      <div className="admin-header">
+        <h4 className="my-4">ویرایش محصول: {name}</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
-
       <Form onSubmit={handleSubmit}>
         <Form.Group className="mb-3">
           <Form.Label>

@@ -1,82 +1,80 @@
 "use client";
-import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
-import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { Table, Modal, Button } from "react-bootstrap";
-import {
-  AiOutlineDelete,
-  AiOutlineEdit,
-  AiOutlinePlus,
-  AiOutlinePaperClip,
-} from "react-icons/ai";
+import { Table } from "react-bootstrap";
+import Link from "next/link";
+import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus, AiOutlinePaperClip } from "react-icons/ai";
 import { FaDownload } from "react-icons/fa";
+
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralError from "@/app/components/ui/GeneralError";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
 
+  // دریافت لیست محصولات
   useEffect(() => {
     const fetchProducts = async () => {
-      setLoading(true);
-      setError(null);
       try {
+        setLoading(true);
         const response = await fetch("/api/products");
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ message: "مشکل در دریافت محصولات" }));
-          throw new Error(errorData.message || "مشکل در دریافت محصولات");
-        }
+        if (!response.ok) throw new Error("مشکل در دریافت محصولات");
+
         const data = await response.json();
         data.sort((a, b) => a.name.localeCompare(b.name, "fa"));
         setProducts(data);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || "خطا در دریافت محصولات");
       } finally {
         setLoading(false);
       }
     };
+
     fetchProducts();
   }, []);
 
-  const confirmDelete = (id) => {
-    setProductToDelete(id);
+  // باز کردن مدال حذف
+  const openDeleteModal = (product) => {
+    setProductToDelete(product);
     setShowDeleteModal(true);
   };
 
-  const handleDelete = async () => {
+  // بستن مدال حذف
+  const closeDeleteModal = () => {
+    setProductToDelete(null);
+    setShowDeleteModal(false);
+  };
+
+  // حذف محصول
+  const confirmDelete = async () => {
     if (!productToDelete) return;
+
     try {
-      const response = await fetch(`/api/products/${productToDelete}`, {
+      const response = await fetch(`/api/products/${productToDelete._id}`, {
         method: "DELETE",
       });
-      if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ message: "مشکلی در حذف پیش آمد" }));
-        throw new Error(errorData.message || "مشکلی در حذف پیش آمد");
-      }
-      setProducts(products.filter((p) => p._id !== productToDelete));
+      if (!response.ok) throw new Error("مشکلی در حذف پیش آمد");
+
+      setProducts((prev) => prev.filter((p) => p._id !== productToDelete._id));
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "خطا در حذف محصول");
     } finally {
-      setShowDeleteModal(false);
-      setProductToDelete(null);
+      closeDeleteModal();
     }
   };
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center my-4">
+      <div className="admin-header">
         <h4>مدیریت محصولات</h4>
         <Link href="/admin/products/add">
           <button className="btn-custom-add">
-            <AiOutlinePlus className="me-1" />
-            افزودن محصول
+            <AiOutlinePlus className="me-1" /> افزودن محصول
           </button>
         </Link>
       </div>
@@ -85,16 +83,10 @@ const Products = () => {
 
       {loading ? (
         <LoadingSpinner />
-      ) : products.length === 0 && !error ? (
+      ) : products.length === 0 ? (
         <p className="text-center">هیچ محصولی یافت نشد.</p>
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
+        <Table striped bordered hover responsive className="align-middle custom-table">
           <thead className="custom-header">
             <tr className="text-center">
               <th>#</th>
@@ -102,8 +94,6 @@ const Products = () => {
               <th>نام</th>
               <th>فایل</th>
               <th>نوع فایل</th>
-              {/* <th>دسته‌بندی</th> */}
-              {/* <th>برچسب‌ها</th> */}
               <th>قیمت</th>
               <th>قیمت تخفیفی</th>
               <th>وضعیت فروش</th>
@@ -118,11 +108,7 @@ const Products = () => {
                 <td>{index + 1}</td>
                 <td>
                   <img
-                    src={
-                      product.imageUrl
-                        ? `${product.imageUrl}?t=${new Date().getTime()}`
-                        : "/placeholder-image.png"
-                    }
+                    src={product.imageUrl ? `${product.imageUrl}?t=${Date.now()}` : "/placeholder-image.png"}
                     alt={product.name}
                     width="50"
                     height="50"
@@ -132,27 +118,14 @@ const Products = () => {
                 <td>{product.name}</td>
                 <td>
                   {product.fileUrl ? (
-                    <a
-                      href={product.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={product.fileUrl} target="_blank" rel="noopener noreferrer">
                       <FaDownload />
                     </a>
                   ) : (
                     "-"
                   )}
                 </td>
-                <td>{product.fileType?.toUpperCase()}</td>
-                {/* <td>{product.category?.name || "بدون دسته‌بندی"}</td> */}
-                {/* <td>
-                  {product.tags?.length
-                    ? product.tags
-                        .map((tag) => tag.name)
-                        .sort((a, b) => a.localeCompare(b, "fa"))
-                        .join("، ")
-                    : "-"}
-                </td> */}
+                <td>{product.fileType?.toUpperCase() || "-"}</td>
                 <td>{product.price?.toLocaleString("fa-IR")} تومان</td>
                 <td>
                   {product.discountedPrice > 0
@@ -161,24 +134,16 @@ const Products = () => {
                 </td>
                 <td>
                   {product.saleStatus ? (
-                    <div className="text-black rounded w-75 mx-auto d-flex justify-content-center">
-                      آماده فروش
-                    </div>
+                    <div className="status-active">آماده فروش</div>
                   ) : (
-                    <div className="text-danger rounded w-75 mx-auto d-flex justify-content-center">
-                      غیر قابل فروش
-                    </div>
+                    <div className="status-inactive">غیر قابل فروش</div>
                   )}
                 </td>
                 <td>
                   {product.isActive ? (
-                    <div className="text-black rounded w-75 mx-auto d-flex justify-content-center">
-                      فعال
-                    </div>
+                    <div className="status-active">فعال</div>
                   ) : (
-                    <div className="text-danger rounded w-75 mx-auto d-flex justify-content-center">
-                      غیرفعال
-                    </div>
+                    <div className="status-inactive">غیرفعال</div>
                   )}
                 </td>
                 <td>{product.description?.substring(0, 30) || "-"}...</td>
@@ -195,7 +160,7 @@ const Products = () => {
                       </button>
                     </Link>
                     <button
-                      onClick={() => confirmDelete(product._id)}
+                      onClick={() => openDeleteModal(product)}
                       className="btn-custom-delete"
                     >
                       <AiOutlineDelete />
@@ -208,25 +173,17 @@ const Products = () => {
         </Table>
       )}
 
-      {/* Modal حذف */}
-      <Modal
+      <ConfirmDeleteModal
         show={showDeleteModal}
-        onHide={() => setShowDeleteModal(false)}
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>تأیید حذف</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>آیا از حذف این محصول مطمئن هستید؟</Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
-            انصراف
-          </Button>
-          <Button variant="danger" onClick={handleDelete}>
-            حذف
-          </Button>
-        </Modal.Footer>
-      </Modal>
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+        title="تأیید حذف محصول"
+        message={
+          productToDelete
+            ? `آیا مطمئن هستید که می‌خواهید محصول "${productToDelete.name}" را حذف کنید؟`
+            : undefined
+        }
+      />
     </>
   );
 };

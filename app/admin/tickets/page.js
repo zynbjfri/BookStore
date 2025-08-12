@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Container, Row, Alert, Table } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import moment from "moment-jalaali";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { CiEdit } from "react-icons/ci";
@@ -16,6 +17,9 @@ const Tickets = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [ticketToDelete, setTicketToDelete] = useState(null);
 
   const fetchTickets = async () => {
     try {
@@ -43,17 +47,25 @@ const Tickets = () => {
     }
   }, [message]);
 
-  const handleDelete = async (id) => {
-    if (!confirm("آیا مطمئن هستید؟")) return;
+  const confirmDelete = (ticket) => {
+    setTicketToDelete(ticket);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!ticketToDelete) return;
     try {
-      const res = await fetch(`/api/tickets/${id}`, {
+      const res = await fetch(`/api/tickets/${ticketToDelete._id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("حذف تیکت با مشکل مواجه شد");
-      setTickets((prev) => prev.filter((t) => t._id !== id));
+      setTickets((prev) => prev.filter((t) => t._id !== ticketToDelete._id));
       setMessage("تیکت با موفقیت حذف شد.");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setShowDeleteModal(false);
+      setTicketToDelete(null);
     }
   };
 
@@ -61,9 +73,11 @@ const Tickets = () => {
     <Container fluid className="max-w-6xl mx-auto p-4">
       <Row>
         <main className="p-4">
-          <h2 className="font-bold mb-4 text-right">
-            مدیریت تیکت‌های پشتیبانی
-          </h2>
+          <div className="admin-header">
+            <h4 className="font-bold mb-4 text-right">
+              مدیریت تیکت‌های پشتیبانی
+            </h4>
+          </div>
 
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
@@ -136,7 +150,7 @@ const Tickets = () => {
                             ویرایش
                           </Link>
                           <button
-                            onClick={() => handleDelete(ticket._id)}
+                            onClick={() => confirmDelete(ticket)}
                             className="btn-custom-delete rounded"
                           >
                             <FaRegTrashCan />
@@ -150,6 +164,19 @@ const Tickets = () => {
               </Table>
             </div>
           )}
+
+          {/* مدال تایید حذف */}
+          <ConfirmDeleteModal
+            show={showDeleteModal}
+            onClose={() => setShowDeleteModal(false)}
+            onConfirm={handleDelete}
+            title="تأیید حذف تیکت"
+            message={
+              ticketToDelete
+                ? `آیا از حذف تیکت "${ticketToDelete.title}" مطمئن هستید؟`
+                : "آیا از حذف این تیکت مطمئن هستید؟"
+            }
+          />
         </main>
       </Row>
     </Container>

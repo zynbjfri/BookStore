@@ -109,8 +109,9 @@ const AddTicket = () => {
     <Container fluid className="max-w-6xl mx-auto p-4">
       <Row>
         <main className="p-4">
-          <h2 className="mb-4 text-right">افزودن تیکت جدید</h2>
-
+          <div className="admin-header">
+            <h4 className="mb-4 text-right">افزودن تیکت جدید</h4>
+          </div>
           {feedback.message && (
             <Alert variant={feedback.type === "error" ? "danger" : "success"}>
               {feedback.message}
