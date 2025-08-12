@@ -52,7 +52,7 @@ const ProductsByCategory = () => {
     .trim();
 
   return (
-    <section className="mb-3">
+    <section className="mb-3 margin-top">
       <section className="container-xxl">
         <section className="row">
           <section className="col">

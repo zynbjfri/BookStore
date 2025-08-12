@@ -5,15 +5,14 @@ import { join } from "path";
 import { writeFile } from "fs/promises";
 import { existsSync } from "fs";
 import mongoose from "mongoose";
-import Tag from "@/models/Tag";
-import Category from "@/models/Category";
+import "@/models/Tag"; 
+import "@/models/Category";
+
 // دریافت لیست تمام محصولات با اطلاعات مرتبط (دسته‌بندی و تگ‌ها)
 export async function GET(request) {
   try {
     await connectToDatabase();
     const products = await Product.find({})
-      .populate("category")
-      .populate("tags", "name");
     return new Response(JSON.stringify(products), {
       status: 200,
       headers: {

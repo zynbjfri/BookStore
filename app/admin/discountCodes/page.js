@@ -18,8 +18,14 @@ const DiscountCodes = () => {
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // مودال جزئیات
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedDiscount, setSelectedDiscount] = useState(null);
+
+  // مودال حذف
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [discountToDelete, setDiscountToDelete] = useState(null);
 
   useEffect(() => {
     const fetchDiscount = async () => {
@@ -38,12 +44,27 @@ const DiscountCodes = () => {
     fetchDiscount();
   }, []);
 
-  const handleDelete = async (id) => {
+  // باز کردن مودال حذف
+  const confirmDelete = (id) => {
+    setDiscountToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  // حذف کد تخفیف
+  const handleDelete = async () => {
+    if (!discountToDelete) return;
     try {
-      await fetch(`/api/discountCodes/${id}`, { method: "DELETE" });
-      setDiscounts(discounts.filter((d) => d._id !== id));
-    } catch {
-      setError("مشکلی در حذف کد تخفیف پیش آمد");
+      const response = await fetch(`/api/discountCodes/${discountToDelete}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("مشکلی در حذف کد تخفیف پیش آمد");
+      setDiscounts(discounts.filter((d) => d._id !== discountToDelete));
+      setShowDeleteModal(false);
+      setDiscountToDelete(null);
+    } catch (err) {
+      setError(err.message);
+      setShowDeleteModal(false);
+      setDiscountToDelete(null);
     }
   };
 
@@ -142,7 +163,7 @@ const DiscountCodes = () => {
                       <AiOutlineEdit />
                     </Link>
                     <button
-                      onClick={() => handleDelete(discount._id)}
+                      onClick={() => confirmDelete(discount._id)}
                       className="btn-custom-delete"
                     >
                       <AiOutlineDelete />
@@ -154,6 +175,7 @@ const DiscountCodes = () => {
           </tbody>
         </Table>
       )}
+      {/* مودال جزئیات */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>جزئیات کد تخفیف</Modal.Title>
@@ -224,6 +246,26 @@ const DiscountCodes = () => {
         <Modal.Footer>
           <Button variant="secondary" onClick={handleCloseModal}>
             بستن
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* مودال حذف */}
+      <Modal
+        show={showDeleteModal}
+        onHide={() => setShowDeleteModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید حذف</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>آیا از حذف این کد تخفیف مطمئن هستید؟</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            انصراف
+          </Button>
+          <Button variant="danger" onClick={handleDelete}>
+            حذف
           </Button>
         </Modal.Footer>
       </Modal>

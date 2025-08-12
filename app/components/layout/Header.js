@@ -66,17 +66,10 @@ const MenuItem = ({ menu }) => {
       >
         <Icon className="icon" />
         {menu.title}
-        {hasChildren && (
-          <FaIcons.FaChevronDown
-            style={{ marginLeft: "auto", fontSize: "0.7rem" }}
-          />
-        )}
+        {hasChildren && <FaIcons.FaChevronDown className="chevron-icon" />}
       </a>
       {hasChildren && open && (
-        <div
-          className="dropdown-menu position-absolute"
-          style={{ top: "100%", left: 0 }}
-        >
+        <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
             <MenuItem key={child._id} menu={child} />
           ))}
@@ -96,6 +89,8 @@ const Header = () => {
   const debounceRef = useRef(null);
   const router = useRouter();
   const [setting, setSetting] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   useEffect(() => {
     const fetchSetting = async () => {
       try {
@@ -132,11 +127,15 @@ const Header = () => {
 
   // بسته شدن لیست نتایج با کلیک بیرون
   useEffect(() => {
-    const handleClickOutside = () => setShowResults(false);
+    const handleClickOutside = () => {
+      setShowResults(false);
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
-  }, []);
-
+  }, [mobileMenuOpen]);
   // تغییر مقدار سرچ با دیبونس
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -168,30 +167,50 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-white shadow-sm py-3 px-5 sticky-top z-1000">
-      <div className="container-xxl">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
-          <a href="/">
-            {setting?.logo ? (
-              <Image
-                src={setting.logo}
-                alt="Logo"
-                width={60}
-                height={60}
-                priority
-              />
-            ) : (
-              <Image
-                src="/LOGO.jpeg"
-                alt="Default Logo"
-                width={60}
-                height={60}
-                priority
-              />
-            )}
-          </a>
+    <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
+      <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        {/* لوگو */}
+        <a
+          href="/"
+          className="d-flex align-items-center gap-2  d-none d-md-flex"
+        >
+          {setting?.logo ? (
+            <Image
+              src={setting.logo}
+              alt="Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          ) : (
+            <Image
+              src="/LOGO.jpeg"
+              alt="Default Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          )}
+        </a>
 
-          <div className="search-wrapper" onClick={(e) => e.stopPropagation()}>
+        {/* دکمه همبرگری موبایل */}
+        <button
+          className="hamburger-btn d-sm-none border-0 bg-transparent"
+          onClick={(e) => {
+            e.stopPropagation();
+            setMobileMenuOpen(!mobileMenuOpen);
+          }}
+          aria-label="Toggle menu"
+        >
+          <FaIcons.FaBars size={24} />
+        </button>
+
+        {/* سرچ - فقط زمانی که منوی موبایل باز نیست */}
+        {!mobileMenuOpen && (
+          <div
+            className="search-wrapper position-relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <input
               type="text"
               className="search-input"
@@ -205,7 +224,7 @@ const Header = () => {
             </span>
 
             {search.trim() && showResults && (
-              <div className="search-results">
+              <div className="search-results ">
                 {loadingSearch ? (
                   <div className="search-loading">در حال جست‌وجو...</div>
                 ) : results.length > 0 ? (
@@ -240,14 +259,32 @@ const Header = () => {
               </div>
             )}
           </div>
+        )}
 
-          <div className="d-flex gap-2 align-items-center">
-            <RoleBasedDashboardLink />
-            <LogoutButton />
-          </div>
+        {/* آیتم‌های سمت راست - همیشه نمایش داده شود */}
+        <div className=" auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
+          <RoleBasedDashboardLink  />
+          <LogoutButton/>
         </div>
+      </div>
 
-        <nav className="d-flex gap-4 justify-content-start text-muted position-relative mt-4">
+      {/* منوی اصلی */}
+      <nav className="d-none d-sm-flex gap-4 justify-content-start text-muted position-relative mt-4">
+        {loadingMenus ? (
+          <span className="text-muted">در حال بارگذاری...</span>
+        ) : menus.length > 0 ? (
+          menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+        ) : (
+          <span className="text-muted">منویی یافت نشد</span>
+        )}
+      </nav>
+
+      {/* منوی موبایل - نمایش وقتی باز است */}
+      {mobileMenuOpen && (
+        <nav
+          className="mobile-menu d-md-none"
+          onClick={(e) => e.stopPropagation()}
+        >
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
@@ -255,8 +292,13 @@ const Header = () => {
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}
+
+          <div className="d-flex gap-2 align-items-center mt-3">
+            <RoleBasedDashboardLink />
+            <LogoutButton />
+          </div>
         </nav>
-      </div>
+      )}
     </header>
   );
 };

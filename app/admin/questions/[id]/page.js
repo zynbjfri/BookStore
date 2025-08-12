@@ -67,16 +67,32 @@ const EditQuestionPage = () => {
     e.preventDefault();
     setError("");
     setMessage("");
-
+  
     if (!validate()) return;
-
+  
     try {
+      // گرفتن لیست سوالات برای بررسی تکراری بودن order
+      const resCheck = await fetch("/api/questions");
+      if (!resCheck.ok) throw new Error("خطا در دریافت سوالات برای بررسی ترتیب");
+      const allQuestions = await resCheck.json();
+  
+      // چک کردن order تکراری بجز سوال فعلی
+      const orderExists = allQuestions.some(
+        (q) => q.order === Number(formData.order) && q._id !== id
+      );
+  
+      if (orderExists) {
+        setFormErrors({ order: "ترتیب وارد شده تکراری است. لطفاً مقدار دیگری انتخاب کنید." });
+        return;
+      }
+  
+      // اگر تکراری نبود، ارسال درخواست بروزرسانی
       const res = await fetch(`/api/questions/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
+  
       if (!res.ok) throw new Error("خطا در بروزرسانی سوال");
       setMessage("سوال با موفقیت بروزرسانی شد.");
       router.push("/admin/questions");
@@ -84,7 +100,7 @@ const EditQuestionPage = () => {
       setError(err.message || "خطا در بروزرسانی سوال");
     }
   };
-
+  
   return (
     <Container fluid>
       <Row>
