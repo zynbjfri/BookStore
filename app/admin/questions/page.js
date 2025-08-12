@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Container, Row, Alert, Table } from "react-bootstrap";
+import { Container, Row, Alert, Table, Modal, Button } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
 import { CiEdit } from "react-icons/ci";
@@ -13,6 +13,10 @@ const Questions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
+
+  // حالات مدال حذف
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [faqToDelete, setFaqToDelete] = useState(null);
 
   useEffect(() => {
     const fetchFaqs = async () => {
@@ -32,19 +36,35 @@ const Questions = () => {
     fetchFaqs();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!confirm("آیا مطمئن هستید؟")) return;
+  // باز کردن مدال حذف و تنظیم سوال مورد نظر
+  const openDeleteModal = (faq) => {
+    setFaqToDelete(faq);
+    setShowDeleteModal(true);
+  };
+
+  // بستن مدال حذف
+  const closeDeleteModal = () => {
+    setFaqToDelete(null);
+    setShowDeleteModal(false);
+  };
+
+  // حذف پس از تایید مدال
+  const confirmDelete = async () => {
+    if (!faqToDelete) return;
+
     try {
-      const res = await fetch(`/api/questions/${id}`, {
+      const res = await fetch(`/api/questions/${faqToDelete._id}`, {
         method: "DELETE",
       });
 
       if (!res.ok) throw new Error("حذف انجام نشد");
 
       setMessage("سوال حذف شد");
-      setFaqs((prev) => prev.filter((item) => item._id !== id));
+      setFaqs((prev) => prev.filter((item) => item._id !== faqToDelete._id));
     } catch (err) {
       setError(err.message || "خطا در حذف سوال");
+    } finally {
+      closeDeleteModal();
     }
   };
 
@@ -68,12 +88,10 @@ const Questions = () => {
     }
   };
 
-  // سوالاتی که پاسخ داده شده و فعال هستند
   const answeredFaqs = faqs.filter(
     (faq) => faq.isActive === true && faq.answer && faq.answer.trim() !== ""
   );
 
-  // سوالاتی که پاسخ ندارند یا فعال نیستند
   const unansweredFaqs = faqs.filter(
     (faq) => faq.isActive === false || !faq.answer || faq.answer.trim() === ""
   );
@@ -145,7 +163,7 @@ const Questions = () => {
                                 <CiEdit /> ویرایش
                               </Link>
                               <button
-                                onClick={() => handleDelete(faq._id)}
+                                onClick={() => openDeleteModal(faq)}
                                 className="btn-custom-delete rounded"
                               >
                                 <FaRegTrashCan /> حذف
@@ -159,7 +177,6 @@ const Questions = () => {
                 )}
               </div>
 
-              {/* جدول سوالات پاسخ داده نشده یا غیر فعال */}
               {/* جدول سوالات پاسخ داده نشده یا غیر فعال */}
               <div className="p-6 max-w-5xl mx-auto">
                 <h3 className="mb-3 text-right text-purple-600">
@@ -217,7 +234,7 @@ const Questions = () => {
                                   <FaCheck /> پاسخ
                                 </Link>
                                 <button
-                                  onClick={() => handleDelete(faq._id)}
+                                  onClick={() => openDeleteModal(faq)}
                                   className="btn-custom-delete rounded"
                                 >
                                   <FaRegTrashCan /> حذف
@@ -232,6 +249,31 @@ const Questions = () => {
               </div>
             </>
           )}
+
+          {/* مدال حذف */}
+          <Modal show={showDeleteModal} onHide={closeDeleteModal} centered>
+            <Modal.Header closeButton>
+              <Modal.Title>تأیید حذف سوال</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              {faqToDelete ? (
+                <p>
+                  آیا مطمئن هستید که می‌خواهید سوال "{faqToDelete.question}" را
+                  حذف کنید؟
+                </p>
+              ) : (
+                <p>هیچ سوالی انتخاب نشده است.</p>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeDeleteModal}>
+                لغو
+              </Button>
+              <Button variant="danger" onClick={confirmDelete}>
+                حذف کن
+              </Button>
+            </Modal.Footer>
+          </Modal>
         </main>
       </Row>
     </Container>

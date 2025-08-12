@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Table, Button } from "react-bootstrap";
+import { Table, Button, Modal } from "react-bootstrap";
 import Link from "next/link";
 import { AiOutlinePlus, AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
 
@@ -12,6 +12,9 @@ const ProductFiles = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [fileToDelete, setFileToDelete] = useState(null);
 
   const fetchProduct = async () => {
     try {
@@ -31,7 +34,6 @@ const ProductFiles = () => {
       if (!res.ok) throw new Error("خطا در دریافت فایل‌ها");
       const data = await res.json();
 
-      // فایل اصلی اگر از قبل در لیست نیست، فقط یک بار اضافه شود
       const hasMainFile = data.some((f) => f.fileUrl === productData?.fileUrl);
 
       const allFiles = hasMainFile
@@ -45,7 +47,6 @@ const ProductFiles = () => {
             ...data,
           ];
 
-      // حذف فایل‌های تکراری بر اساس fileUrl
       const uniqueFiles = allFiles.filter(
         (f, index, self) =>
           self.findIndex((x) => x.fileUrl === f.fileUrl) === index
@@ -65,16 +66,13 @@ const ProductFiles = () => {
       const productData = await fetchProduct();
       const fileData = await fetchFiles(productData);
 
-      // اگر فایل اصلی ثبت نشده، ثبتش کن
       if (
         productData?.fileUrl &&
         !fileData?.some((f) => f.fileUrl === productData.fileUrl)
       ) {
         await fetch("/api/productFiles", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             product: productData._id,
             fileUrl: productData.fileUrl,
@@ -82,25 +80,33 @@ const ProductFiles = () => {
           }),
         });
 
-        await fetchFiles(productData); // Refresh
+        await fetchFiles(productData);
       }
     };
 
     init();
   }, [id]);
 
-  const handleDelete = async (fileId) => {
-    if (!confirm("آیا از حذف فایل مطمئن هستید؟")) return;
+  const confirmDelete = (fileId) => {
+    setFileToDelete(fileId);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!fileToDelete) return;
 
     try {
-      const res = await fetch(`/api/productFiles/${fileId}/`, {
+      const res = await fetch(`/api/productFiles/${fileToDelete}/`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("حذف ناموفق بود");
 
-      setFiles(files.filter((f) => f._id !== fileId));
+      setFiles(files.filter((f) => f._id !== fileToDelete));
     } catch (err) {
       setError("خطا در حذف فایل");
+    } finally {
+      setShowDeleteModal(false);
+      setFileToDelete(null);
     }
   };
 
@@ -191,7 +197,7 @@ const ProductFiles = () => {
                         <Button
                           variant="danger"
                           size="sm"
-                          onClick={() => handleDelete(f._id)}
+                          onClick={() => confirmDelete(f._id)}
                         >
                           <AiOutlineDelete /> حذف
                         </Button>
@@ -204,6 +210,26 @@ const ProductFiles = () => {
           </tbody>
         </Table>
       )}
+
+      {/* Modal حذف */}
+      <Modal
+        show={showDeleteModal}
+        onHide={() => setShowDeleteModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید حذف</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>آیا از حذف این فایل مطمئن هستید؟</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            انصراف
+          </Button>
+          <Button variant="danger" onClick={handleDelete}>
+            حذف
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <div className="mt-4 text-start">
         <Link href="/admin/products" className="btn-custom-add">

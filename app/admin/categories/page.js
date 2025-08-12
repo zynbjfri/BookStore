@@ -3,7 +3,7 @@ import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { Table } from "react-bootstrap";
+import { Table, Modal, Button } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 
 const Categories = () => {
@@ -11,6 +11,9 @@ const Categories = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState("");
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
 
   // دریافت دسته‌بندی‌ها
   useEffect(() => {
@@ -31,15 +34,25 @@ const Categories = () => {
     fetchCategories();
   }, []);
 
+  // باز کردن مودال حذف
+  const confirmDelete = (id) => {
+    setCategoryToDelete(id);
+    setShowDeleteModal(true);
+  };
+
   // حذف دسته‌بندی
-  const handleDelete = async (id) => {
+  const handleDelete = async () => {
+    if (!categoryToDelete) return;
     try {
-      const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/categories/${categoryToDelete}`, { method: "DELETE" });
       if (!res.ok) throw new Error("خطا در حذف دسته‌بندی");
-      setCategories(categories.filter((c) => c._id !== id));
+      setCategories(categories.filter((c) => c._id !== categoryToDelete));
       setSuccess("دسته‌بندی حذف شد.");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setShowDeleteModal(false);
+      setCategoryToDelete(null);
     }
   };
 
@@ -61,7 +74,10 @@ const Categories = () => {
           افزودن
         </Link>
       </div>
+
       {error && <GeneralError error={error} />}
+      {success && <p className="text-success text-center">{success}</p>}
+
       {loading ? (
         <LoadingSpinner />
       ) : (
@@ -110,7 +126,7 @@ const Categories = () => {
                           ویرایش
                         </Link>
                         <button
-                          onClick={() => handleDelete(category._id)}
+                          onClick={() => confirmDelete(category._id)}
                           className="btn-custom-delete"
                         >
                           <AiOutlineDelete />
@@ -125,6 +141,26 @@ const Categories = () => {
           </Table>
         </>
       )}
+
+      {/* Modal حذف */}
+      <Modal
+        show={showDeleteModal}
+        onHide={() => setShowDeleteModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید حذف</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>آیا از حذف این دسته‌بندی مطمئن هستید؟</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            انصراف
+          </Button>
+          <Button variant="danger" onClick={handleDelete}>
+            حذف
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 };
