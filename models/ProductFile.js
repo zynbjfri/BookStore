@@ -8,7 +8,7 @@ const productFileSchema = new mongoose.Schema(
     },
     fileType: {
       type: String,
-      enum: ["pdf", "zip", "docx", "jpg", "png", "mp4", "other"],
+      enum: ["pdf", "zip", "docx", "jpg", "png", "mp3", "wav", "other"],
       default: "other",
     },
     product: {

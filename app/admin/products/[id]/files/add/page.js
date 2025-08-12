@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Form, Alert } from "react-bootstrap";
 import Link from "next/link";
 
-const allowedTypes = ["pdf", "zip", "rar", "jpg", "jpeg", "png", "gif"];
+const allowedTypes = ["pdf", "zip", "rar", "jpg", "jpeg", "png", "gif","mp3", "wav"];
 
 const AddFile = () => {
   const { id } = useParams();

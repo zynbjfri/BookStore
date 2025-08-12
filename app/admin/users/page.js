@@ -24,6 +24,10 @@ const Users = () => {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
+  // وضعیت مدال حذف
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
   // دریافت کاربران از سرور در بارگذاری اولیه
   useEffect(() => {
     const fetchUsers = async () => {
@@ -42,20 +46,33 @@ const Users = () => {
     fetchUsers();
   }, []);
 
-  //  حذف کاربر
-  const handleDelete = async (id) => {
+  // باز کردن مودال حذف
+  const confirmDelete = (user) => {
+    setUserToDelete(user);
+    setShowDeleteModal(true);
+  };
+
+  // حذف کاربر پس از تایید
+  const handleDelete = async () => {
+    if (!userToDelete) return;
     setError(null);
     setSuccessMessage("");
     try {
-      const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/users/${userToDelete._id}`, {
+        method: "DELETE",
+      });
       if (!res.ok) throw new Error();
-      setUsers(users.filter((user) => user._id !== id));
+      setUsers(users.filter((user) => user._id !== userToDelete._id));
+      setSuccessMessage("کاربر با موفقیت حذف شد");
     } catch {
       setError("مشکلی در حذف کاربر پیش آمد");
+    } finally {
+      setShowDeleteModal(false);
+      setUserToDelete(null);
     }
   };
 
-  //  تغییر نقش کاربر بین ادمین و کاربر
+  // تغییر نقش کاربر بین ادمین و کاربر
   const handleToggleRole = async (id) => {
     setError(null);
     setSuccessMessage("");
@@ -86,13 +103,13 @@ const Users = () => {
     }
   };
 
-  //  باز کردن مدال نمایش جزئیات
+  // باز کردن مدال نمایش جزئیات
   const handleShowDetails = (user) => {
     setSelectedUser(user);
     setShowDetailsModal(true);
   };
 
-  //  بستن مدال
+  // بستن مدال جزئیات
   const handleCloseModal = () => {
     setSelectedUser(null);
     setShowDetailsModal(false);
@@ -104,7 +121,11 @@ const Users = () => {
 
       {/* نمایش پیام موفقیت یا خطا */}
       {successMessage && (
-        <Alert variant="success" dismissible>
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setSuccessMessage("")}
+        >
           {successMessage}
         </Alert>
       )}
@@ -170,7 +191,7 @@ const Users = () => {
 
                     <button
                       className="btn-custom-delete"
-                      onClick={() => handleDelete(user._id)}
+                      onClick={() => confirmDelete(user)}
                     >
                       <AiOutlineDelete /> حذف
                     </button>
@@ -182,7 +203,7 @@ const Users = () => {
         </Table>
       )}
 
-      {/*  مدال نمایش جزئیات کاربر */}
+      {/* مدال نمایش جزئیات کاربر */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>جزئیات کاربر</Modal.Title>
@@ -230,6 +251,32 @@ const Users = () => {
         <Modal.Footer>
           <Button variant="secondary" onClick={handleCloseModal}>
             بستن
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* مودال تایید حذف */}
+      <Modal
+        show={showDeleteModal}
+        onHide={() => setShowDeleteModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید حذف کاربر</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          آیا از حذف کاربر{" "}
+          <strong>
+            {userToDelete ? `${userToDelete.firstname} ${userToDelete.lastname}` : ""}
+          </strong>{" "}
+          مطمئن هستید؟
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            انصراف
+          </Button>
+          <Button variant="danger" onClick={handleDelete}>
+            حذف
           </Button>
         </Modal.Footer>
       </Modal>
