@@ -16,7 +16,7 @@ const Tickets = () => {
   const [tickets, setTickets] = useState([]);
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(""); // پیام خطا و موفقیت عمومی
+  const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -76,7 +76,7 @@ const Tickets = () => {
       if (res.ok) {
         setSuccessMessage("تیکت با موفقیت حذف شد");
         setErrorMessage("");
-        setTickets((prev) => prev.filter((tickets) => tickets._id !== id));
+        setTickets((prev) => prev.filter((ticket) => ticket._id !== id));
       } else {
         const data = await res.json();
         setErrorMessage(data?.error || "خطایی در حذف تیکت پیش آمد");
@@ -103,7 +103,7 @@ const Tickets = () => {
             bordered
             hover
             responsive
-            className="mt-5 text-center align-middle text-table"
+            className="text-center align-middle text-table"
           >
             <thead>
               <tr>

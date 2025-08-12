@@ -3,8 +3,7 @@ import Ticket from "@/models/Ticket";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import sanitizeHtml from "sanitize-html";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { requireRole } from "@/app/utils/auth";
 
 const MAX_TEXT = 2000;
 
@@ -14,10 +13,16 @@ export async function GET(request, { params }) {
   const { id } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
-    return new Response(JSON.stringify({ message: "شناسه نامعتبر است." }), {
-      status: 400,
-    });
+    return NextResponse.json(
+      { message: "شناسه نامعتبر است." },
+      {
+        status: 400,
+      }
+    );
   }
+
+  const errorResponse = await requireRole(request, ["admin"]);
+  if (errorResponse instanceof NextResponse) return errorResponse;
 
   try {
     const ticket = await Ticket.findById(id).populate(
@@ -25,12 +30,15 @@ export async function GET(request, { params }) {
       "firstname lastname email username phoneNumber createdAt isActive"
     );
     if (!ticket) {
-      return new Response(JSON.stringify({ message: "تیکت پیدا نشد." }), {
-        status: 404,
-      });
+      return NextResponse.json(
+        { message: "تیکت پیدا نشد." },
+        {
+          status: 404,
+        }
+      );
     }
 
-    return new Response(JSON.stringify(ticket), { status: 200 });
+    return NextResponse.json(ticket, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { message: "خطا در دریافت تیکت", error: error.message },
@@ -50,29 +58,25 @@ export async function POST(request, { params }) {
     );
   }
 
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return new Response(JSON.stringify({ message: "Unauthorized" }), {
-        status: 401,
-      });
-    }
+  const errorResponse = await requireRole(request, ["admin"]);
+  if (errorResponse instanceof NextResponse) return errorResponse;
 
-    const userId = session.user.id;
+  try {
     const { text } = await request.json();
 
-    // basic validation
-
     if (!text || !text.trim()) {
-      return new Response(JSON.stringify({ message: "متن پیام الزامی است" }), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: "متن پیام الزامی است" },
+        {
+          status: 400,
+        }
+      );
     }
     if (text.length > MAX_TEXT) {
-      return new Response(
-        JSON.stringify({
+      return NextResponse.json(
+        {
           message: `متن پیام باید حداکثر ${MAX_TEXT} کاراکتر باشد`,
-        }),
+        },
         { status: 400 }
       );
     }
@@ -82,11 +86,15 @@ export async function POST(request, { params }) {
       allowedTags: [],
       allowedAttributes: {},
     }).trim();
+
     const ticket = await Ticket.findById(id);
     if (!ticket) {
-      return new Response(JSON.stringify({ message: "تیکت پیدا نشد" }), {
-        status: 404,
-      });
+      return NextResponse.json(
+        { message: "تیکت پیدا نشد" },
+        {
+          status: 404,
+        }
+      );
     }
 
     // اضافه کردن پیام جدید
@@ -100,15 +108,20 @@ export async function POST(request, { params }) {
     ticket.updatedAt = new Date();
     await ticket.save();
 
-    return new Response(JSON.stringify(newMessage), { status: 201 });
+    return NextResponse.json(newMessage, { status: 201 });
   } catch (err) {
-    return new Response(JSON.stringify({ message: err.message }), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: err.message },
+      {
+        status: 500,
+      }
+    );
   }
 }
 
 export async function DELETE(request, { params }) {
+  await connectToDatabase();
+
   const { id } = await params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -117,6 +130,8 @@ export async function DELETE(request, { params }) {
       { status: 400 }
     );
   }
+  const errorResponse = await requireRole(request, ["admin"]);
+  if (errorResponse instanceof NextResponse) return errorResponse;
 
   try {
     const deletedTicket = await Ticket.findByIdAndDelete(id);
@@ -143,13 +158,10 @@ export async function PATCH(request, { params }) {
       { status: 400 }
     );
   }
+  const errorResponse = await requireRole(request, ["admin"]);
+  if (errorResponse instanceof NextResponse) return errorResponse;
 
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
-
     const { status } = await request.json();
 
     // اعتبارسنجی وضعیت
