@@ -66,8 +66,8 @@ const CategoriesList = () => {
   );
 
   return (
-    <div className="content-wrapper py-4 px-4 rounded-2 mx-3">
-      <h6 className="text-center" style={{ color: "#71347b" }}>
+    <div className="content-wrapper categories-list py-4 px-4 rounded-2 mx-3">
+    <h6 className="text-center" style={{ color: "#71347b" }}>
         دسته بندی منتخب
       </h6>
       <div

@@ -102,8 +102,8 @@ const Products = () => {
               <th>نام</th>
               <th>فایل</th>
               <th>نوع فایل</th>
-              <th>دسته‌بندی</th>
-              <th>برچسب‌ها</th>
+              {/* <th>دسته‌بندی</th> */}
+              {/* <th>برچسب‌ها</th> */}
               <th>قیمت</th>
               <th>قیمت تخفیفی</th>
               <th>وضعیت فروش</th>
@@ -144,15 +144,15 @@ const Products = () => {
                   )}
                 </td>
                 <td>{product.fileType?.toUpperCase()}</td>
-                <td>{product.category?.name || "بدون دسته‌بندی"}</td>
-                <td>
+                {/* <td>{product.category?.name || "بدون دسته‌بندی"}</td> */}
+                {/* <td>
                   {product.tags?.length
                     ? product.tags
                         .map((tag) => tag.name)
                         .sort((a, b) => a.localeCompare(b, "fa"))
                         .join("، ")
                     : "-"}
-                </td>
+                </td> */}
                 <td>{product.price?.toLocaleString("fa-IR")} تومان</td>
                 <td>
                   {product.discountedPrice > 0

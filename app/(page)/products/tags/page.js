@@ -48,7 +48,7 @@ const ProductsByTag = () => {
               <section className="content-header d-flex justify-content-between align-items-center">
                 <h5 className="content-header-title">
                   <span>
-                    محصولات با برچسب: <span className="fs-6 text-black"> {tagQuery}</span>
+                    محصولات با برچسب: <span className="custom-name-query text-black "> {tagQuery}</span>
                   </span>
                 </h5>
                 <div className="text-center mt-4">

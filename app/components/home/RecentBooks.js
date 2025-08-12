@@ -4,6 +4,7 @@ import ProductCard from "./ProductCard";
 import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { getCategories } from "@/app/home/lib/getCategories";
 
 const RecentBooks = () => {
   const [books, setBooks] = useState([]);
@@ -14,13 +15,15 @@ const RecentBooks = () => {
   useEffect(() => {
     const fetchRecentBooks = async () => {
       try {
-        const data = await getRecentBooks();
-        if (!Array.isArray(data)) {
-          throw new Error("داده‌های دریافتی معتبر نیستند");
-        }
+        const [data, categories] = await Promise.all([
+          getRecentBooks(),
+          getCategories(),
+        ]);
+
+        const audioCategory = categories.find((cat) => cat.name === "صوتی");
 
         const sorted = data
-          .filter((book) => book.category?.name !== "صوتی") // حذف صوتی‌ها
+          .filter((book) => book.category !== audioCategory?._id)
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
 
