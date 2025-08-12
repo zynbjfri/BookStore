@@ -9,7 +9,6 @@ const questionSchema = new mongoose.Schema(
     },
     answer: {
       type: String,
-      required: [true, "پاسخ الزامی است"],
       trim: true,
     },
     order: {
@@ -26,7 +25,6 @@ const questionSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
-
 const Question =
   mongoose.models.Question || mongoose.model("Question", questionSchema);
 

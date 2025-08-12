@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
-import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { getCategories, getProducts } from "@/app/home/lib/getAudioBooks";
 
 const AudioBooks = () => {
   const [books, setBooks] = useState([]);
@@ -12,17 +12,24 @@ const AudioBooks = () => {
   const scrollRef = useRef(null);
 
   useEffect(() => {
-    const fetchAudioBooks = async () => {
+    const fetchData = async () => {
       try {
-        const data = await getRecentBooks();
+        // اول دسته‌ها رو بگیر
+        const categories = await getCategories();
+        // پیدا کردن دسته صوتی
+        const audioCategory = categories.find((cat) => cat.name === "صوتی");
+        if (!audioCategory) throw new Error("دسته صوتی پیدا نشد");
 
-        if (!Array.isArray(data)) {
-          throw new Error("داده‌های دریافتی معتبر نیستند");
+        // بعد محصولات رو بگیر
+        const products = await getProducts();
+
+        if (!Array.isArray(products)) {
+          throw new Error("داده‌های محصولات نامعتبر است");
         }
 
-        // فقط دسته‌بندی "صوتی"
-        const filtered = data
-          .filter((book) => book.category?.name === "صوتی")
+        // فیلتر بر اساس category id دسته صوتی
+        const filtered = products
+          .filter((product) => product.category === audioCategory._id)
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
 
@@ -34,7 +41,7 @@ const AudioBooks = () => {
       }
     };
 
-    fetchAudioBooks();
+    fetchData();
   }, []);
 
   const scroll = (direction) => {
@@ -62,10 +69,7 @@ const AudioBooks = () => {
                   <span>کتاب‌های صوتی</span>
                 </h2>
                 <div className="text-center mt-4">
-                  <Link
-                    href="/products/audio"
-                    className="text-decoration-none"
-                  >
+                  <Link href="/products/audio" className="text-decoration-none">
                     <p className="viwe">
                       مشاهده همه <FaArrowLeft />
                     </p>

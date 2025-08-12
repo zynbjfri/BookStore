@@ -48,7 +48,10 @@ const ShoppingGuide = () => {
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="container px-3 my-2 text-justify leading-8">
+    <div
+      dir="rtl"
+      className="container px-3 my-2 text-justify leading-8 padding-top"
+    >
       <h1 className="text-2xl font-bold my-3">راهنمای خرید</h1>
       {updatedAt && (
         <p className="text-sm text-gray-500 mb-4">

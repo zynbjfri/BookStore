@@ -1,0 +1,167 @@
+/* Large devices (≤ 991px) - Tablet و کوچکتر */
+@media (max-width: 991.98px) {
+  /* بنر کوچکتر */
+  .banner {
+    height: 200px;
+  }
+
+  /* حذف بخش شبکه‌های اجتماعی */
+  .social-section {
+    display: none !important;
+  }
+}
+
+/* Medium devices (≤ 768px) - موبایل‌های بزرگ */
+@media (max-width: 768px) {
+  /* مخفی کردن منوی اصلی */
+  nav.d-md-flex,
+  .d-none.d-md-flex,
+  .categories-list {
+    display: none !important;
+  }
+  .banner {
+    height: 200px;
+  }
+  /* کوچک کردن نام‌ها */
+  .custom-name-query {
+    font-size: 0.85rem;
+  }
+
+  /* تنظیم هدر */
+  .header-fixed .d-flex.align-items-center.gap-2 {
+    justify-content: flex-end;
+  }
+  .header-fixed {
+    margin-top: 30px;
+    margin-bottom: 0;
+    height: 130px;
+  }
+}
+
+/* بین 500px و 700px - تبلت و موبایل افقی */
+@media (min-width: 500px) and (max-width: 700px) {
+  footer section.d-flex.justify-content-between.flex-wrap {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  footer section.d-flex.flex-column.mb-4.text-end {
+    flex: 1 1 60%;
+    max-width: 60%;
+    text-align: right;
+  }
+
+  .social-section {
+    flex: 1 1 35%;
+    max-width: 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .social-section h6.header-style {
+    margin-bottom: 0.5rem;
+  }
+
+  .social-section > div {
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  footer
+    div.d-flex.justify-content-between.flex-wrap.gap-4.mx-5
+    > section.d-flex.flex-column.me-4.mb-4 {
+    display: none;
+  }
+}
+
+/* Small devices (≤ 575px) - موبایل کوچک */
+@media (max-width: 576px) {
+  nav.d-sm-flex,
+  .d-none.d-sm-flex,
+  .categories-list {
+    display: none !important;
+  }
+  /* بنر خیلی کوچک */
+  .banner {
+    height: 130px;
+  }
+  .header-fixed {
+    margin-top: 50px !important;
+  }
+  /* تنظیم متن هدر محتوا */
+  .content-header-title span {
+    font-size: 0.65rem;
+  }
+
+  .content-header-link a {
+    font-size: 0.45rem;
+  }
+
+  .content-wrapper {
+    padding-top: 100px !important;
+  }
+
+  /* کوچک کردن لینک "مشاهده" */
+  .viwe {
+    font-size: 0.65rem;
+  }
+
+  /* کوچک کردن فونت فوتر */
+  footer li ul,
+  footer ul li a {
+    font-size: 0.7rem !important;
+  }
+
+  /* چینش فوتر در موبایل */
+  footer section.d-flex.justify-content-between.flex-wrap {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  footer section.d-flex.flex-column.mb-4.text-end,
+  footer
+    div.d-flex.justify-content-between.flex-wrap.gap-4.mx-5
+    > section.d-flex.flex-column.me-4.mb-4 {
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+
+  footer div > div.d-flex.justify-content-between.flex-wrap.gap-4.mx-5 {
+    justify-content: center !important;
+  }
+
+  footer section.d-flex.flex-column.mb-4.text-end p {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 0 15px;
+  }
+
+  footer ul.list-unstyled li {
+    margin-bottom: 0.5rem;
+  }
+
+  /* مخفی کردن شبکه‌های اجتماعی */
+  .social-section {
+    display: none !important;
+  }
+}
+@media (max-width: 386px) {
+  .header-fixed {
+    height: 120px;
+  }
+  .banner {
+    height: 100px;
+  }
+}
+@media (min-width: 576px) and (max-width: 768px) {
+  .auth-buttons > * {
+    font-size: 0.8rem !important;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 6px !important;
+  }
+}

@@ -33,18 +33,8 @@ const Footer = () => {
 
       <section className="max-w-7xl mx-auto px-4 py-10">
         <section className="d-flex justify-content-between flex-wrap gap-4 mx-5">
-          <section
-            className="d-flex flex-column mb-4 text-end"
-            style={{ minWidth: "150px", maxWidth: "300px" }}
-          >
-            <p
-              className="text-muted small"
-              style={{
-                lineHeight: "1.9",
-                fontSize: "13px",
-                textAlign: "justify",
-              }}
-            >
+          <section className="d-flex flex-column mb-4 text-end d-none d-xl-flex footer-text-block">
+            <p className="small footer-paragraph">
               فروشگاه اینترنتی کتاب <strong>کتابکده</strong> جایی برای خرید
               آنلاین و دانلود کتاب‌های صوتی و الکترونیکی است. در کتاب‌فروشی
               آنلاین کتابکده هزاران کتاب گویا و الکترونیکی در دسترس است که در
@@ -54,10 +44,7 @@ const Footer = () => {
             </p>
           </section>
           <div className="d-flex justify-content-between flex-wrap gap-4 mx-5">
-            <section
-              className="d-flex flex-column me-4 mb-4"
-              style={{ minWidth: "150px" }}
-            >
+            <section className="d-flex flex-column me-4 mb-4 footer-column">
               <h6 className="header-style mb-3">کتابکده</h6>
               <ul className="list-unstyled">
                 <li>
@@ -75,13 +62,15 @@ const Footer = () => {
                     تماس با ما
                   </Link>
                 </li>
+                <li>
+                  <Link className="link-style" href={"/questions"}>
+                    سوالات متداول{" "}
+                  </Link>
+                </li>
               </ul>
             </section>
 
-            <section
-              className="d-flex flex-column me-4 mb-4"
-              style={{ minWidth: "150px" }}
-            >
+            <section className="d-flex flex-column me-4 mb-4 footer-column">
               <h6 className="header-style mb-3">راهنما و پشتیبانی</h6>
               <ul className="list-unstyled">
                 <li>
@@ -104,9 +93,9 @@ const Footer = () => {
           </div>
 
           <div>
-            <section className="d-flex flex-column gap-3 mb-4">
+            <section className="d-flex flex-column justify-content-center gap-3 mb-4 d-none d-sm-flex">
               <h6 className="header-style mb-3">شبکه های اجتماعی</h6>
-              <div className="d-flex justify-content-between me-4 mb-4">
+              <div className="d-flex justify-content-center align-items-center gap-2">
                 {social.telegram && (
                   <a
                     href={social.telegram}

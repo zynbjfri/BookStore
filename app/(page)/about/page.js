@@ -27,7 +27,10 @@ const About = () => {
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="container px-3 my-4 text-justify leading-8">
+    <div
+      dir="rtl"
+      className="container px-3 my-4 text-justify leading-8 padding-top"
+    >
       <h1 className="text-2xl font-bold mb-4">درباره کتابکده</h1>
       <div dangerouslySetInnerHTML={{ __html: aboutHtml }} />
     </div>
