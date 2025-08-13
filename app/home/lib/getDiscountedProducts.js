@@ -16,6 +16,7 @@ export async function getDiscountedProducts() {
   // فیلتر کردن محصولاتی که قیمت تخفیفی معتبر و بزرگ‌تر از صفر دارند
   const discounted = data.filter(
     (product) =>
+      product.saleStatus === true &&
       product.discountedPrice &&
       product.discountedPrice > 0 &&
       product.discountedPrice < product.price
