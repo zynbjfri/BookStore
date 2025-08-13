@@ -3,16 +3,21 @@ import React, { useState, useEffect } from "react";
 import { Container, Row, Alert, Table } from "react-bootstrap";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
-import { CiEdit } from "react-icons/ci";
-import { FaRegTrashCan } from "react-icons/fa6";
-import { AiOutlinePlus } from "react-icons/ai";
 import Link from "next/link";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import { FaRegTrashCan } from "react-icons/fa6";
+import { CiEdit } from "react-icons/ci";
+import { FaCheck } from "react-icons/fa";
 
 const Questions = () => {
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
+
+  // حالات مدال حذف
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [faqToDelete, setFaqToDelete] = useState(null);
 
   useEffect(() => {
     const fetchFaqs = async () => {
@@ -22,7 +27,6 @@ const Questions = () => {
         const data = await res.json();
 
         const sortedData = data.sort((a, b) => a.order - b.order);
-
         setFaqs(sortedData);
       } catch (err) {
         setError(err.message || "خطای ناشناخته");
@@ -33,17 +37,32 @@ const Questions = () => {
     fetchFaqs();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!confirm("آیا مطمئن هستید؟")) return;
+  const openDeleteModal = (faq) => {
+    setFaqToDelete(faq);
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    setFaqToDelete(null);
+    setShowDeleteModal(false);
+  };
+
+  const confirmDelete = async () => {
+    if (!faqToDelete) return;
+
     try {
-      await fetch(`/api/questions/${id}`, {
+      const res = await fetch(`/api/questions/${faqToDelete._id}`, {
         method: "DELETE",
       });
+
       if (!res.ok) throw new Error("حذف انجام نشد");
+
       setMessage("سوال حذف شد");
-      setFaqs((prev) => prev.filter((item) => item._id !== id));
+      setFaqs((prev) => prev.filter((item) => item._id !== faqToDelete._id));
     } catch (err) {
       setError(err.message || "خطا در حذف سوال");
+    } finally {
+      closeDeleteModal();
     }
   };
 
@@ -67,81 +86,175 @@ const Questions = () => {
     }
   };
 
+  const answeredFaqs = faqs.filter(
+    (faq) => faq.isActive === true && faq.answer && faq.answer.trim() !== ""
+  );
+
+  const unansweredFaqs = faqs.filter(
+    (faq) => faq.isActive === false || !faq.answer || faq.answer.trim() === ""
+  );
+
   return (
     <Container fluid className="max-w-6xl mx-auto p-4">
       <Row>
         <main className="p-4">
-          <h2 className="font-bold mb-4 text-right">مدیریت سوالات متداول</h2>
-
+          <div className="admin-header">
+            <h4 className="font-bold mb-4 text-right">مدیریت سوالات متداول</h4>
+          </div>
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
 
           {loading ? (
             <LoadingSpinner />
           ) : (
-            <div className="p-6 max-w-5xl mx-auto">
-              <Link
-                href="/admin/questions/add"
-                className="btn-custom-add  px-2 py-1 rounded mt-3"
-              >
-                <AiOutlinePlus />
-                افزودن
-              </Link>
+            <>
+              <div className="p-6 max-w-5xl mx-auto">
+                <h3 className="mb-3 text-right text-purple-600">
+                  سوالات پاسخ داده شده
+                </h3>
+                {answeredFaqs.length === 0 ? (
+                  <p className="text-center">سوالی پاسخ داده نشده است.</p>
+                ) : (
+                  <Table
+                    striped
+                    bordered
+                    hover
+                    responsive
+                    className="mb-5 text-center align-middle"
+                  >
+                    <thead className="bg-gray-200">
+                      <tr>
+                        <th className="p-1 text-center align-middle">
+                          ترتیب نمایش
+                        </th>
+                        <th className="p-1 text-center align-middle">
+                          عنوان سوال
+                        </th>
+                        <th className="p-1 text-center align-middle">
+                          پاسخ سوال
+                        </th>
+                        <th className="p-1 text-center align-middle">وضعیت</th>
+                        <th className="p-1 text-center align-middle">عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {answeredFaqs.map((faq) => (
+                        <tr key={faq._id} className="border-t">
+                          <td className="p-2 text-center">{faq.order}</td>
+                          <td className="p-2">{faq.question}</td>
+                          <td className="p-2">{faq.answer}</td>
+                          <td className="p-2 text-center">
+                            <button
+                              onClick={() => toggleStatus(faq._id)}
+                              className="text-sm border-0"
+                            >
+                              {faq.isActive ? "✅ " : "❌ "}
+                            </button>
+                          </td>
+                          <td className="p-2 text-center">
+                            <div className="d-flex justify-content-center align-items-center gap-3">
+                              <Link
+                                href={`/admin/questions/${faq._id}`}
+                                className="btn-custom-edit rounded px-1"
+                              >
+                                <CiEdit /> ویرایش
+                              </Link>
+                              <button
+                                onClick={() => openDeleteModal(faq)}
+                                className="btn-custom-delete rounded"
+                              >
+                                <FaRegTrashCan /> حذف
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </div>
 
-              <Table
-                striped
-                bordered
-                hover
-                responsive
-                className=" mt-5 text-center align-middle"
-              >
-                <thead className="bg-gray-200">
-                  <tr>
-                    <th className="p-1 text-center align-middle">عنوان سوال</th>
-                    <th className="p-1 text-center align-middle">پاسخ سوال</th>
-                    <th className="p-1 text-center align-middle">
-                      ترتیب نمایش
-                    </th>
-                    <th className="p-1 text-center align-middle">وضعیت</th>
-                    <th className="p-1 text-center align-middle">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {faqs.map((faq) => (
-                    <tr key={faq._id} className="border-t">
-                      <td className="p-2">{faq.question}</td>
-                      <td className="p-2">{faq.answer}</td>
-                      <td className="p-2 text-center">{faq.order}</td>
-                      <td className="p-2 text-center">
-                        <button
-                          onClick={() => toggleStatus(faq._id)}
-                          className="text-sm border-0"
-                        >
-                          {faq.isActive ? "✅ " : "❌ "}
-                        </button>
-                      </td>
-                      <td className="p-2 text-center">
-                        <div className="d-flex justify-center gap-3">
-                          <Link
-                            href={`/admin/questions/${faq._id}`}
-                            className="btn-custom-edit rounded px-1"
-                          >
-                            <CiEdit /> ویرایش
-                          </Link>
-                          <button
-                            onClick={() => handleDelete(faq._id)}
-                            className="btn-custom-delete rounded"
-                          >
-                            <FaRegTrashCan /> حذف
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
+              <div className="p-6 max-w-5xl mx-auto">
+                <h3 className="mb-3 text-right text-purple-600">
+                  سوالات پاسخ داده نشده یا غیرفعال
+                </h3>
+                {unansweredFaqs.length === 0 ? (
+                  <p className="text-center">
+                    هیچ سوال غیرفعال یا بدون پاسخ وجود ندارد.
+                  </p>
+                ) : (
+                  <Table
+                    striped
+                    bordered
+                    hover
+                    responsive
+                    className="text-center align-middle"
+                  >
+                    <thead className="bg-gray-200">
+                      <tr>
+                        <th className="p-1 text-center align-middle">
+                          عنوان سوال
+                        </th>
+                        <th className="p-1 text-center align-middle">
+                          پاسخ سوال
+                        </th>
+                        <th className="p-1 text-center align-middle">وضعیت</th>
+                        <th className="p-1 text-center align-middle">عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {unansweredFaqs
+                        .sort((a, b) => a.order - b.order)
+                        .map((faq) => (
+                          <tr key={faq._id} className="border-t">
+                            <td className="p-2">{faq.question}</td>
+                            <td className="p-2">
+                              {faq.answer || <em>بدون پاسخ</em>}
+                            </td>
+                            <td className="p-2 text-center">
+                              <button
+                                onClick={() => toggleStatus(faq._id)}
+                                className="text-sm border-0"
+                              >
+                                {faq.isActive ? "✅ " : "❌ "}
+                              </button>
+                            </td>
+                            <td className="p-2 text-center">
+                              <div className="d-flex justify-content-center align-items-center gap-3">
+                                <Link
+                                  href={`/admin/questions/${faq._id}`}
+                                  className="btn-custom-file rounded px-1"
+                                >
+                                  <FaCheck /> پاسخ
+                                </Link>
+                                <button
+                                  onClick={() => openDeleteModal(faq)}
+                                  className="btn-custom-delete rounded"
+                                >
+                                  <FaRegTrashCan /> حذف
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </Table>
+                )}
+              </div>
+            </>
           )}
+
+          <ConfirmDeleteModal
+            show={showDeleteModal}
+            onClose={closeDeleteModal}
+            onConfirm={confirmDelete}
+            title="تأیید حذف سوال"
+            message={
+              faqToDelete
+                ? `آیا مطمئن هستید که می‌خواهید سوال "${faqToDelete.question}" را حذف کنید؟`
+                : undefined
+            }
+          />
         </main>
       </Row>
     </Container>

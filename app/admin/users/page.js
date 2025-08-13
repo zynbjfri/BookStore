@@ -4,6 +4,7 @@ import { Alert, Table, Modal, Button } from "react-bootstrap";
 import { AiOutlineDelete } from "react-icons/ai";
 import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 
 // فرمت تاریخ به شمسی
 const formatPersianDate = (date) =>
@@ -14,17 +15,20 @@ const formatPersianDate = (date) =>
   });
 
 const Users = () => {
-  // وضعیت‌های مورد نیاز
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
-  // وضعیت مدال جزئیات
+  // جزئیات
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // دریافت کاربران از سرور در بارگذاری اولیه
+  // حذف
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
+  // دریافت کاربران
   useEffect(() => {
     const fetchUsers = async () => {
       setLoading(true);
@@ -42,20 +46,30 @@ const Users = () => {
     fetchUsers();
   }, []);
 
-  //  حذف کاربر
-  const handleDelete = async (id) => {
+  const confirmDelete = (user) => {
+    setUserToDelete(user);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!userToDelete) return;
     setError(null);
     setSuccessMessage("");
     try {
-      const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/users/${userToDelete._id}`, {
+        method: "DELETE",
+      });
       if (!res.ok) throw new Error();
-      setUsers(users.filter((user) => user._id !== id));
+      setUsers(users.filter((u) => u._id !== userToDelete._id));
+      setSuccessMessage("کاربر با موفقیت حذف شد");
     } catch {
       setError("مشکلی در حذف کاربر پیش آمد");
+    } finally {
+      setShowDeleteModal(false);
+      setUserToDelete(null);
     }
   };
 
-  //  تغییر نقش کاربر بین ادمین و کاربر
   const handleToggleRole = async (id) => {
     setError(null);
     setSuccessMessage("");
@@ -67,9 +81,7 @@ const Users = () => {
 
       const res = await fetch(`/api/users/${id}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role: newRole }),
       });
 
@@ -78,7 +90,6 @@ const Users = () => {
       setUsers((prev) =>
         prev.map((u) => (u._id === id ? { ...u, role: newRole } : u))
       );
-
       setSuccessMessage("نقش کاربر با موفقیت تغییر کرد");
       setTimeout(() => setSuccessMessage(""), 2000);
     } catch {
@@ -86,13 +97,11 @@ const Users = () => {
     }
   };
 
-  //  باز کردن مدال نمایش جزئیات
   const handleShowDetails = (user) => {
     setSelectedUser(user);
     setShowDetailsModal(true);
   };
 
-  //  بستن مدال
   const handleCloseModal = () => {
     setSelectedUser(null);
     setShowDetailsModal(false);
@@ -100,27 +109,25 @@ const Users = () => {
 
   return (
     <>
-      <h4 className="my-4">مدیریت کاربران</h4>
+      <div className="admin-header">
+        <h4 className="my-4">مدیریت کاربران</h4>
+      </div>
 
-      {/* نمایش پیام موفقیت یا خطا */}
       {successMessage && (
-        <Alert variant="success" dismissible>
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setSuccessMessage("")}
+        >
           {successMessage}
         </Alert>
       )}
       {error && <GeneralError error={error} />}
 
-      {/* نمایش جدول یا اسپینر */}
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
+        <Table striped bordered hover responsive className="align-middle custom-table">
           <thead>
             <tr>
               <th>شناسه</th>
@@ -167,10 +174,9 @@ const Users = () => {
                         ? "تبدیل به کاربر"
                         : "تبدیل به ادمین"}
                     </button>
-
                     <button
                       className="btn-custom-delete"
-                      onClick={() => handleDelete(user._id)}
+                      onClick={() => confirmDelete(user)}
                     >
                       <AiOutlineDelete /> حذف
                     </button>
@@ -182,7 +188,7 @@ const Users = () => {
         </Table>
       )}
 
-      {/*  مدال نمایش جزئیات کاربر */}
+      {/* مدال نمایش جزئیات */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>جزئیات کاربر</Modal.Title>
@@ -233,6 +239,19 @@ const Users = () => {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      {/* مدال تایید حذف عمومی */}
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title="تأیید حذف کاربر"
+        message={
+          userToDelete
+            ? `آیا از حذف کاربر ${userToDelete.firstname} ${userToDelete.lastname} مطمئن هستید؟`
+            : "آیا از حذف این کاربر مطمئن هستید؟"
+        }
+      />
     </>
   );
 };

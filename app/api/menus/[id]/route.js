@@ -104,7 +104,7 @@ export async function PUT(request, {params}) {
       id,
       {
         title: title.trim(),
-        url: url.trim(),
+        url: encodeURI(url.trim()),
         type,
         order: Number(order) || 0,
         parent: parent || null,

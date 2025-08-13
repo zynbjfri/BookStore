@@ -18,8 +18,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { question, answer, order, isActive } = await request.json();
-    console.log("📦 مقدار دریافتی order از کلاینت:", order);
+    const { question } = await request.json(); // فقط question رو می‌گیریم
 
     if (!question?.trim()) {
       return NextResponse.json(
@@ -28,26 +27,15 @@ export async function POST(request) {
       );
     }
 
-    if (!answer?.trim()) {
-      return NextResponse.json(
-        { message: "پاسخ سوال الزامی است" },
-        { status: 400 }
-      );
-    }
-
-    let finalOrder;
-    if (!order || isNaN(Number(order)) || Number(order) <= 0) {
-      const last = await Question.findOne().sort({ order: -1 });
-      finalOrder = last ? last.order + 1 : 1;
-    } else {
-      finalOrder = Number(order);
-    }
+    // تعیین order به صورت خودکار بر اساس آخرین مقدار موجود
+    const lastQuestion = await Question.findOne().sort({ order: -1 });
+    const newOrder = lastQuestion ? lastQuestion.order + 1 : 1;
 
     const newQuestion = await Question.create({
       question: question.trim(),
-      answer: answer.trim(),
-      order: finalOrder,
-      isActive: typeof isActive === "boolean" ? isActive : true,
+      answer: "", // چون هنوز پاسخی نیست
+      order: newOrder,
+      isActive: false, // سوال جدید هنوز فعال نیست تا ادمین تایید کند
     });
 
     return NextResponse.json(newQuestion, { status: 201 });

@@ -71,7 +71,9 @@ const UpdateTag = () => {
   };
   return (
     <>
-      <h2 className="my-4"> ویرایش برچسب :{name}</h2>
+      <div className="admin-header">
+        <h4 className="my-4"> ویرایش برچسب :{name}</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

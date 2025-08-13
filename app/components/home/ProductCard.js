@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { FaCartPlus } from "react-icons/fa";
+import { FaCartPlus, FaHeadphones } from "react-icons/fa";
 
 const ProductCard = ({ product }) => {
   const hasDiscount =
@@ -19,13 +19,20 @@ const ProductCard = ({ product }) => {
         <section className="product">
           {/* لینک فقط شامل تصویر، نام، توضیح و قیمت میشه */}
           <Link className="product-link" href={`/products/${product._id}`}>
-            <section className="product-image">
+            <section className="product-image" style={{ position: "relative" }}>
               <Image
                 src={product.imageUrl}
                 alt={product.name}
                 width={200}
                 height={250}
               />
+
+              {(product.fileType === "mp3" || product.fileType === "wav") && (
+                <FaHeadphones
+                className="audio-icon"
+                  title="محصول صوتی"
+                />
+              )}
             </section>
 
             <section className="mt-3">

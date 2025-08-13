@@ -2,7 +2,11 @@
 import Image from "next/image";
 import React from "react";
 import RecentBooks from "./components/home/RecentBooks";
-import DiscountedProducts from "./components/home/discountedProducts";
+import CategoriesList from "./components/home/CategoriesList";
+import ProductAdvantages from "./components/home/ProductAdvantages";
+import AppDownloadSection from "./components/home/AppDownloadSection";
+import DiscountedProducts from "./components/home/DiscountedProducts";
+import AudioBooks from "./components/home/AudioBooks";
 
 const Home = () => {
   return (
@@ -15,18 +19,37 @@ const Home = () => {
           style={{ objectFit: "cover" }}
         />
       </section>
-
       <section className="container-xxl my-4">
-        <RecentBooks />{" "}
+        <CategoriesList />
+      </section>
+      <section className="container-xxl my-4">
+        <RecentBooks />
+      </section>
+      <section className="container-xxl my-4">
+        <AudioBooks />{" "}
       </section>
       <section className="container-xxl my-4">
         <DiscountedProducts />
       </section>
       <section className="container-xxl my-4">
-        <p>نظرات کاربران....</p>
+        <ProductAdvantages />{" "}
+      </section>
+      <section className="container-xxl my-4">
+        <AppDownloadSection />
       </section>
     </div>
   );
 };
 
 export default Home;
+
+
+
+
+
+
+
+
+
+
+

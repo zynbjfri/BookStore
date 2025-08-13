@@ -31,13 +31,15 @@ export const authOptions = {
           return user;
         }
 
-        if (otpCode) {
-          const hashedOtp = hashOtp(otpCode);
-          const Otp = (await import("@/models/Otp")).default;
-          const otp = await Otp.findOne({
-            phoneNumber: user.phoneNumber,
-            code: hashedOtp,
-          });
+          // اگر کد OTP داده بود: ورود با کد
+          if (otpCode) {
+            const hashedOtp = hashOtp(otpCode);
+            const Otp = (await import("@/models/Otp")).default;
+            const otp = await Otp.findOne({
+              identifier: user.phoneNumber,
+              code: hashedOtp,
+            });
+
 
           if (!otp) throw new Error("کد وارد شده صحیح نیست");
           if (otp.expiresAt < new Date()) throw new Error("کد منقضی شده است");
@@ -67,6 +69,7 @@ export const authOptions = {
         token.firstname = user.firstname;
         token.lastname = user.lastname;
         token.phoneNumber = user.phoneNumber;
+        token.email = user.email;
         token.role = user.role;
         token.isActive = user.isActive;
         token.avatar = user.avatar;
@@ -80,6 +83,13 @@ export const authOptions = {
         const dbUser = await User.findById(token.id).select("avatar");
         token.avatar = dbUser?.avatar || null;
       }
+      if (trigger === "update" && session?.user) {
+        token.firstname = session.user.firstname;
+        token.lastname = session.user.lastname;
+        token.phoneNumber = session.user.phoneNumber;
+        token.email = session.user.email;
+      }
+
       return token;
     },
     async session({ session, token }) {
@@ -98,4 +108,5 @@ export const authOptions = {
 };
 
 const handler = NextAuth(authOptions);
+
 export { handler as GET, handler as POST };

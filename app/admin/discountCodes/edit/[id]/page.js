@@ -96,8 +96,9 @@ const EditDiscountCodes = () => {
 
   return (
     <>
-      <h2 className="my-4">ویرایش کد تخفیف</h2>
-
+      <div className="admin-header">
+        <h4 className="my-4">ویرایش کد تخفیف</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

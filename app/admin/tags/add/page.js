@@ -6,12 +6,12 @@ import React, { useState } from "react";
 import { Alert, Form } from "react-bootstrap";
 
 const AddTag = () => {
-    // وضعیت‌های مربوط به فرم
+  // وضعیت‌های مربوط به فرم
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
-  const router = useRouter(); 
+  const router = useRouter();
   // بررسی اعتبار فرم قبل از ارسال
   const validateForm = () => {
     if (name.trim() === "") {
@@ -50,7 +50,9 @@ const AddTag = () => {
   };
   return (
     <>
-      <h2 className="my-4">افزودن برچسب جدید</h2>
+      <div className="admin-header">
+        <h4 className="my-4">افزودن برچسب جدید</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 

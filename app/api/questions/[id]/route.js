@@ -96,7 +96,7 @@ export async function PUT(request, { params }) {
   }
 }
 
-export async function DELETE(_, { params }) {
+export async function DELETE(request, { params }) {
   const { id } = await params;
 
   if (!isValidId(id)) {

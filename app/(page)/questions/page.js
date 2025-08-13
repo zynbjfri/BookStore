@@ -1,0 +1,183 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { Modal, Button, Form, Accordion } from "react-bootstrap";
+import { useNotification } from "@/app/context/NotificationContext";
+
+export default function FAQ() {
+  const [questions, setQuestions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [formData, setFormData] = useState({ question: "" });
+  const [showSuccessModal, setShowSuccessModal] = useState(false); // برای پیام موفقیت
+
+  const { setHasNewQuestion } = useNotification();
+
+  const [lastQuestionId, setLastQuestionId] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("lastQuestionId") || null;
+    }
+    return null;
+  });
+
+  const fetchQuestions = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/questions");
+      if (!res.ok) throw new Error("خطا در دریافت سوالات");
+      const data = await res.json();
+
+      setQuestions(data.slice(0, 10));
+
+      if (data.length > 0) {
+        const newestId = data[0]._id;
+
+        if (!lastQuestionId) {
+          setLastQuestionId(newestId);
+          localStorage.setItem("lastQuestionId", newestId);
+          setHasNewQuestion(false);
+          localStorage.setItem("hasNewQuestion", "false");
+        } else if (lastQuestionId !== newestId) {
+          setHasNewQuestion(true);
+          localStorage.setItem("hasNewQuestion", "true");
+          setLastQuestionId(newestId);
+          localStorage.setItem("lastQuestionId", newestId);
+        }
+      }
+    } catch (error) {
+      alert(error.message);
+    }
+    setLoading(false);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!formData.question.trim()) {
+      alert("عنوان سوال الزامی است");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: formData.question.trim() }),
+      });
+
+      if (!res.ok) throw new Error("خطا در ثبت سوال");
+
+      setShowModal(false);
+      setFormData({ question: "" });
+
+      setHasNewQuestion(true);
+      localStorage.setItem("hasNewQuestion", "true");
+
+      await fetchQuestions();
+
+      // نمایش مدال موفقیت
+      setShowSuccessModal(true);
+
+      // بعد 3 ثانیه خودکار بسته شود
+      setTimeout(() => setShowSuccessModal(false), 3000);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  useEffect(() => {
+    fetchQuestions();
+  }, []);
+
+  const handleInputChange = (e) => {
+    setFormData({ question: e.target.value });
+  };
+
+  return (
+    <div className="container my-4 padding-top">
+      <div className="d-flex justify-content-between align-items-center my-4">
+        <h2>سوالات متداول</h2>
+
+        <button
+          className="btn-custom-file"
+          variant="primary"
+          onClick={() => setShowModal(true)}
+        >
+          ثبت سوال جدید
+        </button>
+      </div>
+
+      {loading && <p>در حال بارگذاری...</p>}
+
+      <Accordion className="accordion-purple-border">
+        {questions.map((q, idx) => (
+          <Accordion.Item eventKey={idx.toString()} key={q._id}>
+            <Accordion.Header>{q.question}</Accordion.Header>
+            <Accordion.Body>
+              {q.isActive ? (
+                q.answer ? (
+                  <p>
+                    <span className="custom-text">پاسخ: </span>
+                    {q.answer}
+                  </p>
+                ) : (
+                  <em>پاسخ در حال بررسی است.</em>
+                )
+              ) : (
+                <em>در انتظار پاسخ...</em>
+              )}
+            </Accordion.Body>
+          </Accordion.Item>
+        ))}
+      </Accordion>
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+        <Modal.Header closeButton className="modal-header-purple">
+          <Modal.Title>ثبت سوال جدید</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form onSubmit={handleSubmit}>
+            <Form.Group className="mb-3" controlId="formQuestion">
+              <Form.Label>سوال</Form.Label>
+              <Form.Control
+                type="text"
+                name="question"
+                value={formData.question}
+                onChange={handleInputChange}
+                required
+              />
+            </Form.Group>
+
+            <button className="btn-custom-file" type="submit">
+              ثبت سوال
+            </button>
+          </Form>
+        </Modal.Body>
+      </Modal>
+
+      {/* مدال پیام موفقیت */}
+      <Modal
+        show={showSuccessModal}
+        onHide={() => setShowSuccessModal(false)}
+        centered
+        backdrop="static"
+        keyboard={false}
+      >
+        <Modal.Header closeButton className="modal-header-purple">
+          <Modal.Title>پیام موفقیت</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="modal-body-purple">
+          سوال شما با موفقیت ثبت شد!
+        </Modal.Body>
+        <Modal.Footer className="modal-footer-purple">
+          <button
+            className="btn-custom-file"
+            onClick={() => setShowSuccessModal(false)}
+          >
+            بستن
+          </button>
+        </Modal.Footer>
+      </Modal>
+    </div>
+  );
+}

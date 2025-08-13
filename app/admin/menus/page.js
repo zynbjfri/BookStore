@@ -3,9 +3,10 @@ import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, Modal, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 import * as FaIcons from "react-icons/fa";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 
 const Menus = () => {
   const [error, setError] = useState("");
@@ -13,6 +14,7 @@ const Menus = () => {
   const [loading, setLoading] = useState(true);
   const [menus, setMenus] = useState([]);
   const [hasFetchOnce, setHasFetchOnce] = useState(false);
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
 
@@ -47,7 +49,6 @@ const Menus = () => {
       const timer = setTimeout(() => {
         setSuccess("");
       }, 3000);
-
       return () => clearTimeout(timer);
     }
   }, [success]);
@@ -69,8 +70,11 @@ const Menus = () => {
     } catch (err) {
       setError("مشکلی در حذف منو پیش آمد");
       setSuccess("");
+    } finally {
+      setLoading(false);
     }
   };
+
   const handleShowModal = (menu) => {
     setSelectedMenu(menu);
     setShowDeleteModal(true);
@@ -83,7 +87,7 @@ const Menus = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center m-3">
+      <div className="admin-header">
         <h4 className="my-4">مدیریت منو ها</h4>
 
         <Link href="menus/add" className="btn-custom-add">
@@ -91,6 +95,7 @@ const Menus = () => {
           افزودن
         </Link>
       </div>
+
       {success && <div className="alert alert-success">{success}</div>}
       {error && <GeneralError error={error} />}
       {loading && !hasFetchOnce ? (
@@ -120,7 +125,7 @@ const Menus = () => {
           <tbody>
             {hasFetchOnce && menus.length === 0 ? (
               <tr>
-                <td colSpan="8" className="text-center text-muted py-4">
+                <td colSpan="9" className="text-center text-muted py-4">
                   هیچ منویی وجود ندارد.
                 </td>
               </tr>
@@ -183,34 +188,26 @@ const Menus = () => {
           </tbody>
         </Table>
       )}
-      <Modal show={showDeleteModal} onHide={handleCloseModal} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>تأیید حذف</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {selectedMenu && (
-            <p>
-              آیا مطمئن هستید که می‌خواهید منوی
-              <strong className="text-danger"> {selectedMenu.title} </strong>
-              را حذف کنید؟
-            </p>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleCloseModal}>
-            لغو
-          </Button>
-          <Button
-            variant="danger"
-            onClick={async () => {
-              await handleDelete(selectedMenu._id);
-              handleCloseModal();
-            }}
-          >
-            حذف
-          </Button>
-        </Modal.Footer>
-      </Modal>
+
+      {/* استفاده از کامپوننت ConfirmDeleteModal */}
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={handleCloseModal}
+        onConfirm={async () => {
+          await handleDelete(selectedMenu._id);
+          handleCloseModal();
+        }}
+        title="تأیید حذف منو"
+        message={
+          selectedMenu ? (
+            <>
+              آیا مطمئن هستید که می‌خواهید منوی{" "}
+              <strong className="text-danger">{selectedMenu.title}</strong> را
+              حذف کنید؟
+            </>
+          ) : null
+        }
+      />
     </>
   );
 };

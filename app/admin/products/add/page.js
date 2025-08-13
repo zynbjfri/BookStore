@@ -90,6 +90,8 @@ const AddProduct = () => {
       const allowedTypes = {
         zip: "application/zip",
         pdf: "application/pdf",
+        mp3: "audio/mpeg",
+        wav: "audio/wav",
       };
 
       const selectedExtension = fileType.toLowerCase().trim();
@@ -158,7 +160,9 @@ const AddProduct = () => {
 
   return (
     <>
-      <h2 className="my-4">افزودن محصول</h2>
+      <div className="admin-header">
+        <h4 className="my-4">افزودن محصول</h4>
+      </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {formError && <Alert variant="warning">{formError}</Alert>}
 
@@ -205,7 +209,7 @@ const AddProduct = () => {
           </Form.Label>
           <Form.Control
             type="file"
-            accept=".zip,.pdf"
+            accept=".zip,.pdf,.mp3,.wav"
             onChange={(e) => setFile(e.target.files[0])}
           />
         </Form.Group>
@@ -295,6 +299,8 @@ const AddProduct = () => {
             <option value="">انتخاب نوع فایل...</option>
             <option value="pdf">PDF</option>
             <option value="zip">ZIP</option>
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
           </Form.Select>
         </Form.Group>
 

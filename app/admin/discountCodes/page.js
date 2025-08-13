@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import { Table, Modal, Button } from "react-bootstrap";
 import Link from "next/link";
 import {
@@ -18,8 +19,14 @@ const DiscountCodes = () => {
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // مودال جزئیات
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedDiscount, setSelectedDiscount] = useState(null);
+
+  // مودال حذف عمومی
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [discountToDelete, setDiscountToDelete] = useState(null);
 
   useEffect(() => {
     const fetchDiscount = async () => {
@@ -38,12 +45,26 @@ const DiscountCodes = () => {
     fetchDiscount();
   }, []);
 
-  const handleDelete = async (id) => {
+  // باز کردن مودال حذف
+  const confirmDelete = (id) => {
+    setDiscountToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  // حذف کد تخفیف
+  const handleDelete = async () => {
+    if (!discountToDelete) return;
     try {
-      await fetch(`/api/discountCodes/${id}`, { method: "DELETE" });
-      setDiscounts(discounts.filter((d) => d._id !== id));
-    } catch {
-      setError("مشکلی در حذف کد تخفیف پیش آمد");
+      const response = await fetch(`/api/discountCodes/${discountToDelete}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("مشکلی در حذف کد تخفیف پیش آمد");
+      setDiscounts(discounts.filter((d) => d._id !== discountToDelete));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setShowDeleteModal(false);
+      setDiscountToDelete(null);
     }
   };
 
@@ -59,7 +80,7 @@ const DiscountCodes = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center m-3">
+      <div className="admin-header">
         <h4 className="my-4 d-flex align-items-center gap-2">
           مدیریت کدهای تخفیف
         </h4>
@@ -117,14 +138,10 @@ const DiscountCodes = () => {
                 </td>
                 <td>
                   {discount.status ? (
-                    <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                      فعال
-                    </div>
+                    <div className="status-active">فعال</div>
                   ) : (
-                    <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                      غیرفعال
-                    </div>
-                  )}{" "}
+                    <div className="status-inactive">غیرفعال</div>
+                  )}
                 </td>
                 <td>
                   <div className="btn-group-inline">
@@ -142,7 +159,7 @@ const DiscountCodes = () => {
                       <AiOutlineEdit />
                     </Link>
                     <button
-                      onClick={() => handleDelete(discount._id)}
+                      onClick={() => confirmDelete(discount._id)}
                       className="btn-custom-delete"
                     >
                       <AiOutlineDelete />
@@ -154,6 +171,8 @@ const DiscountCodes = () => {
           </tbody>
         </Table>
       )}
+
+      {/* مودال جزئیات */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>جزئیات کد تخفیف</Modal.Title>
@@ -210,7 +229,6 @@ const DiscountCodes = () => {
                       : "-"}
                   </td>
                 </tr>
-
                 <tr>
                   <th>شناسه</th>
                   <td>{selectedDiscount._id}</td>
@@ -227,6 +245,15 @@ const DiscountCodes = () => {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      {/* مودال حذف عمومی */}
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title="تأیید حذف کد تخفیف"
+        message="آیا از حذف این کد تخفیف مطمئن هستید؟"
+      />
     </>
   );
 };

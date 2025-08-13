@@ -37,8 +37,8 @@ const ProductSchema = new mongoose.Schema(
     fileType: {
       type: String,
       enum: {
-        values: ["pdf", "zip"],
-        message: "نوع فایل فقط می‌تواند pdf یا zip باشد",
+        values: ["pdf", "zip", "mp3", "wav"],
+        message: "نوع فایل فقط می‌تواند pdf، zip، mp3 یا wav باشد",
       },
       required: [true, "نوع فایل الزامی است"],
     },

@@ -87,7 +87,9 @@ const Comments = () => {
     <Container fluid>
       <Row>
         <main className="p-4">
-          <h2 className="my-4">مدیریت نظرات</h2>
+          <div className="admin-header">
+            <h4 className="my-4">مدیریت نظرات</h4>
+          </div>
           {error && <GeneralError error={error} />}
           {message && <Alert variant="success">{message}</Alert>}
 
