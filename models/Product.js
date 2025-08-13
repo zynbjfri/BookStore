@@ -21,7 +21,7 @@ const ProductSchema = new mongoose.Schema(
     description: {
       type: String,
       required: [true, "توضیحات محصول الزامی است"],
-      minlength: [3, "توضیحات باید حداقل ۳ حرف باشد"],
+      // minlength: [3, "توضیحات باید حداقل ۳ حرف باشد"],
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -66,6 +66,10 @@ const ProductSchema = new mongoose.Schema(
         message:
           "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
       },
+    },
+    bookId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Book",
     },
   },
   { timestamps: true }

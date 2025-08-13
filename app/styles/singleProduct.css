@@ -1,0 +1,110 @@
+.img-product-wrapper {
+  display: flex;
+  align-items: center;
+  margin-right: 7px;
+  border: none !important;
+}
+
+.bg-singleProduct {
+  background-color: #f3f3f7;
+}
+
+.text-description {
+  font-size: 18px;
+  line-height: 40px;
+  color: #575757;
+  text-align: justify;
+  padding: 35px;
+}
+
+.product-image-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.img-productGallery {
+  display: block;
+  opacity: 1; /* عکس کاملاً واضح */
+  border-radius: 5px;
+}
+
+.product-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(5deg, #7b7979, hsla(0, 5%, 81%, 0));
+  opacity: 0.4; /* فقط کمی Overlay روی عکس */
+}
+
+.productDetail {
+  line-height: 30px;
+  font-size: 18px;
+}
+
+.text-productDetail {
+  color: #64258e;
+  margin-right: 10px;
+}
+
+.img-relatedProducts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.text-author {
+  color: #595858;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: right;
+  line-height: 20px;
+  margin-bottom: 30px;
+}
+
+.text-productPrice {
+  line-height: 24px;
+  margin-right: 100px;
+}
+
+.few-comments .slick-track {
+  display: flex !important;
+  justify-content: flex-start !important;
+}
+
+.few-comments .slick-slide {
+  max-width: 25% !important;
+}
+
+.slick-slide {
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.slick-track {
+  display: flex !important;
+}
+
+.slick-slide {
+  height: inherit !important;
+}
+
+.slick-slide > div {
+  height: 100%;
+}
+
+.comment-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.breadcrumb {
+  margin-top: 5px;
+  margin-right: 60px;
+}
