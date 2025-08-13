@@ -17,7 +17,11 @@ export async function GET(request) {
   const regex = new RegExp(authorQuery.trim(), "i");
 
   try {
-    const products = await Product.find({ isActive: true, author: regex })
+    const products = await Product.find({
+      isActive: true,
+      saleStatus: true,
+      author: regex,
+    })
       .select("_id name author imageUrl price description discountedPrice")
       .lean();
 
