@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
-import { getCategories, getProducts } from "@/app/home/lib/getAudioBooks";
+import { getProducts } from "@/app/home/lib/getAudioBooks";
+import { getCategories } from "@/app/home/lib/getCategories";
 
 const AudioBooks = () => {
   const [books, setBooks] = useState([]);

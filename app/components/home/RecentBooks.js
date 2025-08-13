@@ -4,7 +4,6 @@ import ProductCard from "./ProductCard";
 import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
-import { getCategories } from "@/app/home/lib/getCategories";
 
 const RecentBooks = () => {
   const [books, setBooks] = useState([]);
@@ -15,15 +14,9 @@ const RecentBooks = () => {
   useEffect(() => {
     const fetchRecentBooks = async () => {
       try {
-        const [data, categories] = await Promise.all([
-          getRecentBooks(),
-          getCategories(),
-        ]);
-
-        const audioCategory = categories.find((cat) => cat.name === "صوتی");
+        const data = await getRecentBooks();
 
         const sorted = data
-          .filter((book) => book.category !== audioCategory?._id)
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
 
@@ -63,10 +56,7 @@ const RecentBooks = () => {
                   <span>جدیدترین کتاب‌ها</span>
                 </h2>
                 <div className="text-center mt-4">
-                  <Link
-                    href="/products/newest"
-                    className="text-decoration-none"
-                  >
+                  <Link href="/products/newest" className="text-decoration-none">
                     <p className="viwe">
                       مشاهده همه <FaArrowLeft />
                     </p>
@@ -75,34 +65,19 @@ const RecentBooks = () => {
               </section>
 
               <div className="position-relative">
-                {/* دکمه سمت راست (رفتن به عقب) */}
-                <button
-                  onClick={() => scroll("left")}
-                  className="scroll-btn scroll-btn-right"
-                >
+                <button onClick={() => scroll("left")} className="scroll-btn scroll-btn-right">
                   {">"}
                 </button>
 
-                {/* لیست کتاب‌ها */}
-                <div
-                  className="books-scroll d-flex overflow-auto py-2"
-                  ref={scrollRef}
-                >
+                <div className="books-scroll d-flex overflow-auto py-2" ref={scrollRef}>
                   {books.map((book) => (
-                    <div
-                      key={book._id}
-                      style={{ minWidth: "200px", flexShrink: 0 }}
-                    >
+                    <div key={book._id} style={{ minWidth: "200px", flexShrink: 0 }}>
                       <ProductCard product={book} />
                     </div>
                   ))}
                 </div>
 
-                {/* دکمه سمت چپ (رفتن به جلو) */}
-                <button
-                  onClick={() => scroll("right")}
-                  className="scroll-btn scroll-btn-left"
-                >
+                <button onClick={() => scroll("right")} className="scroll-btn scroll-btn-left">
                   {"<"}
                 </button>
               </div>

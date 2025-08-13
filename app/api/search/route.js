@@ -3,7 +3,6 @@ import connectToDatabase from "@/app/lib/db";
 import Tag from "@/models/Tag";
 import Product from "@/models/Product";
 
-
 export async function GET(request) {
   await connectToDatabase();
   const { searchParams } = new URL(request.url);
@@ -19,20 +18,44 @@ export async function GET(request) {
   const regex = new RegExp(q.trim(), "i");
 
   try {
-    const [products, tags] = await Promise.all([
-      Product.find({ name: regex, isActive: true })
-        .select("_id name")
-        .lean(),
-      Tag.find({ name: regex, isActive: true })
-        .select("_id name")
-        .lean(),
-    ]);
+    // گرفتن محصولات
+    const products = await Product.find({
+      isActive: true,
+      name: regex,
+    })
+      .select("_id name")
+      .lean();
 
+    const authors = await Product.find({
+      author: regex,
+    })
+      .select("_id author")
+      .lean();
+
+    const tags = await Tag.find({ name: regex, isActive: true })
+      .select("_id name")
+      .lean();
     const result = [
-      ...products.map((item) => ({ ...item, type: "product" })),
-      ...tags.map((item) => ({ ...item, type: "tag" })),
+      ...products.map(({ _id, name }) => ({
+        id: `product-${_id}`,
+        _id,
+        label: name,
+        type: "product",
+      })),
+      ...authors.map(({ _id, author }) => ({
+        id: `author-${_id}`,
+        _id,
+        label: author,
+        author,
+        type: "author",
+      })),
+      ...tags.map(({ _id, name }) => ({
+        id: `tag-${_id}`,
+        _id,
+        label: name,
+        type: "tag",
+      })),
     ];
-
     return NextResponse.json(result);
   } catch (err) {
     console.error("Search API error:", err);

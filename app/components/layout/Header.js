@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-import { FaBook, FaTag } from "react-icons/fa";
+import { FaBook, FaTag, FaUser } from "react-icons/fa";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -230,29 +230,28 @@ const Header = () => {
                 ) : results.length > 0 ? (
                   results.map((item) => (
                     <div
-                      key={item._id}
+                      key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.name);
+                        setSearch(item.label);
                         setShowResults(false);
+                  
                         if (item.type === "tag") {
-                          router.push(
-                            `/products/tags?q=${encodeURIComponent(item.name)}`
-                          );
+                          router.push(`/products/tags?q=${encodeURIComponent(item.label)}`);
+                        } else if (item.type === "author") {
+                          router.push(`/products/author?q=${encodeURIComponent(item.label)}`);
                         } else if (item.type === "product") {
-                          router.push(`/product/${item._id}`);
+                          router.push(`/products/${item._id}`);
                         }
                       }}
                     >
-                      {item.type === "product" && (
-                        <FaBook className="search-icon-item" />
-                      )}
-                      {item.type === "tag" && (
-                        <FaTag className="search-icon-item" />
-                      )}{" "}
-                      {item.name}
+                      {item.type === "product" && <FaBook className="search-icon-item" />}
+                      {item.type === "tag" && <FaTag className="search-icon-item" />}
+                      {item.type === "author" && <FaUser className="search-icon-item" />}
+                      {item.label}
                     </div>
                   ))
+                  
                 ) : (
                   <div className="search-no-results">چیزی یافت نشد</div>
                 )}
@@ -263,8 +262,8 @@ const Header = () => {
 
         {/* آیتم‌های سمت راست - همیشه نمایش داده شود */}
         <div className=" auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
-          <RoleBasedDashboardLink  />
-          <LogoutButton/>
+          <RoleBasedDashboardLink />
+          <LogoutButton />
         </div>
       </div>
 
