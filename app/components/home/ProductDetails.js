@@ -1,6 +1,6 @@
 import React from "react";
 
-const ProductDetails = ({ name, category, book, product }) => {
+const ProductDetails = ({ name, category, author, book, product }) => {
   return (
     <section className="productDetail">
       <section className="mb-3">
@@ -11,9 +11,9 @@ const ProductDetails = ({ name, category, book, product }) => {
       <section>
         <p>
           نویسنده :
-          <span className="text-productDetail">{book?.author || "نامشخص"}</span>
+          <span className="text-productDetail">{author || "نامشخص"}</span>
         </p>
-        <p>
+        {/* <p>
           مترجم :
           <span className="text-productDetail">
             {book?.translator || "نامشخص"}
@@ -24,7 +24,7 @@ const ProductDetails = ({ name, category, book, product }) => {
           <span className="text-productDetail">
             {book?.publications || "نامشخص"}
           </span>
-        </p>
+        </p> */}
         <p>
           دسته بندی :
           <span className="text-productDetail">
