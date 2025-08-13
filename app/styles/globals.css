@@ -289,16 +289,16 @@ html {
   gap: 5px;
 }
 .status-active {
-  background-color: #d4edda; /* سبز روشن */
-  color: #155724; /* سبز تیره */
+  background-color: #d4edda;
+  color: #155724; 
   border-radius: 5px;
   padding: 5px 10px;
   display: inline-block;
 }
 
 .status-inactive {
-  background-color: #f8d7da; /* قرمز روشن */
-  color: #721c24; /* قرمز تیره */
+  background-color: #f8d7da; 
+  color: #721c24;
   border-radius: 5px;
   padding: 5px 10px;
   display: inline-block;
@@ -482,7 +482,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .dropdown-menu {
   display: none;
   position: absolute;
-  top: 100%; /* دقیقاً زیر منوی اصلی */
+  top: 100%; 
   left: 0;
   background: white;
   border: 1px solid #ddd;
@@ -513,15 +513,14 @@ input[type="number"]::-webkit-outer-spin-button {
   position: relative;
   width: 100%;
   height: 300px;
-  margin-top: 170px; /* ارتفاع هدر */
+  margin-top: 170px;
 }
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
-  padding: 1rem; /* حدود 16px */
-  padding-top: 170px !important; /* فضای خالی برای هدر */
-
-  border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
+  padding: 1rem;
+  padding-top: 170px !important; 
+  border-radius: 0.5rem; 
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -655,12 +654,12 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 10px 0 6px 0;
   color: #222;
   line-height: 1.2;
-  min-height: 48px; /* برای ثبات اندازه کارت‌ها */
+  min-height: 48px; 
 }
 
 /* قیمت محصول */
 .product-price-wrapper {
-  min-height: 48px; /* تنظیم بر اساس ارتفاع مورد نیاز */
+  min-height: 48px;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -714,8 +713,8 @@ input[type="number"]::-webkit-outer-spin-button {
   margin-left: 3px;
 }
 .input-purple:focus {
-  border-color: #7b2cbf !important; /* بنفش */
-  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
+  border-color: #7b2cbf !important; 
+  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; 
 }
 .search-wrapper {
   position: relative;
@@ -725,7 +724,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .search-input {
   width: 100%;
-  padding: 8px 40px 8px 12px; /* فضای کافی برای آیکون سمت راست */
+  padding: 8px 40px 8px 12px; 
   font-size: 16px;
   border-radius: 20px;
   border: 1px solid #ccc;
@@ -734,7 +733,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .search-input:focus {
-  border-color: #7b3fe4; /* رنگ دلخواه برای حالت فوکوس */
+  border-color: #7b3fe4;  
   box-shadow: 0 0 5px #7b3fe4aa;
 }
 
@@ -785,13 +784,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-image {
   width: 200px;
   height: 250px;
-  position: relative; /* برای next/image ضروری */
+  position: relative; 
   overflow: hidden;
-  border-radius: 8px; /* اختیاری */
-  background-color: #f9f9f9; /* اختیاری */
-  margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
+  border-radius: 8px; 
+  background-color: #f9f9f9;
+  margin: 0 auto; 
 }
-/* به عکس داخل next/image بگو */
 .product-image :global(img) {
   object-fit: contain;
   object-position: center;
@@ -803,13 +801,13 @@ button:hover .icon-wrapper {
 }
 .link-style {
   text-decoration: none;
-  color: #000; /* text-black */
+  color: #000; 
 
   transition: color 0.2s ease;
 }
 
 .link-style:hover {
-  color: #9ca3af; /* hover:text-gray-400 */
+  color: #9ca3af;
 }
 .category-button {
   width: 100px;
@@ -852,7 +850,7 @@ button:hover .icon-wrapper {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(239, 214, 238, 0.3); /* طوسی خیلی کمرنگ */
+  background: rgba(239, 214, 238, 0.3);
   border: none;
   font-size: 1.8rem;
   color: #785c81;
@@ -984,7 +982,6 @@ button:hover .icon-wrapper {
 .download-btn:hover {
   background: var(--hover-bg);
 }
-/* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
   top: 0;
@@ -992,11 +989,9 @@ button:hover .icon-wrapper {
   right: 0;
   height: 165px;
   width: 100%;
-  z-index: 2000; /* بالاتر از سایدبار و بقیه */
+  z-index: 2000;
   background: var(--primary-bg, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  /* اگر می‌خوای ظاهر قدیمی‌ات حفظ بشه: */
-  /* padding: 12px 20px; */
 }
 .margin-top {
   margin-top: 170px;
@@ -1020,21 +1015,18 @@ button:hover .icon-wrapper {
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
   cursor: pointer;
-  box-shadow: none !important; /* حذف سایه آبی */
+  box-shadow: none !important; 
 }
 
-/* وقتی هاور می‌کنی روی هدر */
 .accordion-purple-border .accordion-header:hover {
-  background-color: #d8b8ff; /* بنفش کمرنگ */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #d8b8ff;
+  box-shadow: none !important; 
 }
 
-/* وقتی باز هست (expanded) */
 .accordion-purple-border .accordion-button:not(.collapsed) {
-  background-color: #c7a3ff !important; /* رنگ بنفش کمرنگ به جای آبی */
-  color: #4b0082; /* رنگ متن بنفش تیره */
-  box-shadow: none !important; /* حذف سایه آبی */
-}
+  background-color: #c7a3ff !important; 
+  color: #4b0082;
+  box-shadow: none !important; }
 
 .accordion-purple-border .accordion-button:focus {
   outline: none;
@@ -1176,8 +1168,8 @@ button:hover .icon-wrapper {
 }
 
 .mobile-menu {
-  background: white; /* یا هر رنگی که میخوای */
-  width: max-content; /* فقط به اندازه آیتم‌ها */
+  background: white; 
+  width: max-content;
   position: fixed;
   top: 0px;
   left: 0;
@@ -1215,10 +1207,24 @@ button:hover .icon-wrapper {
   max-width: 300px;
 }
 .admin-header {
-  display: flex; /* معادل d-flex */
-  justify-content: space-between; /* معادل justify-content-between */
-  align-items: center; /* معادل align-items-center */
-  margin-top: 1.5rem; /* معادل my-4 (تقریباً 1.5rem) */
+  display: flex;
+  justify-content: space-between; 
+  align-items: center; 
+  margin-top: 1.5rem; 
   margin-bottom: 1.5rem;
-  /* اینجا هر استایل دیگه هم اضافه کن */
+}
+.product-author {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem; 
+  color: #999; 
+  margin: 0; 
+}
+
+/* آیکون نویسنده */
+.product-author svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  color: #999;
 }

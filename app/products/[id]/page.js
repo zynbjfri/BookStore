@@ -59,7 +59,7 @@ const SingleProduct = async ({ params }) => {
           <section className="col-md-5">
             <ProductDetails
               name={product.name}
-              stock={product.stock}
+              author={product.author}
               category={product.category}
               book={product.bookId}
               product={product}
