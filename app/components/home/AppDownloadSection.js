@@ -6,7 +6,7 @@ const AppDownloadSection = () => {
       {/* متن سمت راست */}
       <div className="d-flex justify-content-center align-items-center mb-3 mb-md-0">
         <img
-          src="/LOGO.jpeg" // مسیر لوگوی واقعی رو وارد کن
+          src="/LOGO.jpeg" 
           alt="کتابکده"
           className="me-3"
           style={{ height: "70px", objectFit: "contain", marginBottom: "10px" }}
@@ -22,7 +22,7 @@ const AppDownloadSection = () => {
       {/* دکمه‌ها یا لینک‌های تصویری سمت چپ */}
       <div className="d-flex gap-3 flex-wrap justify-content-center">
         <a
-          href="https://play.google.com" // لینک واقعی رو جایگزین کن
+          href="https://play.google.com" 
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -34,7 +34,7 @@ const AppDownloadSection = () => {
         </a>
 
         <a
-          href="https://apps.apple.com" // لینک واقعی رو جایگزین کن
+          href="https://apps.apple.com"     
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -46,7 +46,7 @@ const AppDownloadSection = () => {
         </a>
 
         <a
-          href="/downloads/windows" // لینک نسخه ویندوز
+          href="/downloads/windows"    
           target="_blank"
           rel="noopener noreferrer"
         >
