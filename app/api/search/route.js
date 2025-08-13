@@ -32,9 +32,10 @@ export async function GET(request) {
       .select("_id author")
       .lean();
 
-    const tags = await Tag.find({ name: regex, isActive: true })
-      .select("_id name")
-      .lean();
+    const tags = await Tag.find({ name: regex }).select("_id name").lean();
+
+    console.log("Tags:", tags);
+
     const result = [
       ...products.map(({ _id, name }) => ({
         id: `product-${_id}`,
