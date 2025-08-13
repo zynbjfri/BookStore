@@ -5,22 +5,21 @@ import { useRouter } from "next/navigation";
 import * as FaIcons from "react-icons/fa";
 
 const allowedCategories = [
-  "شعر",
   "صوتی",
-  "ادبیات",
   "رمان",
-  "کودک و نوجوان",
+  "سرگرمی",
   "زبان خارجی",
-  "کتاب درسی",
+  "کودک و نوجوان",
+  "داستان کوتاه"
 ];
 
 const iconMap = {
   صوتی: FaIcons.FaHeadphonesAlt,
-  ادبیات: FaIcons.FaBookOpen,
   رمان: FaIcons.FaPenFancy,
-  شعر: FaIcons.FaFeather,
-  "کودک و نوجوان": FaIcons.FaChild,
+  سرگرمی: FaIcons.FaGamepad,
   "زبان خارجی": FaIcons.FaLanguage,
+  "داستان کوتاه": FaIcons.FaBookOpen,
+  "کودک و نوجوان": FaIcons.FaChild,
   "کتاب درسی": FaIcons.FaGraduationCap,
 };
 
