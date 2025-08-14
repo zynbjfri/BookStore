@@ -208,7 +208,7 @@ const Header = () => {
         {/* سرچ - فقط زمانی که منوی موبایل باز نیست */}
         {!mobileMenuOpen && (
           <div
-            className="search-wrapper position-relative"
+            className="search-wrapper position-relative "
             onClick={(e) => e.stopPropagation()}
           >
             <input

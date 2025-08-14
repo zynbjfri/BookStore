@@ -15,20 +15,14 @@ const AudioBooks = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // اول دسته‌ها رو بگیر
         const categories = await getCategories();
-        // پیدا کردن دسته صوتی
         const audioCategory = categories.find((cat) => cat.name === "صوتی");
         if (!audioCategory) throw new Error("دسته صوتی پیدا نشد");
-
-        // بعد محصولات رو بگیر
         const products = await getProducts();
 
         if (!Array.isArray(products)) {
           throw new Error("داده‌های محصولات نامعتبر است");
         }
-
-        // فیلتر بر اساس category id دسته صوتی
         const filtered = products
           .filter((product) => product.category === audioCategory._id)
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -64,8 +58,8 @@ const AudioBooks = () => {
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-wrapper bg-white p-3 rounded-2">
-              <section className="content-header d-flex justify-content-between align-items-center">
+            <section className="content-wrapper p-3 ">
+              <section className="content-header ">
                 <h2 className="content-header-title">
                   <span>کتاب‌های صوتی</span>
                 </h2>

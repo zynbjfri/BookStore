@@ -50,8 +50,8 @@ const RecentBooks = () => {
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-wrapper bg-white p-3 rounded-2">
-              <section className="content-header d-flex justify-content-between align-items-center">
+            <section className="content-wrapper p-3  ">
+              <section className="content-header">
                 <h2 className="content-header-title">
                   <span>جدیدترین کتاب‌ها</span>
                 </h2>
