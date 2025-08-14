@@ -2,11 +2,12 @@
   .banner {
     height: 200px;
   }
+
   .social-section {
     display: none !important;
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   /* مخفی کردن منوی اصلی */
   nav.d-md-flex,
   .d-none.d-md-flex,
@@ -15,6 +16,10 @@
   }
   .banner {
     height: 200px;
+    margin-top: 130px;
+  }
+  .header-fixed {
+    height: 130px;
   }
   /* کوچک کردن نام‌ها */
   .custom-name-query {
@@ -22,16 +27,19 @@
   }
 
   /* تنظیم هدر */
+  .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+  }
   .header-fixed .d-flex.align-items-center.gap-2 {
     justify-content: flex-end;
   }
-  .header-fixed {
-    margin-top: 30px;
-    margin-bottom: 0;
-    height: 130px;
-  }
-}
-@media (min-width: 576px) and (max-width: 768px) {
+
   footer section.d-flex.justify-content-between.flex-wrap {
     flex-wrap: nowrap;
     justify-content: space-between;
@@ -74,18 +82,25 @@
     border-radius: 6px !important;
   }
 }
-@media (max-width: 576px) {
+
+@media (max-width: 575.98px) {
   nav.d-sm-flex,
   .d-none.d-sm-flex,
   .categories-list {
     display: none !important;
   }
   .banner {
-    height: 130px;
+    height: 150px;
+    margin-top: 70px;
   }
+
   .header-fixed {
-    margin-top: 50px !important;
+    height: 70px;
   }
+.search-input {
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+  font-size: 0.8rem;
+}
   .content-header-title span {
     font-size: 0.65rem;
   }
@@ -138,29 +153,26 @@
     display: none !important;
   }
 
-.admin-header {
-  gap: 10px;
-}
-.admin-header h4 {
-  font-size: 0.8rem;
-}
-.admin-header .btn-custom-add {
-  padding: 4px 12px;
-  font-size: 0.5rem;
-}
-.btn-custom-edit,
-.btn-custom-delete,
-.btn-custom-file {
-  padding: 2px 4px;
-  font-size: 0.7rem;
-  min-width: 24px;
-  height: 24px;
-}
+  .admin-header {
+    gap: 10px;
+  }
+  .admin-header h4 {
+    font-size: 0.8rem;
+  }
+  .admin-header .btn-custom-add {
+    padding: 4px 12px;
+    font-size: 0.5rem;
+  }
+  .btn-custom-edit,
+  .btn-custom-delete,
+  .btn-custom-file {
+    padding: 2px 4px;
+    font-size: 0.7rem;
+    min-width: 24px;
+    height: 24px;
+  }
 }
 @media (max-width: 386px) {
-  .header-fixed {
-    height: 120px;
-  }
   .banner {
     height: 100px;
   }
