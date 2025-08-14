@@ -99,7 +99,7 @@ html {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
   width: 240px;
-  height: 100vh;
+  height: 100%;
   flex-shrink: 0;
   border-top-left-radius: 2rem;
   padding-top: 2rem;
@@ -289,8 +289,8 @@ html {
   gap: 5px;
 }
 .status-active {
-  background-color: #d4edda;
-  color: #155724; 
+  background-color: #d4edda; 
+  color: #155724;
   border-radius: 5px;
   padding: 5px 10px;
   display: inline-block;

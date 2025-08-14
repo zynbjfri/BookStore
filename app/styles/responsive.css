@@ -138,24 +138,24 @@
     display: none !important;
   }
 
-.admin-header {
-  gap: 10px;
-}
-.admin-header h4 {
-  font-size: 0.8rem;
-}
-.admin-header .btn-custom-add {
-  padding: 4px 12px;
-  font-size: 0.5rem;
-}
-.btn-custom-edit,
-.btn-custom-delete,
-.btn-custom-file {
-  padding: 2px 4px;
-  font-size: 0.7rem;
-  min-width: 24px;
-  height: 24px;
-}
+  .admin-header {
+    gap: 10px;
+  }
+  .admin-header h4 {
+    font-size: 0.8rem;
+  }
+  .admin-header .btn-custom-add {
+    padding: 4px 12px;
+    font-size: 0.5rem;
+  }
+  .btn-custom-edit,
+  .btn-custom-delete,
+  .btn-custom-file {
+    padding: 2px 4px;
+    font-size: 0.7rem;
+    min-width: 24px;
+    height: 24px;
+  }
 }
 @media (max-width: 386px) {
   .header-fixed {

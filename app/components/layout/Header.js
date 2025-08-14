@@ -167,7 +167,7 @@ const Header = () => {
   };
 
   return (
-    <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
+    <header className="header-fixed bg-white shadow-sm py-3 px-5 ">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
         <a
