@@ -2,10 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
-import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
+import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 
 const AudioBooks = async () => {
-  const data = await getRecentBooks();
+  const data = await getAudioBooks();
 
   // فیلتر فقط فایل‌های صوتی (mp3 یا wav)
   const filtered = data.filter(
