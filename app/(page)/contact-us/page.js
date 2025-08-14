@@ -20,7 +20,7 @@ const ContactUs = () => {
   }, []);
 
   return (
-    <div className="container py-5 margin-top" >
+    <div className="container content-wrapper" >
       <h1 className="text-center mb-5">تماس با ما</h1>
 
       <div className="row text-center">
