@@ -128,13 +128,20 @@ const RelatedProducts = ({ categoryId }) => {
                         <section>
                           <h6 className="product-name">{product.name}</h6>
                         </section>
-                        <section className="text-author">
-                          <span>{product.author}</span>
+                        <section
+                          className="text-author"
+                          style={{ minHeight: "20px" }}
+                        >
+                          <span>{product.author || "\u00A0"}</span>{" "}
+                          {/* \u00A0 فاصله غیرقابل‌شکست */}
                         </section>
-                        <section className="product-price text-productPrice  mt-2">
+                        <section
+                          className="product-price text-productPrice mt-2"
+                          style={{ minHeight: "20px" }}
+                        >
                           {typeof product.price === "number"
                             ? product.price.toLocaleString() + " تومان"
-                            : "قیمت نامشخص"}
+                            : "\u00A0"}
                         </section>
                       </Link>
                     </section>
