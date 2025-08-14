@@ -1,7 +1,6 @@
 "use client";
 
 import "./styles/globals.css";
-import "./styles/singleProduct.css";
 import "./styles/cart.css";
 import "./styles/responsive.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
@@ -16,9 +15,13 @@ import ScrollToTop from "./components/ui/ScrollToTop";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-  
+
   const hideHeaderFooter =
-    pathname.startsWith("/admin") || pathname.startsWith("/auth") || pathname.startsWith("/user");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/user");
+
+  const isAdminRoute = false;
 
   return (
     <html lang="fa" dir="rtl">
@@ -34,17 +37,6 @@ export default function RootLayoutClient({ children }) {
             </SidebarProvider>
             <GlobalToast />
           </CartProvider>
-          <SidebarProvider>
-            <NotificationProvider>
-              <ScrollToTop />
-              {!hideHeaderFooter && <Header />}
-              <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
-                {children}
-              </main>
-              {!hideHeaderFooter && <Footer />}
-            </NotificationProvider>
-          </SidebarProvider>
-          <GlobalToast />
         </SessionProviderWrapper>
       </body>
     </html>
