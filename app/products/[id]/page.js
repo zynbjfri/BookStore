@@ -1,11 +1,10 @@
 import AddToCartButton from "@/app/components/home/AddToCartButton";
-import Description from "@/app/components/home/Description";
 import ProductDetails from "@/app/components/home/ProductDetails";
-import ProductGallery from "@/app/components/home/ProductGallery";
 import RelatedProducts from "@/app/components/home/RelatedProducts";
 import ProductComments from "@/app/components/home/ProductComment";
 import Breadcrumb from "@/app/components/home/Breadcrumb";
 import React from "react";
+import Image from "next/image";
 
 async function getProductData(id) {
   try {
@@ -24,7 +23,7 @@ async function getProductData(id) {
   }
 }
 
-const SingleProduct = async ({ params }) => {
+const SingleProduct = async ({ params, name }) => {
   const { id } = await params;
   const data = await getProductData(id);
 
@@ -43,25 +42,30 @@ const SingleProduct = async ({ params }) => {
   const { product } = data;
 
   return (
-    <main className="bg-singleProduct">
+    <main className="bg-singleProduct ">
       <section className="breadcrumb">
         <Breadcrumb name={product.name} category={product.category} />
       </section>
 
       <section className="mt-4 container-xxl">
         <section className="row justify-content-between ms-3">
-          {/* گالری تصاویر */}
-          <section className="col-md-3 ms-2">
-            {product.imageUrl && <ProductGallery images={product.imageUrl} />}
+          {/*  تصاویر */}
+          <section className="col-md-3 ms-4">
+            <Image
+              src={product.imageUrl}
+              width={210}
+              height={320}
+              alt={product.name || "تصویر محصول"}
+              style={{ borderRadius: "5px" }}
+            />
           </section>
 
           {/* جزئیات محصول */}
           <section className="col-md-5">
             <ProductDetails
               name={product.name}
-              stock={product.stock}
               category={product.category}
-              book={product.bookId}
+              author={product.author}
               product={product}
             />
           </section>
@@ -106,12 +110,12 @@ const SingleProduct = async ({ params }) => {
         </section>
 
         {/* توضیحات */}
-        {product.description && (
-          <section>
-            <Description
-              description={product.description}
-              name={product.name}
-            />
+        {product?.description?.trim() && (
+          <section className="mt-5">
+            <h3 className="pt-3 ps-5">معرفی {product.name || "نا مشخص"}</h3>
+            <p className="text-description">
+              <span>{product.description}</span>
+            </p>
           </section>
         )}
 
