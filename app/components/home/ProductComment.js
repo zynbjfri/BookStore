@@ -57,6 +57,14 @@ const ProductComments = ({ productId }) => {
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [form, setForm] = useState({
+    firstname: "",
+    lastname: "",
+    rating: 5,
+    commentText: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!productId) return;
@@ -64,8 +72,6 @@ const ProductComments = ({ productId }) => {
     const fetchComments = async () => {
       try {
         const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
-        console.log("Fetching comments for product:", productId);
-
         const res = await fetch(`${baseUrl}/api/comments?product=${productId}`);
         if (!res.ok) throw new Error("خطا در دریافت نظرات");
 
@@ -88,11 +94,16 @@ const ProductComments = ({ productId }) => {
   if (loading) return <p>در حال بارگذاری نظرات...</p>;
   if (error) return <p>{error}</p>;
 
-  const filteredComments = comments.filter(
-    (comment) => comment.productName?._id === productId
-  );
+  // 🔹 اصلاح شرط فیلتر
+  const filteredComments = comments.filter((comment) => {
+    const id =
+      typeof comment.productName === "object"
+        ? comment.productName?._id
+        : comment.productName;
+    return id?.toString() === productId?.toString();
+  });
 
-  const isSingleComment = filteredComments.length === 1;
+  // بقیه کد همون قبله...
 
   const settings = {
     dots: false,
@@ -113,13 +124,59 @@ const ProductComments = ({ productId }) => {
     ],
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+      const userId = localStorage.getItem("userId");
+
+      if (!userId) {
+        alert("لطفاً ابتدا وارد حساب کاربری شوید.");
+        setSubmitting(false);
+        return;
+      }
+
+      const res = await fetch(`${baseUrl}/api/products/home/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product: productId,
+          userId: userId,
+          rating: form.rating,
+          commentText: form.commentText,
+        }),
+      });
+
+      if (!res.ok) throw new Error("خطا در ثبت نظر");
+
+      const newComment = await res.json();
+
+      // آپدیت state با فرمت درست
+      setComments((prev) => [
+        {
+          ...newComment,
+          productName: { _id: productId }, // برای اینکه فیلتر صفحه کار کند
+        },
+        ...prev,
+      ]);
+
+      setShowModal(false);
+      setForm({ firstname: "", lastname: "", rating: 5, commentText: "" });
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="mb-4">
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-header d-flex justify-content-between align-items-center">
-              <h4 className="content-header-title mt-5">نظرات کاربران</h4>
+            <section className="content-header d-flex justify-content-between align-items-center mt-5">
+              <h4 className="content-header-title">نظرات کاربران</h4>
             </section>
 
             <section
@@ -160,6 +217,95 @@ const ProductComments = ({ productId }) => {
           </section>
         </section>
       </section>
+      <section>
+        <button className=" BtnModalComment" onClick={() => setShowModal(true)}>
+          ثبت نظر
+        </button>
+      </section>
+
+      {/* مدال ثبت نظر */}
+      {showModal && (
+        <div
+          className="modal show d-block showModal"
+          tabIndex="-1"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+        >
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <form onSubmit={handleSubmit}>
+                <div className="modal-header">
+                  <h5 className="modal-title">ثبت نظر</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowModal(false)}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="نام"
+                    value={form.firstname}
+                    onChange={(e) =>
+                      setForm({ ...form, firstname: e.target.value })
+                    }
+                    required
+                  />
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="نام خانوادگی"
+                    value={form.lastname}
+                    onChange={(e) =>
+                      setForm({ ...form, lastname: e.target.value })
+                    }
+                  />
+                  <select
+                    className="form-control mb-2"
+                    value={form.rating}
+                    onChange={(e) =>
+                      setForm({ ...form, rating: Number(e.target.value) })
+                    }
+                    required
+                  >
+                    {[5, 4, 3, 2, 1].map((r) => (
+                      <option key={r} value={r}>
+                        {`${r} ★`}
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    className="form-control"
+                    placeholder="متن نظر..."
+                    value={form.commentText}
+                    onChange={(e) =>
+                      setForm({ ...form, commentText: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-secondary p-1 px-3"
+                    onClick={() => setShowModal(false)}
+                  >
+                    بستن
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-custom-submit "
+                    disabled={submitting}
+                  >
+                    {submitting ? "در حال ارسال..." : "ارسال نظر"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
