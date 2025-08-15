@@ -1,44 +1,30 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Table, Button, Form, Modal, Card } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
+import axios from "axios";
 
 const Wallet = () => {
   const [showModal, setShowModal] = useState(false);
   const [amount, setAmount] = useState("");
-  const [transactions, setTransactions] = useState([
-    {
-      id: 1,
-      date: "1402/12/20",
-      amount: 150000,
-      type: "واریز",
-      status: "موفق",
-      trackingCode: "TRX-001",
-    },
-    {
-      id: 2,
-      date: "1402/12/18",
-      amount: -80000,
-      type: "خرید سفارش #23",
-      status: "موفق",
-      trackingCode: "TRX-002",
-    },
-    {
-      id: 3,
-      date: "1402/12/15",
-      amount: -50000,
-      type: "برداشت",
-      status: "ناموفق",
-      trackingCode: "TRX-003",
-    },
-  ]);
+  const [wallet, setWallet] = useState({ balance: 0, transactions: [] });
 
-  const handleCharge = () => {
-    console.log("شارژ مبلغ:", amount);
-    setShowModal(false);
+  const fetchWallet = async () => {
+    const res = await axios.get(`/api/wallet`);
+    setWallet(res.data);
   };
 
-  const walletBalance = transactions.reduce((sum, t) => sum + t.amount, 0);
+  const transactions = wallet.transactions || [];
+  const walletBalance = wallet.balance || 0;
+
+  useEffect(() => {
+    fetchWallet();
+  }, []);
+
+  const handleCharge = async () => {
+    const res = await axios.post("/api/wallet/charge", { amount: Number(amount) });
+    window.location.href = res.data.url;
+  };
 
   return (
     <>
@@ -87,9 +73,11 @@ const Wallet = () => {
             </tr>
           ) : (
             transactions.map((transaction, index) => (
-              <tr key={transaction.id} className="text-center">
+              <tr key={transaction._id} className="text-center">
                 <td>{index + 1}</td>
-                <td>{transaction.date}</td>
+                <td>
+                  {new Date(transaction.createdAt).toLocaleDateString("fa-IR")}
+                </td>
                 <td
                   className={
                     transaction.amount > 0 ? "text-success" : "text-danger"
