@@ -47,13 +47,10 @@ const ProductsByTag = () => {
             <section className="books-container">
               <section className="books-header">
                 <h5 className="content-header-title">
-                  <span>
+                  <p>
                     محصولات با برچسب:{" "}
-                    <span className="custom-name-query text-black ">
-                      {" "}
-                      {tagQuery}
-                    </span>
-                  </span>
+                    <span className="custom-name-query "> {tagQuery}</span>
+                  </p>
                 </h5>
                 <Link href="/" className="viwe">
                   <span>بازگشت به صفحه اصلی</span> <FaArrowRight />

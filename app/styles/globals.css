@@ -518,9 +518,9 @@ input[type="number"]::-webkit-outer-spin-button {
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
-  padding: 1rem; /* حدود 16px */
-  padding-top: 170px !important; /* فضای خالی برای هدر */
-  border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
+  padding: 1rem;
+  padding-top: 170px !important;
+  border-radius: 0.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -533,10 +533,16 @@ input[type="number"]::-webkit-outer-spin-button {
   direction: rtl;
 }
 
-.content-header-title span {
+.content-header-title p {
   color: #71347b;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+
+.custom-name-query {
+  font-size: 0.75rem !important;
+  color: black !important;
 }
 
 .content-header-link a {
@@ -712,9 +718,10 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 .viwe {
   color: #551a8b;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   margin-left: 3px;
   text-decoration: none;
+  padding-top: 0;
 }
 .input-purple:focus {
   border-color: #7b2cbf !important; /* بنفش */
@@ -1340,8 +1347,7 @@ header .padding {
 .books-container {
   background-color: #fff;
   padding: 3px;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
 }
 
 /* هدر بخش کتاب‌ها */
@@ -1352,7 +1358,14 @@ header .padding {
   margin-bottom: 1.5rem;
   padding: 0 1.5rem;
 }
-
+.books-header p {
+  display: inline;
+  margin: 0;
+}
+.books-header h2,
+.books-header a {
+  margin: 0;
+}
 /* گرید کتاب‌ها */
 .books-grid {
   display: grid;
@@ -1361,4 +1374,11 @@ header .padding {
   justify-items: center;
   margin: 0 auto;
   max-width: 1200px;
+}
+.card-style {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  height: 100%;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }

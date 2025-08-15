@@ -34,8 +34,6 @@ export async function GET(request) {
 
     const tags = await Tag.find({ name: regex }).select("_id name").lean();
 
-    console.log("Tags:", tags);
-
     const result = [
       ...products.map(({ _id, name }) => ({
         id: `product-${_id}`,

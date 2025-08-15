@@ -21,7 +21,7 @@ const AudioBooks = async () => {
       <section className="books-container">
         <section className="books-header">
           <h2 className="content-header-title">
-            <span>کتاب‌های صوتی</span>
+            <p>کتاب‌های صوتی</p>
           </h2>
           <Link href="/" className="viwe">
             <span>بازگشت به صفحه اصلی</span> <FaArrowRight />

@@ -42,7 +42,7 @@ const ProductsByCategory = () => {
   try {
     decodedQuery = decodeURIComponent(CategoryQuery);
   } catch (e) {
-    decodedQuery = CategoryQuery; 
+    decodedQuery = CategoryQuery;
   }
 
   const cleanCategoryName = decodedQuery
@@ -56,13 +56,14 @@ const ProductsByCategory = () => {
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-wrapper p-3">
+            <section className="books-container">
               <section className="books-header">
                 <h5 className="content-header-title">
-                  <span>
+                  <p>
                     محصولات با دسته بندی:{" "}
-                    <span className="fs-6 text-black">{cleanCategoryName}</span>
-                  </span>
+                    <span className="custom-name-query ">
+                      {cleanCategoryName}</span>
+                  </p>
                 </h5>
                 <Link href="/" className="viwe">
                   <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
