@@ -25,7 +25,7 @@ export async function GET(request) {
       saleStatus: true,
       isActive: true,
     })
-      .select("_id name author imageUrl price description discountedPrice")
+      .select("_id name imageUrl price description discountedPrice")
       .lean();
 
     return NextResponse.json(products);
