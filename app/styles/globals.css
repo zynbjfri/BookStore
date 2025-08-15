@@ -541,7 +541,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 
 .custom-name-query {
-  font-size: 0.75rem !important;
+  font-size: 0.9rem !important;
   color: black !important;
 }
 
@@ -814,7 +814,7 @@ button:hover .icon-wrapper {
 .link-style {
   text-decoration: none;
   color: #000; /* text-black */
-
+  font-size: 0.75rem;
   transition: color 0.2s ease;
 }
 
@@ -1239,7 +1239,9 @@ header .padding {
   color: #6c757d;
 }
 .footer-column {
-  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 .footer-text-block {
   min-width: 150px;
@@ -1274,7 +1276,7 @@ header .padding {
 .footer-top {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: space-between;
   gap: 1.5rem;
 }
 
@@ -1313,11 +1315,7 @@ header .padding {
   color: #111827;
 }
 
-.footer-social {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
+
 
 .footer-social-icons {
   display: flex;
