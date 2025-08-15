@@ -89,7 +89,7 @@ const Footer = () => {
               </ul>
             </section>
 
-            <section className="footer-column">
+            <section className="footer-social">
               <h6 className="header-style ">شبکه های اجتماعی</h6>
               <div className="footer-social-icons">
                 {social.telegram && (
