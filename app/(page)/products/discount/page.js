@@ -16,7 +16,7 @@ const discountedBooks = async () => {
       <section className="books-container">
         <section className="books-header">
           <h2 className="content-header-title">
-            <span>کتاب‌های تخفیف‌دار</span>
+            <p>کتاب‌های تخفیف‌دار</p>
           </h2>
           <Link href="/" className="viwe">
             <span>بازگشت به صفحه اصلی</span> <FaArrowRight />

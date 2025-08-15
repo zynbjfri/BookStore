@@ -8,7 +8,7 @@ import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
 import { FaBook, FaTag, FaUser } from "react-icons/fa";
 
-// تابع ساختاردهی منو به صورت درختی
+// ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
   const map = {};
   const roots = [];
@@ -44,21 +44,24 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-// کامپوننت آیتم منو (با پشتیبانی از منوهای تو در تو)
-const MenuItem = ({ menu }) => {
+// آیتم منو
+const MenuItem = ({ menu, onItemClick }) => {
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
   const hasChildren = menu.children && menu.children.length > 0;
 
   const handleClick = (e) => {
+    e.stopPropagation();
     if (hasChildren) {
       e.preventDefault();
       setOpen((prev) => !prev);
+    } else {
+      onItemClick?.(); // بستن منوی موبایل
     }
   };
 
   return (
-    <div className="group position-relative">
+    <div className="group position-relative" onClick={(e) => e.stopPropagation()}>
       <a
         href={menu.url || "#"}
         className="d-flex align-items-center gap-1 px-2 py-1 text-muted text-decoration-none"
@@ -71,7 +74,7 @@ const MenuItem = ({ menu }) => {
       {hasChildren && open && (
         <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
-            <MenuItem key={child._id} menu={child} />
+            <MenuItem key={child._id} menu={child} onItemClick={onItemClick} />
           ))}
         </div>
       )}
@@ -90,6 +93,7 @@ const Header = () => {
   const router = useRouter();
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const fetchSetting = async () => {
@@ -101,7 +105,6 @@ const Header = () => {
         console.error("خطا در دریافت تنظیمات:", error);
       }
     };
-
     fetchSetting();
   }, []);
 
@@ -125,18 +128,21 @@ const Header = () => {
     fetchMenus();
   }, []);
 
-  // بسته شدن لیست نتایج با کلیک بیرون
+  // کلیک بیرون برای بستن منو
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowResults(false);
-      if (mobileMenuOpen) {
-        setMobileMenuOpen(false);
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowResults(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
       }
     };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [mobileMenuOpen]);
-  // تغییر مقدار سرچ با دیبونس
+
+  // سرچ با دیبونس
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearch(value);
@@ -167,29 +173,14 @@ const Header = () => {
   };
 
   return (
-    <header className="header-fixed bg-white shadow-sm py-3 px-5 ">
+    <header className="header-fixed bg-white shadow-sm py-3 px-5">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
-        <a
-          href="/"
-          className="d-flex align-items-center gap-2  d-none d-md-flex"
-        >
+        <a href="/" className="d-flex align-items-center gap-2 d-none d-md-flex">
           {setting?.logo ? (
-            <Image
-              src={setting.logo}
-              alt="Logo"
-              width={60}
-              height={60}
-              priority
-            />
+            <Image src={setting.logo} alt="Logo" width={60} height={60} priority />
           ) : (
-            <Image
-              src="/LOGO.jpeg"
-              alt="Default Logo"
-              width={60}
-              height={60}
-              priority
-            />
+            <Image src="/LOGO.jpeg" alt="Default Logo" width={60} height={60} priority />
           )}
         </a>
 
@@ -205,12 +196,9 @@ const Header = () => {
           <FaIcons.FaBars size={24} />
         </button>
 
-        {/* سرچ - فقط زمانی که منوی موبایل باز نیست */}
+        {/* سرچ */}
         {!mobileMenuOpen && (
-          <div
-            className="search-wrapper position-relative "
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="search-wrapper position-relative" onClick={(e) => e.stopPropagation()}>
             <input
               type="text"
               className="search-input"
@@ -224,7 +212,7 @@ const Header = () => {
             </span>
 
             {search.trim() && showResults && (
-              <div className="search-results ">
+              <div className="search-results">
                 {loadingSearch ? (
                   <div className="search-loading">در حال جست‌وجو...</div>
                 ) : results.length > 0 ? (
@@ -235,7 +223,6 @@ const Header = () => {
                       onClick={() => {
                         setSearch(item.label);
                         setShowResults(false);
-                  
                         if (item.type === "tag") {
                           router.push(`/products/tags?q=${encodeURIComponent(item.label)}`);
                         } else if (item.type === "author") {
@@ -251,7 +238,6 @@ const Header = () => {
                       {item.label}
                     </div>
                   ))
-                  
                 ) : (
                   <div className="search-no-results">چیزی یافت نشد</div>
                 )}
@@ -260,14 +246,14 @@ const Header = () => {
           </div>
         )}
 
-        {/* آیتم‌های سمت راست - همیشه نمایش داده شود */}
-        <div className=" auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
+        {/* دکمه‌های auth */}
+        <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
           <RoleBasedDashboardLink />
           <LogoutButton />
         </div>
       </div>
 
-      {/* منوی اصلی */}
+      {/* منوی دسکتاپ */}
       <nav className="d-none d-sm-flex gap-4 justify-content-start text-muted position-relative mt-4">
         {loadingMenus ? (
           <span className="text-muted">در حال بارگذاری...</span>
@@ -278,16 +264,23 @@ const Header = () => {
         )}
       </nav>
 
-      {/* منوی موبایل - نمایش وقتی باز است */}
+      {/* منوی موبایل */}
       {mobileMenuOpen && (
         <nav
+          ref={menuRef}
           className="mobile-menu d-md-none"
           onClick={(e) => e.stopPropagation()}
         >
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
-            menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+            menus.map((menu) => (
+              <MenuItem
+                key={menu._id}
+                menu={menu}
+                onItemClick={() => setMobileMenuOpen(false)}
+              />
+            ))
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}

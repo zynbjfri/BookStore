@@ -222,15 +222,15 @@
       padding: 0.5rem 2.5rem 0.5rem 0.75rem;
       font-size: 0.8rem;
     }
-  
-    .content-header-title span {
+    .content-header-title p {
       font-size: 0.65rem;
     }
-  
-    .content-header-link a {
-      font-size: 0.45rem;
+     .custom-name-query {
+      font-size: 0.55rem !important;
     }
-  
+   .viwe{
+      font-size: 0.45rem !important;
+    }
     .content-wrapper {
       padding-top: 100px !important;
     }
@@ -298,6 +298,16 @@
       flex-grow: 1;
       max-width: calc(100% - 40px);
     }
+    .content-header-title p {
+      font-size: 0.55rem;
+    }
+     .custom-name-query {
+      font-size: 0.45rem !important;
+    }
+   .viwe{
+      font-size: 0.35rem !important;
+    }
+  
   
     .search-input {
       width: 100%;

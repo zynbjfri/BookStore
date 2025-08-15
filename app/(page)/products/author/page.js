@@ -47,12 +47,12 @@ const ProductsByAuthor = () => {
             <section className="content-wrapper p-3">
               <section className="books-header">
                 <h5 className="content-header-title">
-                  <span>
+                  <p>
                     محصولات نویسنده:{" "}
-                    <span className="custom-name-query text-black">
+                    <span className="custom-name-query ">
                       {authorQuery}
                     </span>
-                  </span>
+                  </p>
                 </h5>
                 <Link href="/" className="viwe">
                   <span>بازگشت به صفحه اصلی</span> <FaArrowRight />

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
-import { getProducts } from "@/app/home/lib/getAudioBooks";
+import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 import { getCategories } from "@/app/home/lib/getCategories";
 
 const AudioBooks = () => {
@@ -18,7 +18,7 @@ const AudioBooks = () => {
         const categories = await getCategories();
         const audioCategory = categories.find((cat) => cat.name === "صوتی");
         if (!audioCategory) throw new Error("دسته صوتی پیدا نشد");
-        const products = await getProducts();
+        const products = await getAudioBooks();
 
         if (!Array.isArray(products)) {
           throw new Error("داده‌های محصولات نامعتبر است");

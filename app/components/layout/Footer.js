@@ -29,8 +29,6 @@ const Footer = () => {
 
   return (
     <footer className="footer">
-      <hr className="shadow mt-6" />
-
       <section className="footer-container">
         <section className="footer-top">
           <div className="footer-description">
