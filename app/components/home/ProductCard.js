@@ -31,14 +31,14 @@ const ProductCard = ({ product }) => {
               )}
             </section>
 
-            <section className="mt-3">
+            <section className="mt-3 ms-3">
               <h6 className="product-name">
                 {product.name.length > 25
                   ? product.name.slice(0, 25) + "..."
                   : product.name}
               </h6>
               <p className="product-author">
-                <FaUser title="نویسنده" />
+                <FaUser className="me-1"title="نویسنده" />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
