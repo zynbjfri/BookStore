@@ -200,6 +200,7 @@ const Ticket = () => {
           if (!submitLoading) setShowNewTicketModal(false);
         }}
         dir="rtl"
+        centered
       >
         <Modal.Header closeButton>
           <Modal.Title>ایجاد تیکت جدید</Modal.Title>
