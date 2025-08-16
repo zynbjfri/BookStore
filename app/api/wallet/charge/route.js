@@ -15,23 +15,31 @@ export async function POST(req) {
       });
     }
 
+    // ساخت پرداخت از زرین پال
+    const payment = await createPayment(
+      amount,
+      `شارژ کیف پول کاربر ${session.user.id}`,
+      `${process.env.NEXTAUTH_URL}/api/wallet/verify` // بدون id اینجا
+    );
+    console.log("Payment response:", payment);
+    if (!payment.authority) {
+      throw new Error("Authority not received from Zarinpal");
+    }
+
+    // ساخت تراکنش و ذخیره authority
     const newTransaction = await Transaction.create({
       userId: session.user.id,
       amount,
       type: "charge",
       status: "pending",
+      authority: payment.authority,
     });
 
-    const payment = await createPayment(
-      amount,
-      `شارژ کیف پول - تراکنش ${newTransaction._id}`,
-      `http://localhost:3000/api/wallet/verify?id=${newTransaction._id}`
-    );
-
-    return NextResponse.json(payment);
-
+    return NextResponse.json({ url: payment.url });
   } catch (err) {
     console.error("Charge API Error:", err);
-    return new Response(JSON.stringify({ message: err.message }), { status: 500 });
+    return new Response(JSON.stringify({ message: err.message }), {
+      status: 500,
+    });
   }
 }

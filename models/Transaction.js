@@ -1,4 +1,3 @@
-import { Type } from "lucide-react";
 import mongoose from "mongoose";
 
 const transactionSchema = new mongoose.Schema(
@@ -14,7 +13,7 @@ const transactionSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["charge", "withdraw", "payment"],
+      enum: ["charge", "walletPayment", "payment"],
       required: true,
     },
     trackingCode: {
@@ -22,6 +21,12 @@ const transactionSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
     },
+    authority: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
     status: {
       type: String,
       enum: ["success", "failed", "pending"],

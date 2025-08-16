@@ -4,22 +4,32 @@ import User from "@/models/User";
 import { verifyPayment } from "@/app/lib/zarinpal";
 
 export async function GET(req) {
-  const baseUrl = process.env.NEXTAUTH_URL; 
-
+  const baseUrl = process.env.NEXTAUTH_URL;
   const { searchParams } = new URL(req.url);
   const Authority = searchParams.get("Authority");
   const Status = searchParams.get("Status");
-  const id = searchParams.get("id");
 
-  const transaction = await Transaction.findById(id);
-  if (!transaction) return NextResponse.redirect(`${baseUrl}/user/wallet/fail`);
+  // پیدا کردن تراکنش با authority
+  const transaction = await Transaction.findOne({ authority: Authority });
+  if (!transaction) {
+    return NextResponse.redirect(`${baseUrl}/user/wallet/fail`);
+  }
 
+  // اگر قبلا موفق بوده -> مستقیماً به success هدایت کن
+  if (transaction.status === "success") {
+    return NextResponse.redirect(
+      `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
+    );
+  }
+
+  // اگر وضعیت OK نیست -> fail
   if (Status !== "OK") {
     transaction.status = "failed";
     await transaction.save();
     return NextResponse.redirect(`${baseUrl}/user/wallet/fail`);
   }
 
+  // تایید پرداخت از زرین پال
   const result = await verifyPayment(Authority, transaction.amount);
 
   if (result.status === "success") {
