@@ -29,7 +29,7 @@ const About = () => {
   return (
     <div
       dir="rtl"
-      className="container px-3 my-4 text-justify leading-8 padding-top"
+      className=" content-wrapper"
     >
       <h1 className="text-2xl font-bold mb-4">درباره کتابکده</h1>
       <div dangerouslySetInnerHTML={{ __html: aboutHtml }} />

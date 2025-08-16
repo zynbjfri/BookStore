@@ -8,31 +8,36 @@ export async function GET(request) {
 
   const { searchParams } = new URL(request.url);
   const rawQuery = searchParams.get("q");
-  const q = rawQuery.trim(); 
-  
+  const q = rawQuery.trim();
+
   console.log("Query param q:", q);
 
   if (!q || q.trim().length < 1) {
     console.log("دسته بندی الزامی است");
-    return NextResponse.json({ message: "دسته بندی الزامی است" }, { status: 400 });
+    return NextResponse.json(
+      { message: "دسته بندی الزامی است" },
+      { status: 400 }
+    );
   }
   try {
     const category = await Category.findOne({ name: q.trim(), isActive: true });
-    console.log("Category found:", category);
-
     if (!category) {
       return NextResponse.json([]);
     }
-
-    const products = await Product.find({ category: { $in: [category._id] }, isActive: true })
+    const products = await Product.find({
+      category: { $in: [category._id] },
+      saleStatus: true,
+      isActive: true,
+    })
       .select("_id name imageUrl price description discountedPrice")
       .lean();
-
-    console.log("Products found:", products);
 
     return NextResponse.json(products);
   } catch (err) {
     console.error("API Error:", err);
-    return NextResponse.json({ message: "خطا در دریافت محصولات" }, { status: 500 });
+    return NextResponse.json(
+      { message: "خطا در دریافت محصولات" },
+      { status: 500 }
+    );
   }
 }

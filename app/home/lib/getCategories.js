@@ -1,5 +1,10 @@
 export async function getCategories() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`);
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`,
+    {
+      cache: "force-cache",
+    }
+  );
 
   if (!res.ok) {
     throw new Error("خطا در دریافت دسته‌ها");

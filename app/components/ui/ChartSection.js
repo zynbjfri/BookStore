@@ -1,0 +1,74 @@
+"use client";
+import React from "react";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
+
+const persianMonths = [
+  "فروردین",
+  "اردیبهشت",
+  "خرداد",
+  "تیر",
+  "مرداد",
+  "شهریور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دی",
+  "بهمن",
+  "اسفند",
+];
+
+const ChartSection = ({ monthlyUserCounts, monthlyBookCounts }) => {
+  const usersChartOptions = {
+    title: { text: "کاربران جدید ماهانه" },
+    xAxis: { categories: persianMonths },
+    yAxis: { title: { text: "تعداد کاربران" } },
+    series: [{ name: "کاربران", data: monthlyUserCounts, color: "#c7a3ff" }],
+    credits: { enabled: false },
+  };
+
+  const ordersChartOptions = {
+    chart: { type: "column" },
+    title: { text: "وضعیت سفارش‌ها" },
+    xAxis: { categories: ["انجام‌شده", "در انتظار", "لغوشده"] },
+    yAxis: { title: { text: "تعداد فروش" } },
+    series: [{ name: "سفارش‌ها", data: [120, 30, 10], color: "#c7a3ff" }],
+    credits: { enabled: false },
+  };
+
+  const areaChartOptions = {
+    chart: { type: "areaspline", zoomType: "x" },
+    title: { text: "تعداد کتاب اضافه شده در ماه" },
+    xAxis: { categories: persianMonths },
+    yAxis: { title: { text: "تعداد کتاب‌ها" } },
+    series: [{ name: "کتاب‌ها", data: monthlyBookCounts, color: "#c7a3ff" }],
+    credits: { enabled: false },
+    exporting: { enabled: false },
+  };
+
+  return (
+    <>
+      <div className="row mb-4">
+        <div className="col-md-6">
+          <HighchartsReact
+            highcharts={Highcharts}
+            options={usersChartOptions}
+          />
+        </div>
+        <div className="col-md-6">
+          <HighchartsReact
+            highcharts={Highcharts}
+            options={ordersChartOptions}
+          />
+        </div>
+      </div>
+      <div className="row mb-4">
+        <div className="col-md-12">
+          <HighchartsReact highcharts={Highcharts} options={areaChartOptions} />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default ChartSection;

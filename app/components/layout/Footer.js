@@ -28,13 +28,11 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-white border-t text-sm text-gray-700 mt-10">
-      <hr className="shadow mt-6" />
-
-      <section className="max-w-7xl mx-auto px-4 py-10">
-        <section className="d-flex justify-content-between flex-wrap gap-4 mx-5">
-          <section className="d-flex flex-column mb-4 text-end d-none d-xl-flex footer-text-block">
-            <p className="small footer-paragraph">
+    <footer className="footer">
+      <section className="footer-container">
+        <section className="footer-top">
+          <div className="footer-description">
+            <p className="footer-paragraph ">
               فروشگاه اینترنتی کتاب <strong>کتابکده</strong> جایی برای خرید
               آنلاین و دانلود کتاب‌های صوتی و الکترونیکی است. در کتاب‌فروشی
               آنلاین کتابکده هزاران کتاب گویا و الکترونیکی در دسترس است که در
@@ -42,9 +40,9 @@ const Footer = () => {
               خریداری یا به‌صورت امانی دریافت و در موبایل، تبلت، رایانه یا
               وب‌سایت مطالعه یا گوش دهید.
             </p>
-          </section>
-          <div className="d-flex justify-content-between flex-wrap gap-4 mx-5">
-            <section className="d-flex flex-column me-4 mb-4 footer-column">
+          </div>
+          <div className="footer-links">
+            <section className="footer-column">
               <h6 className="header-style mb-3">کتابکده</h6>
               <ul className="list-unstyled">
                 <li>
@@ -70,7 +68,7 @@ const Footer = () => {
               </ul>
             </section>
 
-            <section className="d-flex flex-column me-4 mb-4 footer-column">
+            <section className="footer-column">
               <h6 className="header-style mb-3">راهنما و پشتیبانی</h6>
               <ul className="list-unstyled">
                 <li>
@@ -90,17 +88,15 @@ const Footer = () => {
                 </li>
               </ul>
             </section>
-          </div>
 
-          <div>
-            <section className="d-flex flex-column justify-content-center gap-3 mb-4 d-none d-sm-flex">
-              <h6 className="header-style mb-3">شبکه های اجتماعی</h6>
-              <div className="d-flex justify-content-center align-items-center gap-2">
+            <section className="footer-social">
+              <h6 className="header-style ">شبکه های اجتماعی</h6>
+              <div className="footer-social-icons">
                 {social.telegram && (
                   <a
                     href={social.telegram}
                     target="_blank"
-                    className="icon fs-4"
+                    className="footer-icon"
                   >
                     <FaTelegram />
                   </a>
@@ -109,7 +105,7 @@ const Footer = () => {
                   <a
                     href={social.instagram}
                     target="_blank"
-                    className="icon fs-4"
+                    className="footer-icon"
                   >
                     <FaInstagram />
                   </a>
@@ -118,7 +114,7 @@ const Footer = () => {
                   <a
                     href={social.whatsapp}
                     target="_blank"
-                    className="icon fs-4"
+                    className="footer-icon"
                   >
                     <FaWhatsapp />
                   </a>
@@ -129,13 +125,13 @@ const Footer = () => {
         </section>
 
         {/* کپی‌رایت */}
-        <section className="text-center mt-6 text-xs text-gray-500">
-          © کلیه حقوق این سایت محفوظ و متعلق به فروشگاه اینترنتی کتاب کتابکده
-          است.
-        </section>
-        <section className="text-center text-gray-400 text-xs mt-1">
-          @Ketabkadeh.com v3.215.0
-        </section>
+        <div className="footer-bottom">
+          <p>
+            © کلیه حقوق این سایت محفوظ و متعلق به فروشگاه اینترنتی کتاب کتابکده
+            است.
+          </p>
+          <p>@Ketabkadeh.com v3.215.0</p>
+        </div>
       </section>
     </footer>
   );

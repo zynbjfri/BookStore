@@ -26,7 +26,7 @@ const Privacy = () => {
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="container px-3 my-4 text-justify padding-top">
+    <div dir="rtl" className="content-wrapper">
       <div dangerouslySetInnerHTML={{ __html: privacyHtml }} />
     </div>
   );
