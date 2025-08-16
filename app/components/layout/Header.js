@@ -47,7 +47,6 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-
 // آیتم منو
 const MenuItem = ({ menu, onItemClick }) => {
   const [open, setOpen] = useState(false);
@@ -58,10 +57,9 @@ const MenuItem = ({ menu, onItemClick }) => {
     e.stopPropagation();
     if (hasChildren) {
       e.preventDefault();
-      e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
     } else {
-      onItemClick?.(); // بستن منوی موبایل
+      onItemClick?.();
     }
   };
 
@@ -98,10 +96,9 @@ const Header = () => {
   const router = useRouter();
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
-  const { cart } = useCart();
-  const totalItems =
-    cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+  const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
+  const { cart, decreaseQuantity } = useCart();
+  const totalItems = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -143,12 +140,12 @@ const Header = () => {
         if (mobileMenuOpen) {
           setMobileMenuOpen(false);
         }
+        setCartDropdownOpen(false);
       }
     };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [mobileMenuOpen]);
-
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -182,20 +179,16 @@ const Header = () => {
   const toggleCartDropdown = (e) => {
     e.stopPropagation();
     if (!cart?.items || cart.items.length === 0) {
-      // اگر خالیه برو به صفحه سبد خرید
       router.push("/cart");
       return;
     }
     setCartDropdownOpen((prev) => !prev);
   };
 
-  const { decreaseQuantity } = useCart();
-
   return (
     <header className="header-fixed bg-white shadow-sm py-3 px-5">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
-
         <a href="/" className="d-flex align-items-center gap-2 d-none d-md-flex">
           {setting?.logo ? (
             <Image src={setting.logo} alt="Logo" width={60} height={60} priority />
@@ -252,7 +245,6 @@ const Header = () => {
                         }
                       }}
                     >
-
                       {item.type === "product" && <FaBook className="search-icon-item" />}
                       {item.type === "tag" && <FaTag className="search-icon-item" />}
                       {item.type === "author" && <FaUser className="search-icon-item" />}
@@ -267,12 +259,11 @@ const Header = () => {
           </div>
         )}
 
-
-        {/* بخش ورود و خروج */}
+        {/* ورود، خروج و سبد خرید */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
           <RoleBasedDashboardLink />
           <LogoutButton />
-          {/* سبد خرید */}
+
           <section className="header-cart CartDropdown d-inline ps-3 position-relative">
             <button
               className="btn btn-link position-relative text-dark header-cart-link ms-5"
@@ -288,19 +279,18 @@ const Header = () => {
                 </span>
               )}
             </button>
+
             {cartDropdownOpen && (
               <section className="header-cart-dropdown shadow-lg">
                 <section className="border-bottom d-flex justify-content-between p-2">
                   <span className="text-muted">{totalItems} کالا</span>
-                  <Link
-                    className="text-decoration-none text-header-cart"
-                    href="/cart"
-                  >
+                  <Link className="text-decoration-none text-header-cart" href="/cart">
                     مشاهده سبد خرید
                   </Link>
                 </section>
+
                 <section className="header-cart-dropdown-body m-2">
-                  {cart.items.map((item) => (
+                  {cart?.items?.map((item) => (
                     <section
                       key={item.product._id}
                       className="header-cart-dropdown-body-item d-flex justify-content-start align-items-center p-2"
@@ -333,21 +323,21 @@ const Header = () => {
                     </section>
                   ))}
                 </section>
+
                 <section className="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
                   <section className="d-flex">
                     <section className="me-2">مبلغ قابل پرداخت :</section>
                     <section>
-                      {cart.items
-                        .reduce(
-                          (total, item) =>
-                            total + (item.product.price || 0) * item.quantity,
+                      {cart?.items
+                        ?.reduce(
+                          (total, item) => total + (item.product.price || 0) * item.quantity,
                           0
                         )
-                        .toLocaleString()}
-                      تومان
+                        .toLocaleString()} تومان
                     </section>
                   </section>
                 </section>
+
                 <section className="d-flex justify-content-end m-3">
                   <Link
                     className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"
@@ -359,12 +349,6 @@ const Header = () => {
               </section>
             )}
           </section>
-
-        {/* دکمه‌های auth */}
-        <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
-          <RoleBasedDashboardLink />
-          <LogoutButton />
-
         </div>
       </div>
 
