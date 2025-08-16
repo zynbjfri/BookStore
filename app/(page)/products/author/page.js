@@ -47,12 +47,12 @@ const ProductsByAuthor = () => {
             <section className="content-wrapper p-3">
               <section className="books-header">
                 <h5 className="content-header-title">
-                  <p>
+                  
                     محصولات نویسنده:{" "}
                     <span className="custom-name-query ">
                       {authorQuery}
                     </span>
-                  </p>
+                 
                 </h5>
                 <Link href="/" className="viwe">
                   <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
@@ -60,9 +60,9 @@ const ProductsByAuthor = () => {
               </section>
 
               {loading ? (
-                <p>در حال بارگذاری...</p>
+                <p className="status-message">در حال بارگذاری...</p>
               ) : products.length === 0 ? (
-                <p>هیچ محصولی از این نویسنده یافت نشد.</p>
+                <p className="status-message">هیچ محصولی از این نویسنده یافت نشد.</p>
               ) : (
                 <section className="books-grid">
                   {products.map((product) => (

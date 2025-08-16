@@ -52,7 +52,6 @@ export default function FAQ() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!formData.question.trim()) {
       alert("عنوان سوال الزامی است");
       return;
@@ -66,13 +65,10 @@ export default function FAQ() {
       });
 
       if (!res.ok) throw new Error("خطا در ثبت سوال");
-
       setShowModal(false);
       setFormData({ question: "" });
-
       setHasNewQuestion(true);
       localStorage.setItem("hasNewQuestion", "true");
-
       await fetchQuestions();
 
       // نمایش مدال موفقیت
@@ -84,11 +80,9 @@ export default function FAQ() {
       alert(error.message);
     }
   };
-
   useEffect(() => {
     fetchQuestions();
   }, []);
-
   const handleInputChange = (e) => {
     setFormData({ question: e.target.value });
   };
@@ -107,7 +101,7 @@ export default function FAQ() {
         </button>
       </div>
 
-      {loading && <p>در حال بارگذاری...</p>}
+      {loading && <p className="status-message">در حال بارگذاری...</p>}
 
       <Accordion className="accordion-purple-border">
         {questions.map((q, idx) => (

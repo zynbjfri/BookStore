@@ -16,7 +16,7 @@ const NewBooks = async () => {
       <section className="books-container">
         <section className="books-header">
           <h2 className="content-header-title">
-            <p>جدیدترین کتاب‌ها</p>
+            جدیدترین کتاب‌ها
           </h2>
           <Link href="/" className="viwe">
             <span>بازگشت به صفحه اصلی</span> <FaArrowRight />

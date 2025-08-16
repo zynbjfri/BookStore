@@ -66,7 +66,7 @@ const CategoriesList = () => {
 
   return (
     <div className="content-wrapper categories-list py-4 px-4 rounded-2 mx-3">
-    <h6 className="text-center" style={{ color: "#71347b" }}>
+    <h6 className="text-center header-style" >
         دسته بندی منتخب
       </h6>
       <div
@@ -96,7 +96,7 @@ const CategoriesList = () => {
             );
           })
         ) : (
-          <p>در حال بارگذاری...</p>
+          <p className="status-message">در حال بارگذاری...</p>
         )}
       </div>
     </div>

@@ -59,11 +59,9 @@ const ProductsByCategory = () => {
             <section className="books-container">
               <section className="books-header">
                 <h5 className="content-header-title">
-                  <p>
                     محصولات با دسته بندی:{" "}
                     <span className="custom-name-query ">
                       {cleanCategoryName}</span>
-                  </p>
                 </h5>
                 <Link href="/" className="viwe">
                   <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
@@ -71,9 +69,9 @@ const ProductsByCategory = () => {
               </section>
 
               {loading ? (
-                <p>در حال بارگذاری...</p>
+                <p className="status-message">در حال بارگذاری...</p>
               ) : products.length === 0 ? (
-                <p>محصولی با این دسته بندی یافت نشد.</p>
+                <p className="status-message">محصولی با این دسته بندی یافت نشد.</p>
               ) : (
                 <section className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
                   {products.map((product) => (

@@ -50,8 +50,8 @@ const AudioBooks = () => {
     }
   };
 
-  if (loading) return <div>در حال بارگذاری کتاب‌های صوتی...</div>;
-  if (error) return <div>خطا در بارگذاری کتاب‌های صوتی: {error}</div>;
+  if (loading) return <div className="status-message">در حال بارگذاری کتاب‌های صوتی...</div>;
+  if (error) return <div className="status-message">خطا در بارگذاری کتاب‌های صوتی</div>;
 
   return (
     <section className="mb-3">
@@ -60,9 +60,7 @@ const AudioBooks = () => {
           <section className="col">
             <section className="content-wrapper p-3 ">
               <section className="content-header ">
-                <h2 className="content-header-title">
-                  <span>کتاب‌های صوتی</span>
-                </h2>
+                <h2 className="content-header-title">کتاب‌های صوتی</h2>
                 <div className="text-center mt-4">
                   <Link href="/products/audio" className="text-decoration-none">
                     <p className="viwe">

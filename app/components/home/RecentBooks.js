@@ -42,8 +42,8 @@ const RecentBooks = () => {
     }
   };
 
-  if (loading) return <div>در حال بارگذاری کتاب‌ها...</div>;
-  if (error) return <div>خطا در بارگذاری کتاب‌ها</div>;
+  if (loading) return <div className="status-message">در حال بارگذاری کتاب‌ها...</div>;
+  if (error) return <div className="status-message">خطا در بارگذاری کتاب‌ها</div>;
 
   return (
     <section className="mb-3">
@@ -52,9 +52,7 @@ const RecentBooks = () => {
           <section className="col">
             <section className="content-wrapper p-3  ">
               <section className="content-header">
-                <h2 className="content-header-title">
-                  <span>جدیدترین کتاب‌ها</span>
-                </h2>
+              <h2 className="content-header-title">جدیدترین کتاب‌ها</h2>
                 <div className="text-center mt-4">
                   <Link href="/products/newest" className="text-decoration-none">
                     <p className="viwe">
