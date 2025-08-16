@@ -1,38 +1,35 @@
 import connectToDatabase from "@/app/lib/db";
 import Product from "@/models/Product";
-import Book from "@/models/Book";
-import Category from "@/models/Category";
-import { NextResponse } from "next/server";
 import Comment from "@/models/Comment";
+import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
 export async function GET(req, { params }) {
-  const { id } = params;
+  const { id } = await params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "آیدی نامعتبر" }, { status: 400 });
+  }
 
   await connectToDatabase();
 
   try {
-    // دریافت محصول
     const product = await Product.findById(id)
       .populate("category")
-      .populate("bookId");
+      .populate("author");
 
     if (!product) {
       return NextResponse.json({ error: "محصول یافت نشد" }, { status: 404 });
     }
 
-    const comments = await Comment.find({
-      productName: new mongoose.Types.ObjectId(id),
-    }).select("rating");
+    // 🔹 اینجا اصلاح شد: استفاده از productName
+    const comments = await Comment.find({ productName: id }).select("rating");
 
-    // محاسبه میانگین امتیاز
-    let averageRating = 0;
-    if (comments.length > 0) {
-      const total = comments.reduce((sum, comment) => sum + comment.rating, 0);
-      averageRating = total / comments.length;
-    }
+    const averageRating =
+      comments.length > 0
+        ? comments.reduce((sum, c) => sum + c.rating, 0) / comments.length
+        : 0;
 
-    // ساخت خروجی با امتیاز و تعداد نظرات
     const productData = {
       ...product.toObject(),
       averageRating,

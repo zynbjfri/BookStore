@@ -1,7 +1,6 @@
 "use client";
 
 import "./styles/globals.css";
-import "./styles/singleProduct.css";
 import "./styles/cart.css";
 import "./styles/responsive.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
@@ -18,9 +17,13 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-  
+
   const hideHeaderFooter =
-    pathname.startsWith("/admin") || pathname.startsWith("/auth") || pathname.startsWith("/user");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/user");
+
+  const isAdminRoute = false;
 
   return (
     <html lang="fa" dir="rtl">

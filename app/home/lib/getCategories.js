@@ -7,14 +7,16 @@ export async function getCategories() {
   );
 
   if (!res.ok) {
+
+
     throw new Error("خطا در دریافت دسته‌ها");
   }
 
-  const categories = await res.json();
+  // const categories = await res.json();
 
-  if (!Array.isArray(categories)) {
-    throw new Error("فرمت داده‌های دسته‌بندی نامعتبر است");
-  }
+  // if (!Array.isArray(categories)) {
+  //   throw new Error("فرمت داده‌های دسته‌بندی نامعتبر است");
+  // }
 
-  return categories;
+  // return categories;
 }
