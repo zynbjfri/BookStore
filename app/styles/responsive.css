@@ -72,13 +72,15 @@
   .header-fixed {
     height: 130px;
   }
-
+  .product-details-name {
+    font-size: 1.1rem;
+  }
   .custom-name-query {
     font-size: 0.85rem;
   }
 
   .admin-card {
-    flex: 1 1 90%; /* کارت‌ها تقریبا تمام عرض */
+    flex: 1 1 90%; 
     max-width: 90%;
   }
 
@@ -224,6 +226,9 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
+  .bg-singleProduct{
+    margin-top: 135px !important;
+  }
 }
 
 /* =========================================================
@@ -231,8 +236,11 @@
      ========================================================= */
 @media (max-width: 576px) {
   .admin-card {
-    flex: 1 1 90%; /* کارت‌ها تقریبا تمام عرض */
+    flex: 1 1 90%;
     max-width: 90%;
+  }
+  .product-details-name {
+    font-size: 1rem;
   }
   .categories-list {
     display: none !important;
@@ -267,7 +275,9 @@
   .content-wrapper {
     padding-top: 100px !important;
   }
-
+  .bg-singleProduct{
+    margin-top: 70px !important;
+  }
   .view {
     font-size: 0.65rem;
   }
@@ -318,6 +328,9 @@
   .admin-card {
     flex: 1 1 100%;
     max-width: 100%;
+  }
+  .product-details-name {
+    font-size: 0.9rem;
   }
   .content-header-title{
     font-size: 0.9rem;
