@@ -18,11 +18,12 @@ export default function PaymentResult({
 
   useEffect(() => {
     // جلوگیری از رفتن به صفحه قبلی با back و هدایت به کیف پول
+    window.history.replaceState(null, "", window.location.href);
+
     const preventBack = () => {
       window.location.replace("/user/wallet");
     };
 
-    window.history.pushState(null, "", window.location.href);
     window.addEventListener("popstate", preventBack);
 
     return () => {
@@ -45,9 +46,7 @@ export default function PaymentResult({
             </p>
           )}
           {isSuccess && amount && (
-            <p className="mb-3">
-              مبلغ: {Number(amount).toLocaleString()} تومان
-            </p>
+            <p className="mb-3">مبلغ: {Number(amount).toLocaleString()} ریال</p>
           )}
         </div>
         <Link href={redirectTo} className={btnClass}>

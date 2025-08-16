@@ -7,7 +7,6 @@ import {
   Modal,
   Card,
   Alert,
-  Spinner,
 } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import axios from "axios";
@@ -15,22 +14,28 @@ import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 
 const Wallet = () => {
   const [showModal, setShowModal] = useState(false);
-  const [amount, setAmount] = useState(""); // مبلغ به ریال
+  const [amount, setAmount] = useState(""); // مقدار فرمت‌شده برای نمایش
+  const [rawAmount, setRawAmount] = useState(""); // مقدار خام برای ارسال
   const [wallet, setWallet] = useState({ balance: 0, transactions: [] });
-  const [isLoading, setIsLoading] = useState(false); // برای لودینگ دکمه پرداخت
-  const [fetchLoading, setFetchLoading] = useState(true); // برای لودینگ اولیه فچ
+  const [isLoading, setIsLoading] = useState(false);
+  const [fetchLoading, setFetchLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchWallet = async () => {
     try {
-      setFetchLoading(true); // شروع لودینگ
+      setFetchLoading(true);
       const res = await axios.get(`/api/wallet`);
-      setWallet(res.data);
-      setFetchLoading(false); // اتمام لودینگ
+      setWallet({
+        balance: Number(res.data.balance),
+        transactions: res.data.transactions.map(t => ({
+          ...t,
+          amount: Number(t.amount)
+        }))
+      });
+      setFetchLoading(false);
     } catch (err) {
-      console.error("Error fetching wallet:", err);
       setError("خطا در بارگذاری اطلاعات کیف پول");
-      setFetchLoading(false); // اتمام لودینگ حتی در صورت خطا
+      setFetchLoading(false);
     }
   };
 
@@ -39,26 +44,36 @@ const Wallet = () => {
 
   useEffect(() => {
     fetchWallet();
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("ref") || searchParams.get("amount")) {
+      fetchWallet();
+    }
   }, []);
+
+  const handleAmountChange = (e) => {
+    const inputValue = e.target.value.replace(/,/g, "");
+    if (/^\d*$/.test(inputValue) && (!inputValue || (Number(inputValue) >= 0 && Number(inputValue) <= 100000000))) {
+      setRawAmount(inputValue);
+      setAmount(inputValue ? Number(inputValue).toLocaleString("fa-IR") : "");
+    }
+  };
 
   const handleCharge = async () => {
     setIsLoading(true);
     setError(null);
     try {
       const res = await axios.post("/api/wallet/charge", {
-        amount: Number(amount), // ارسال مبلغ به صورت ریالی
+        amount: Number(rawAmount), // ارسال به صورت ریالی
       });
       window.location.href = res.data.url;
     } catch (err) {
-      console.error("Error in charge:", err);
       setError("خطا در اتصال به درگاه پرداخت. لطفاً دوباره امتحان کنید.");
       setIsLoading(false);
     }
   };
 
-  // محاسبه معادل تومان برای نمایش
-  const displayAmountInToman = amount
-    ? (Number(amount) / 10).toLocaleString("fa-IR")
+  const displayAmountInToman = rawAmount
+    ? (Number(rawAmount) / 10).toLocaleString("fa-IR")
     : "0";
 
   if (fetchLoading) {
@@ -72,6 +87,8 @@ const Wallet = () => {
     );
   }
 
+  const balanceInToman = Number(walletBalance) / 10;
+
   return (
     <>
       <div className="d-flex justify-content-between align-items-center my-4">
@@ -83,7 +100,7 @@ const Wallet = () => {
           <div>
             <h6>موجودی کیف پول :</h6>
             <h4 className="text-success">
-              {walletBalance.toLocaleString("fa-IR")} تومان
+              {balanceInToman.toLocaleString("fa-IR")} تومان
             </h4>
           </div>
           <button
@@ -145,6 +162,8 @@ const Wallet = () => {
 
               const typeText = typeMap[transaction.type] || transaction.type;
 
+              const amountInToman = Number(transaction.amount) / 10;
+
               return (
                 <tr key={transaction._id} className="text-center">
                   <td>{index + 1}</td>
@@ -160,10 +179,10 @@ const Wallet = () => {
                   </td>
                   <td
                     className={
-                      transaction.amount > 0 ? "text-success" : "text-danger"
+                      amountInToman > 0 ? "text-success" : "text-danger"
                     }
                   >
-                    {(transaction.amount / 10).toLocaleString("fa-IR")} تومان
+                    {amountInToman.toLocaleString("fa-IR")} تومان
                   </td>
                   <td>{typeText}</td>
                   <td>
@@ -189,13 +208,16 @@ const Wallet = () => {
               <Form.Label>مبلغ (ریال)</Form.Label>
               <Form.Control
                 type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                value={rawAmount}
+                onChange={handleAmountChange}
                 placeholder="مثلاً 500000"
                 disabled={isLoading}
+                min="0"
+                max="100000000"
+                step="1"
               />
               <Form.Text className="text-muted">
-                {amount
+                {rawAmount
                   ? `معادل: ${displayAmountInToman} تومان`
                   : "لطفاً مبلغ را به ریال وارد کنید"}
               </Form.Text>
@@ -211,7 +233,7 @@ const Wallet = () => {
           <Button
             variant="success"
             onClick={handleCharge}
-            disabled={isLoading || !amount || amount <= 0}
+            disabled={isLoading || !rawAmount}
           >
             {isLoading ? "در حال اتصال..." : "پرداخت"}
           </Button>
