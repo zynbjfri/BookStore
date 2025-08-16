@@ -4,7 +4,7 @@
 }
 
 .cart-item {
-  font-size: 0.8rem;
+  font-size: 15px;
   border-bottom: 1px solid #efefef;
 }
 
@@ -73,7 +73,7 @@
   border: none;
   width: 1.5rem;
   text-align: center;
-  background-color: rgb(58, 117, 255);
+  background-color: #73138e;
   color: #ffffff;
   padding-top: 0.2rem;
   font-size: 0.9rem;
@@ -84,13 +84,14 @@
 
 .cart-number-down:hover,
 .cart-number-up:hover {
-  background-color: rgb(28, 174, 255);
+  background-color: #8f1faf;
   transition: 0.4s;
+  cursor: pointer;
 }
 
 .cart-number-down:focus,
 .cart-number-up:focus {
-  background-color: rgb(8, 73, 255);
+  background-color: #8f1faf;
 }
 
 .cart-delete {
@@ -101,6 +102,7 @@
 .cart-delete:hover {
   color: #dc3545;
   transition: 0.4s;
+  cursor: pointer;
 }
 
 .cart-add-btn {
@@ -120,4 +122,54 @@
 
 .text-cart {
   font-size: 17px;
+}
+.CartDropdown {
+  z-index: 10;
+}
+
+.header-cart-dropdown {
+  background-color: white;
+  position: absolute; /* یا relative */
+  top: 100%; /* به موضع مورد نظر تنظیم شود */
+  left: 0;
+  z-index: 1000; /* اطمینان از بالاتر بودن نسبت به دیگر عناصر */
+  display: block; /* به حالت نمایش درآید */
+}
+
+.text-header-cart {
+  color: #73138e;
+}
+
+.cart-body {
+  margin-top: 200px;
+}
+
+.bg-cart {
+  background-color: #73138e;
+}
+
+.bg-cart:hover {
+  background-color: #8f1faf;
+}
+
+.text-quantity {
+  font-size: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 5px;
+  color: white;
+  border-radius: 3px;
+}
+
+.empty-cart {
+  margin-top: 150px;
+}
+
+.checkout-cart {
+  margin-top: 170px;
+}
+
+.bg-alert-checkout {
+  background-color: #b068c2;
 }
