@@ -10,21 +10,6 @@ const AdminDashboard = () => {
   const [audiobooks, setAudiobooks] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const persianMonths = [
-    "فروردین",
-    "اردیبهشت",
-    "خرداد",
-    "تیر",
-    "مرداد",
-    "شهریور",
-    "مهر",
-    "آبان",
-    "آذر",
-    "دی",
-    "بهمن",
-    "اسفند",
-  ];
-
   const getMonthlyCounts = (list) => {
     const counts = new Array(12).fill(0);
     list.forEach((item) => {
@@ -65,9 +50,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-container">
-      <h5 className="content-header-title">
-        به پنل ادمین خوش آمدید
-      </h5>
+      <h5 className="content-header-title">به پنل ادمین خوش آمدید</h5>
 
       <div className="admin-row">
         <div className="admin-card">
