@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/app/lib/db";
 import Product from "@/models/Product";
-import Category from "@/models/Category";
+import Tag from "@/models/Tag";
 
 export async function GET(request) {
   await connectToDatabase();
@@ -9,20 +9,31 @@ export async function GET(request) {
   const q = searchParams.get("q");
 
   if (!q || q.trim().length < 1) {
-    return NextResponse.json({ message: "دسته‌بندی الزامی است" }, { status: 400 });
+    return NextResponse.json({ message: "تگ الزامی است" }, { status: 400 });
   }
+
   try {
-    const category = await Category.findOne({ name: q.trim(), isActive: true });
-    if (!category) {
+    // پیدا کردن تگ فعال
+    const tag = await Tag.findOne({ name: q.trim(), isActive: true });
+    if (!tag) {
       return NextResponse.json([]);
     }
-    const products = await Product.find({ categories: category._id, isActive: true })
+
+    // پیدا کردن محصولات فعال که شامل این تگ هستند
+    const products = await Product.find({
+      tags: tag._id,
+      saleStatus: true,
+      isActive: true,
+    })
       .select("_id name imageUrl price description discountedPrice")
       .lean();
-      
+
     return NextResponse.json(products);
   } catch (err) {
-    console.error("Category API Error:", err);
-    return NextResponse.json({ message: "خطا در دریافت محصولات دسته‌بندی" }, { status: 500 });
+    console.error("Tag API Error:", err);
+    return NextResponse.json(
+      { message: "خطا در دریافت محصولات بر اساس تگ" },
+      { status: 500 }
+    );
   }
 }

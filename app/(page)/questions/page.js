@@ -94,8 +94,8 @@ export default function FAQ() {
   };
 
   return (
-    <div className="container my-4 padding-top">
-      <div className="d-flex justify-content-between align-items-center my-4">
+    <div className="content-wrapper">
+      <div className="books-header">
         <h2>سوالات متداول</h2>
 
         <button

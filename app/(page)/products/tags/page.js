@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
 
 const ProductsByTag = () => {
@@ -40,24 +40,21 @@ const ProductsByTag = () => {
   }, [tagQuery]);
 
   return (
-    <section className="mb-3 margin-top">
+    <section className=" content-wrapper">
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-wrapper bg-white p-3 rounded-2">
-              <section className="content-header d-flex justify-content-between align-items-center">
+            <section className="books-container">
+              <section className="books-header">
                 <h5 className="content-header-title">
-                  <span>
-                    محصولات با برچسب: <span className="custom-name-query text-black "> {tagQuery}</span>
-                  </span>
+                  <p>
+                    محصولات با برچسب:{" "}
+                    <span className="custom-name-query "> {tagQuery}</span>
+                  </p>
                 </h5>
-                <div className="text-center mt-4">
-                  <Link href="/" className="text-decoration-none">
-                    <p className="viwe">
-                      بازگشت به صفحه اصلی <FaArrowLeft />
-                    </p>
-                  </Link>
-                </div>
+                <Link href="/" className="viwe">
+                  <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
+                </Link>
               </section>
 
               {loading ? (
@@ -65,7 +62,7 @@ const ProductsByTag = () => {
               ) : products.length === 0 ? (
                 <p>محصولی با این برچسب یافت نشد.</p>
               ) : (
-                <section className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <section className="books-grid">
                   {products.map((product) => (
                     <div key={product._id} className="col">
                       <ProductCard product={product} />

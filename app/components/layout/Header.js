@@ -6,11 +6,12 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
+
+import { FaBook, FaTag, FaShoppingCart, FaTrash, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
 
-// تابع ساختاردهی منو به صورت درختی
+// ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
   const map = {};
   const roots = [];
@@ -46,22 +47,26 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-// کامپوننت آیتم منو
-const MenuItem = ({ menu }) => {
+
+// آیتم منو
+const MenuItem = ({ menu, onItemClick }) => {
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
   const hasChildren = menu.children && menu.children.length > 0;
 
   const handleClick = (e) => {
+    e.stopPropagation();
     if (hasChildren) {
       e.preventDefault();
       e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
+    } else {
+      onItemClick?.(); // بستن منوی موبایل
     }
   };
 
   return (
-    <div className="group position-relative">
+    <div className="group position-relative" onClick={(e) => e.stopPropagation()}>
       <a
         href={menu.url || "#"}
         className="d-flex align-items-center gap-1 px-2 py-1 text-muted text-decoration-none"
@@ -74,7 +79,7 @@ const MenuItem = ({ menu }) => {
       {hasChildren && open && (
         <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
-            <MenuItem key={child._id} menu={child} />
+            <MenuItem key={child._id} menu={child} onItemClick={onItemClick} />
           ))}
         </div>
       )}
@@ -94,10 +99,10 @@ const Header = () => {
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
-
   const { cart } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const fetchSetting = async () => {
@@ -132,15 +137,18 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowResults(false);
-      if (mobileMenuOpen) {
-        setMobileMenuOpen(false);
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowResults(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
       }
     };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [mobileMenuOpen]);
+
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -184,20 +192,16 @@ const Header = () => {
   const { decreaseQuantity } = useCart();
 
   return (
-    <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
+    <header className="header-fixed bg-white shadow-sm py-3 px-5">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
-        <a
-          href="/"
-          className="d-flex align-items-center gap-2 d-none d-md-flex"
-        >
-          <Image
-            src={setting?.logo || "/LOGO.jpeg"}
-            alt="Logo"
-            width={60}
-            height={60}
-            priority
-          />
+
+        <a href="/" className="d-flex align-items-center gap-2 d-none d-md-flex">
+          {setting?.logo ? (
+            <Image src={setting.logo} alt="Logo" width={60} height={60} priority />
+          ) : (
+            <Image src="/LOGO.jpeg" alt="Default Logo" width={60} height={60} priority />
+          )}
         </a>
 
         {/* دکمه همبرگری موبایل */}
@@ -214,10 +218,7 @@ const Header = () => {
 
         {/* سرچ */}
         {!mobileMenuOpen && (
-          <div
-            className="search-wrapper position-relative"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="search-wrapper position-relative" onClick={(e) => e.stopPropagation()}>
             <input
               type="text"
               className="search-input"
@@ -237,27 +238,25 @@ const Header = () => {
                 ) : results.length > 0 ? (
                   results.map((item) => (
                     <div
-                      key={item._id}
+                      key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.name);
+                        setSearch(item.label);
                         setShowResults(false);
                         if (item.type === "tag") {
-                          router.push(
-                            `/products/tags?q=${encodeURIComponent(item.name)}`
-                          );
+                          router.push(`/products/tags?q=${encodeURIComponent(item.label)}`);
+                        } else if (item.type === "author") {
+                          router.push(`/products/author?q=${encodeURIComponent(item.label)}`);
                         } else if (item.type === "product") {
-                          router.push(`/product/${item._id}`);
+                          router.push(`/products/${item._id}`);
                         }
                       }}
                     >
-                      {item.type === "product" && (
-                        <FaBook className="search-icon-item" />
-                      )}
-                      {item.type === "tag" && (
-                        <FaTag className="search-icon-item" />
-                      )}
-                      {item.name}
+
+                      {item.type === "product" && <FaBook className="search-icon-item" />}
+                      {item.type === "tag" && <FaTag className="search-icon-item" />}
+                      {item.type === "author" && <FaUser className="search-icon-item" />}
+                      {item.label}
                     </div>
                   ))
                 ) : (
@@ -267,6 +266,7 @@ const Header = () => {
             )}
           </div>
         )}
+
 
         {/* بخش ورود و خروج */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
@@ -359,10 +359,16 @@ const Header = () => {
               </section>
             )}
           </section>
+
+        {/* دکمه‌های auth */}
+        <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
+          <RoleBasedDashboardLink />
+          <LogoutButton />
+
         </div>
       </div>
 
-      {/* منوی اصلی */}
+      {/* منوی دسکتاپ */}
       <nav className="d-none d-sm-flex gap-4 justify-content-start text-muted position-relative mt-4">
         {loadingMenus ? (
           <span className="text-muted">در حال بارگذاری...</span>
@@ -376,13 +382,20 @@ const Header = () => {
       {/* منوی موبایل */}
       {mobileMenuOpen && (
         <nav
+          ref={menuRef}
           className="mobile-menu d-md-none"
           onClick={(e) => e.stopPropagation()}
         >
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
-            menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+            menus.map((menu) => (
+              <MenuItem
+                key={menu._id}
+                menu={menu}
+                onItemClick={() => setMobileMenuOpen(false)}
+              />
+            ))
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { FaCartPlus, FaHeadphones } from "react-icons/fa";
+import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
 
 const ProductCard = ({ product }) => {
   const hasDiscount =
@@ -17,7 +17,6 @@ const ProductCard = ({ product }) => {
     <section className="item">
       <section className="lazyload-item-wrapper">
         <section className="product">
-          {/* لینک فقط شامل تصویر، نام، توضیح و قیمت میشه */}
           <Link className="product-link" href={`/products/${product._id}`}>
             <section className="product-image" style={{ position: "relative" }}>
               <Image
@@ -28,10 +27,7 @@ const ProductCard = ({ product }) => {
               />
 
               {(product.fileType === "mp3" || product.fileType === "wav") && (
-                <FaHeadphones
-                className="audio-icon"
-                  title="محصول صوتی"
-                />
+                <FaHeadphones className="audio-icon" title="محصول صوتی" />
               )}
             </section>
 
@@ -41,14 +37,12 @@ const ProductCard = ({ product }) => {
                   ? product.name.slice(0, 25) + "..."
                   : product.name}
               </h6>
-              <p className="product-description">
-                {product.description
-                  ? product.description.length > 30
-                    ? product.description.slice(0, 30) + "..."
-                    : product.description
-                  : "بدون توضیحات"}
+              <p className="product-author">
+                <FaUser title="نویسنده" />
+                {product.author ? product.author : "ناشناس"}
               </p>
             </section>
+
             <section
               className="product-price-wrapper"
               style={{ display: "flex", alignItems: "center", gap: "10px" }}
@@ -70,7 +64,6 @@ const ProductCard = ({ product }) => {
             </section>
           </Link>
 
-          {/* دکمه افزودن به سبد خرید خارج از لینک قرار میگیره */}
           <a
             href="#"
             data-bs-toggle="tooltip"

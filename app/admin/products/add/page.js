@@ -21,7 +21,9 @@ const AddProduct = () => {
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
+  const [author, setAuthor] = useState("");
   const router = useRouter();
+
   // دریافت دسته‌بندی‌های فعال از API
   useEffect(() => {
     fetch("/api/categories")
@@ -35,8 +37,8 @@ const AddProduct = () => {
       })
       .catch(() => setError("مشکلی در دریافت دسته بندی ها رخ داده است"));
   }, []);
-  // دریافت برچسب‌های فعال از API
 
+  // دریافت برچسب‌های فعال از API
   useEffect(() => {
     fetch("/api/tags")
       .then((res) => res.json())
@@ -49,6 +51,7 @@ const AddProduct = () => {
       })
       .catch(() => setError("مشکلی در دریافت برچسب‌ها رخ داده است"));
   }, []);
+
   // اعتبارسنجی فرم قبل از ارسال
   const validateForm = () => {
     if (!name || name.trim() === "") {
@@ -109,6 +112,11 @@ const AddProduct = () => {
       }
     }
 
+    if (!author || author.trim() === "") {
+      setFormError("نام نویسنده الزامی میباشد");
+      return false;
+    }
+
     setFormError("");
     return true;
   };
@@ -130,7 +138,6 @@ const AddProduct = () => {
       const formData = new FormData();
       formData.append("name", name);
       formData.append("description", description);
-      formData.append("price", price);
       formData.append("price", Number(price));
       if (discountedPrice)
         formData.append("discountedPrice", Number(discountedPrice));
@@ -140,6 +147,7 @@ const AddProduct = () => {
       formData.append("fileType", fileType);
       formData.append("saleStatus", saleStatus);
       formData.append("isActive", isActive);
+      formData.append("author", author);
 
       selectedTags.forEach((tag) => formData.append("tags", tag));
 
@@ -181,6 +189,18 @@ const AddProduct = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>
+            نویسنده <span className="text-danger">*</span>
+          </Form.Label>
+          <Form.Control
+            type="text"
+            placeholder="نام نویسنده..."
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+          />
+        </Form.Group>
+
+        <Form.Group className="mb-3">
+          <Form.Label>
             توضیحات <span className="text-danger">*</span>
           </Form.Label>
           <Form.Control
@@ -205,7 +225,7 @@ const AddProduct = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>
-            فایل محصول <span className="text-danger">*</span>
+            فایل محصول
           </Form.Label>
           <Form.Control
             type="file"
@@ -286,7 +306,7 @@ const AddProduct = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>
-            نوع فایل <span className="text-danger">*</span>
+            نوع فایل
           </Form.Label>
           <Form.Select
             value={fileType}

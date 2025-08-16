@@ -5,14 +5,14 @@ import { join } from "path";
 import { writeFile } from "fs/promises";
 import { existsSync } from "fs";
 import mongoose from "mongoose";
-import "@/models/Tag"; 
+import "@/models/Tag";
 import "@/models/Category";
 
 // دریافت لیست تمام محصولات با اطلاعات مرتبط (دسته‌بندی و تگ‌ها)
 export async function GET(request) {
   try {
     await connectToDatabase();
-    const products = await Product.find({})
+    const products = await Product.find({});
     return new Response(JSON.stringify(products), {
       status: 200,
       headers: {
@@ -40,6 +40,7 @@ export async function POST(request) {
     const saleStatus = data.get("saleStatus") === "true";
     const isActive = data.get("isActive") === "true";
     const discountedPrice = parseFloat(data.get("discountedPrice")) || 0;
+    const author = data.get("author");
 
     if (discountedPrice < 0 || discountedPrice > price) {
       return new Response(
@@ -94,6 +95,15 @@ export async function POST(request) {
       return new Response(
         JSON.stringify({
           message: "دسته‌بندی محصول الزامی است",
+        }),
+        { status: 400 }
+      );
+    }
+
+    if (!author || author.trim().length === 0) {
+      return new Response(
+        JSON.stringify({
+          message: "نام نویسنده الزامی است",
         }),
         { status: 400 }
       );
@@ -168,8 +178,8 @@ export async function POST(request) {
 
     await connectToDatabase();
 
-    const imageUrl = await saveUploadedFile(image);
-    const fileUrl = await saveUploadedFile(file);
+    const imageUrl = await saveUploadedFile(image, "image");
+    const fileUrl = await saveUploadedFile(file, "file");
     // ایجاد و ذخیره محصول جدید در دیتابیس
     const newProduct = await Product.create({
       name: name.trim(),
@@ -183,6 +193,7 @@ export async function POST(request) {
       tags,
       saleStatus,
       isActive,
+      author: author.trim(),
     });
 
     return new Response(JSON.stringify(newProduct), { status: 201 });
