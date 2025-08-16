@@ -365,8 +365,7 @@ const Header = () => {
       </nav>
 
       {/* منوی موبایل */}
-      {mobileMenuOpen && (
-
+ {mobileMenuOpen && (
         <nav
           ref={menuRef}
           className="mobile-menu d-md-none"
@@ -385,25 +384,11 @@ const Header = () => {
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}
-
-          <nav
-            className="mobile-menu d-md-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {loadingMenus ? (
-              <span className="text-muted">در حال بارگذاری...</span>
-            ) : menus.length > 0 ? (
-              menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
-            ) : (
-              <span className="text-muted">منویی یافت نشد</span>
-            )}
-
-            <div className="d-flex gap-2 align-items-center mt-3">
-              <RoleBasedDashboardLink />
-              <LogoutButton />
-            </div>
-          </nav>
-        </>
+          <div className="d-flex gap-2 align-items-center mt-3">
+            <RoleBasedDashboardLink />
+            <LogoutButton />
+          </div>
+        </nav>
       )}
     </header>
   );
