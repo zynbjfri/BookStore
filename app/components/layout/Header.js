@@ -186,8 +186,8 @@ const Header = () => {
   };
 
   return (
-    <header className="header-fixed bg-white shadow-sm py-3 px-5">
-      <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <header className="header-fixed bg-white shadow-sm py-3 px-3 px-lg-5">
+      <div className="container-xxl d-flex align-items-center justify-content-between gap-3">
         {/* لوگو */}
         <a href="/" className="d-flex align-items-center gap-2 d-none d-md-flex">
           {setting?.logo ? (
@@ -206,7 +206,7 @@ const Header = () => {
           }}
           aria-label="Toggle menu"
         >
-          <FaIcons.FaBars size={24} />
+          <FaIcons.FaBars size={22} />
         </button>
 
         {/* سرچ */}
@@ -258,6 +258,7 @@ const Header = () => {
             )}
           </div>
         )}
+
 
         {/* ورود، خروج و سبد خرید */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
@@ -365,6 +366,7 @@ const Header = () => {
 
       {/* منوی موبایل */}
       {mobileMenuOpen && (
+
         <nav
           ref={menuRef}
           className="mobile-menu d-md-none"
@@ -384,11 +386,24 @@ const Header = () => {
             <span className="text-muted">منویی یافت نشد</span>
           )}
 
-          <div className="d-flex gap-2 align-items-center mt-3">
-            <RoleBasedDashboardLink />
-            <LogoutButton />
-          </div>
-        </nav>
+          <nav
+            className="mobile-menu d-md-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {loadingMenus ? (
+              <span className="text-muted">در حال بارگذاری...</span>
+            ) : menus.length > 0 ? (
+              menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+            ) : (
+              <span className="text-muted">منویی یافت نشد</span>
+            )}
+
+            <div className="d-flex gap-2 align-items-center mt-3">
+              <RoleBasedDashboardLink />
+              <LogoutButton />
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );
