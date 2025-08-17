@@ -42,21 +42,18 @@ export async function GET(request) {
       .sort(sortOption)
       .lean();
 
-    // محاسبه مبلغ نهایی و درصد تخفیف
+    // محاسبه مبلغ نهایی و تخفیف (بدون درصد تخفیف)
     products = products.map((p) => {
       let finalPrice = p.price;
-      let discountPercent = 0;
 
       if (p.discountedPrice && p.discountedPrice > 0) {
         finalPrice = p.price - p.discountedPrice; // قیمت بعد از تخفیف
-        discountPercent = Math.round((p.discountedPrice / p.price) * 100);
       }
 
       return {
         ...p,
         finalPrice, // قیمت پرداختی
         discountAmount: p.discountedPrice || 0, // مبلغ تخفیف
-        discountPercent, // درصد تخفیف
       };
     });
 
