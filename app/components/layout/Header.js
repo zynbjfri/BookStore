@@ -100,11 +100,9 @@ const Header = () => {
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
-<<<<<<< HEAD
+
   const pathname = usePathname();
 
-=======
->>>>>>> ee87726f5da6d0b733110ea7950a9a859ff6a800
   const { cart } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
@@ -289,7 +287,7 @@ const Header = () => {
                 className="btn btn-link position-relative text-dark header-cart-link ms-5"
                 onClick={toggleCartDropdown}
               >
-                <FaShoppingCart style={{ fontSize: "25px" }} />
+                <FaShoppingCart style={{ fontSize: "25px" ,color:""}} />
                 {totalItems > 0 && (
                   <span
                     style={{ top: "80%" }}
@@ -368,11 +366,9 @@ const Header = () => {
                     </Link>
                   </section>
                 </section>
-<<<<<<< HEAD
               )}
             </section>
           )}
-=======
                 <section className="d-flex justify-content-end m-3">
                   <Link
                     className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"
@@ -390,7 +386,7 @@ const Header = () => {
           <RoleBasedDashboardLink />
           <LogoutButton />
 
->>>>>>> ee87726f5da6d0b733110ea7950a9a859ff6a800
+
         </div>
       </div>
 

@@ -12,20 +12,66 @@ import "@/models/Category";
 export async function GET(request) {
   try {
     await connectToDatabase();
-    const products = await Product.find({});
+
+    const { searchParams } = new URL(request.url);
+    const author = searchParams.get("author");
+    const category = searchParams.get("category");
+    const minPrice = searchParams.get("minPrice");
+    const maxPrice = searchParams.get("maxPrice");
+    const sort = searchParams.get("sort");
+
+    // فیلترها
+    const query = {};
+    if (author) query.author = new RegExp(author, "i");
+    if (category) query.category = category;
+    if (minPrice) query.price = { ...query.price, $gte: Number(minPrice) };
+    if (maxPrice) query.price = { ...query.price, $lte: Number(maxPrice) };
+
+    // مرتب‌سازی
+    let sortOption = {};
+    if (sort === "ارزان‌ترین") sortOption.price = 1;
+    if (sort === "گران‌ترین") sortOption.price = -1;
+    if (sort === "تخفیف دار") {
+      query.discountedPrice = { $gt: 0 }; // فقط محصولاتی که تخفیف دارند
+      sortOption = { discountedPrice: -1 }; // بیشتر تخفیف‌دارها اول
+    }
+
+    let products = await Product.find(query)
+      .populate("category")
+      .populate("tags")
+      .sort(sortOption)
+      .lean();
+
+    // محاسبه مبلغ نهایی و درصد تخفیف
+    products = products.map((p) => {
+      let finalPrice = p.price;
+      let discountPercent = 0;
+
+      if (p.discountedPrice && p.discountedPrice > 0) {
+        finalPrice = p.price - p.discountedPrice; // قیمت بعد از تخفیف
+        discountPercent = Math.round((p.discountedPrice / p.price) * 100);
+      }
+
+      return {
+        ...p,
+        finalPrice, // قیمت پرداختی
+        discountAmount: p.discountedPrice || 0, // مبلغ تخفیف
+        discountPercent, // درصد تخفیف
+      };
+    });
+
     return new Response(JSON.stringify(products), {
       status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
+      headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    console.error("خطا در دریافت محصولات:", error);
+    console.error("❌ خطا در دریافت محصولات:", error);
     return new Response(JSON.stringify({ message: "خطا در دریافت محصولات" }), {
       status: 500,
     });
   }
 }
+
 // ایجاد محصول جدید با آپلود فایل و اعتبارسنجی مقادیر
 export async function POST(request) {
   try {
