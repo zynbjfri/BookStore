@@ -5,7 +5,6 @@ import "./styles/cart.css";
 import "./styles/responsive.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 
-import GlobalToast from "@/app/components/ui/GlobalToast";
 import SessionProviderWrapper from "./components/ui/auth/SessionProviderWrapper";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -38,7 +37,6 @@ export default function RootLayoutClient({ children }) {
                   {children}
                 </main>
                 {!hideHeaderFooter && <Footer />}
-                <GlobalToast />
               </NotificationProvider>
             </SidebarProvider>
           </CartProvider>

@@ -73,13 +73,10 @@
 body,
 html {
   font-family: Vazirmatn, sans-serif !important;
-  height: 100%;
   margin: 0;
   padding: 0;
 }
-.vh-100 {
-  min-height: 110vh;
-}
+
 :root {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
@@ -93,25 +90,27 @@ html {
 .sidebar-wrapper {
   background-color: #e5dff4;
   transition: all 0.3s ease;
+  height: 100vh;
+  overflow-x: hidden;
 }
 
 .sidebar {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
-  width: 240px;
   height: 100vh;
   flex-shrink: 0;
-  border-top-left-radius: 2rem;
+  border-top-left-radius:4rem;
   padding-top: 2rem;
   box-sizing: border-box;
-  overflow-y: auto;
   transition: all 0.3s ease;
   z-index: 1001;
   position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .layout-wrapper {
   width: 100%;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .main-content {
@@ -130,7 +129,7 @@ html {
   color: var(--text-color);
   display: flex;
   align-items: center;
-  padding: 6px 24px;
+  padding: 6px 24px 6px 40px;
   text-decoration: none;
   transition: 0.3s;
   border-radius: 0 20px 20px 0;
@@ -199,11 +198,9 @@ html {
 .admin-profile {
   padding: 0.5rem 1rem;
 }
-.sidebar.mini .admin-profile {
-  padding: 0.5rem 0.5rem;
-}
-.sidebar.mini .admin-profile h6 {
+.sidebar.mini .admin-name {
   font-size: 0.7rem;
+  padding: 0.5rem 0.5rem;
 }
 .admin-avatar {
   width: 80px;
@@ -227,8 +224,7 @@ html {
 }
 
 .sidebar.mini .admin-role {
-  padding: 4px 8px;
-  font-size: 0.7rem;
+  display: none;
 }
 .btn-custom-add {
   background-color: #270a4c;
@@ -435,6 +431,8 @@ input[type="number"]::-webkit-outer-spin-button {
     background-color: var(--sidebar-bg);
     transition: right 0.3s ease;
     z-index: 1001;
+    height: 100vh;
+    overflow-y: auto;
   }
 
   .sidebar.sidebar-open {
@@ -526,7 +524,6 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 100%;
   height: 350px;
   margin-top: 150px;
-
 }
 .admin-title {
   font-size: 1.5rem;
@@ -1339,12 +1336,12 @@ header {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .footer-description {
   flex: 1 1 300px;
-  text-align: right;
+  text-align: justify;
 }
 
 .footer-links {
