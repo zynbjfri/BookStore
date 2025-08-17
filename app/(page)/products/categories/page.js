@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
 
 const ProductsByCategory = () => {
@@ -42,7 +42,7 @@ const ProductsByCategory = () => {
   try {
     decodedQuery = decodeURIComponent(CategoryQuery);
   } catch (e) {
-    decodedQuery = CategoryQuery; // اگه خطا داد، همون رشته اصلی رو بگیر
+    decodedQuery = CategoryQuery;
   }
 
   const cleanCategoryName = decodedQuery
@@ -52,25 +52,22 @@ const ProductsByCategory = () => {
     .trim();
 
   return (
-    <section className="mb-3 margin-top">
+    <section className=" content-wrapper">
       <section className="container-xxl">
         <section className="row">
           <section className="col">
-            <section className="content-wrapper bg-white p-3 rounded-2">
-              <section className="content-header d-flex justify-content-between align-items-center">
+            <section className="books-container">
+              <section className="books-header">
                 <h5 className="content-header-title">
-                  <span>
+                  <p>
                     محصولات با دسته بندی:{" "}
-                    <span className="fs-6 text-black">{cleanCategoryName}</span>
-                  </span>
+                    <span className="custom-name-query ">
+                      {cleanCategoryName}</span>
+                  </p>
                 </h5>
-                <div className="text-center mt-4">
-                  <Link href="/" className="text-decoration-none">
-                    <p className="viwe">
-                      بازگشت به صفحه اصلی <FaArrowLeft />
-                    </p>
-                  </Link>
-                </div>
+                <Link href="/" className="viwe">
+                  <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
+                </Link>
               </section>
 
               {loading ? (

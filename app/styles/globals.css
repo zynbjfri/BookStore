@@ -512,16 +512,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .banner {
   position: relative;
   width: 100%;
-  height: 300px;
-  margin-top: 170px; /* ارتفاع هدر */
+  height: 350px;
+  margin-top: 150px;
 }
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
-  padding: 1rem; /* حدود 16px */
-  padding-top: 170px !important; /* فضای خالی برای هدر */
-
-  border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
+  padding: 1rem;
+  padding-top: 170px !important;
+  border-radius: 0.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -531,13 +530,19 @@ input[type="number"]::-webkit-outer-spin-button {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  direction: rtl; /* برای راست‌چین */
+  direction: rtl;
 }
 
-.content-header-title span {
+.content-header-title p {
   color: #71347b;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+
+.custom-name-query {
+  font-size: 0.75rem !important;
+  color: black !important;
 }
 
 .content-header-link a {
@@ -615,7 +620,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .product {
   position: relative;
 }
-
+.product-author {
+  font-size: 12px; /* فونت کوچک */
+  color: #888888;
+}
 /* دکمه افزودن به سبد خرید */
 .product-add-to-cart {
   position: absolute;
@@ -710,8 +718,10 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 .viwe {
   color: #551a8b;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   margin-left: 3px;
+  text-decoration: none;
+  padding-top: 0;
 }
 .input-purple:focus {
   border-color: #7b2cbf !important; /* بنفش */
@@ -901,6 +911,11 @@ button:hover .icon-wrapper {
   margin-bottom: 20px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
+
+.shadow-card {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
 .order-header {
   display: flex;
   justify-content: space-between;
@@ -984,25 +999,27 @@ button:hover .icon-wrapper {
 .download-btn:hover {
   background: var(--hover-bg);
 }
+header .padding {
+  padding-top: 0.01px;
+}
+
 /* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 165px;
   width: 100%;
+  height: 150px;
   z-index: 2000; /* بالاتر از سایدبار و بقیه */
   background: var(--primary-bg, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  /* اگر می‌خوای ظاهر قدیمی‌ات حفظ بشه: */
-  /* padding: 12px 20px; */
 }
 .margin-top {
   margin-top: 180px;
 }
 .padding-top {
-  padding-top: 180px;
+  padding-top: 1.5rem;
 }
 .audio-icon {
   position: absolute;
@@ -1112,7 +1129,7 @@ button:hover .icon-wrapper {
   color: purple;
 }
 .hamburger-btn {
-  /* position: relative; */
+  padding: 0;
   cursor: pointer;
   color: #333;
 }
@@ -1178,13 +1195,27 @@ button:hover .icon-wrapper {
 .mobile-menu {
   background: white; /* یا هر رنگی که میخوای */
   width: max-content; /* فقط به اندازه آیتم‌ها */
+  min-width: 250px;
   position: fixed;
   top: 0px;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 2000;
   padding: 1rem;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  height: 100vh;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease forwards;
+}
+
+/* انیمیشن ورود */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* منوی موبایل آیتم ها را به صورت عمودی چیده */
@@ -1215,12 +1246,141 @@ button:hover .icon-wrapper {
   max-width: 300px;
 }
 .admin-header {
-  display: flex; /* معادل d-flex */
-  justify-content: space-between; /* معادل justify-content-between */
-  align-items: center; /* معادل align-items-center */
-  margin-top: 1.5rem; /* معادل my-4 (تقریباً 1.5rem) */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
   margin-bottom: 1.5rem;
-  /* اینجا هر استایل دیگه هم اضافه کن */
+}
+.footer {
+  background-color: #fff;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.875rem;
+  color: #374151;
+  margin-top: 2.5rem;
+}
+
+.footer-hr {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  margin-top: 1.5rem;
+}
+
+.footer-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.footer-description {
+  flex: 1 1 300px;
+  text-align: right;
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.footer-column h6 {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-column li {
+  margin-bottom: 0.5rem;
+}
+
+.footer-column a {
+  text-decoration: none;
+  color: #4b5563;
+}
+
+.footer-column a:hover {
+  color: #111827;
+}
+
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-social-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2px;
+}
+
+.footer-icon {
+  font-size: 1.5rem;
+  color: #4b5563;
+}
+
+.footer-icon:hover {
+  color: #1d4ed8;
+}
+
+.footer-bottom {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+/* کانتینر داخلی */
+.books-container {
+  background-color: #fff;
+  padding: 3px;
+
+}
+
+/* هدر بخش کتاب‌ها */
+.books-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 0 1.5rem;
+}
+.books-header p {
+  display: inline;
+  margin: 0;
+}
+.books-header h2,
+.books-header a {
+  margin: 0;
+}
+/* گرید کتاب‌ها */
+.books-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  justify-items: center;
+  margin: 0 auto;
+  max-width: 1200px;
+}
+.card-style {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  height: 100%;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 /*singleProduct*/

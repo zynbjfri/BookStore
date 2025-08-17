@@ -2,10 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
-import { getRecentBooks } from "@/app/home/lib/getRecentBooks";
+import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 
-const AudioBooksPage = async () => {
-  const data = await getRecentBooks();
+const AudioBooks = async () => {
+  const data = await getAudioBooks();
 
   // فیلتر فقط فایل‌های صوتی (mp3 یا wav)
   const filtered = data.filter(
@@ -17,21 +17,17 @@ const AudioBooksPage = async () => {
   );
 
   return (
-    
-    <section className="container-lg py-5 margin-top">
-      <section className="bg-white p-3 rounded-2 shadow-sm">
-        {/* عنوان و لینک برگشت */}
-        <section className="d-flex justify-content-between align-items-center mb-4">
+    <section className=" content-wrapper">
+      <section className="books-container">
+        <section className="books-header">
           <h2 className="content-header-title">
-            <span>کتاب‌های صوتی</span>
+            <p>کتاب‌های صوتی</p>
           </h2>
-          <Link href="/" className="text-decoration-none viwe">
+          <Link href="/" className="viwe">
             <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
           </Link>
         </section>
-
-        {/* نمایش گرید ۴ تایی */}
-        <section className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        <section className="books-grid">
           {sorted.map((book) => (
             <div className="col" key={book._id}>
               <ProductCard product={book} />
@@ -43,4 +39,4 @@ const AudioBooksPage = async () => {
   );
 };
 
-export default AudioBooksPage;
+export default AudioBooks;

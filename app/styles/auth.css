@@ -95,5 +95,6 @@ hr {
 
 .btn-login:hover {
   background-color: #e2d0ff;
+  border: none;
   color: #8630b5;
 }

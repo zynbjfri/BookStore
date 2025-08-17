@@ -1,21 +1,16 @@
 export async function getCategories() {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/categories/home-menu`,
+    `${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`,
     {
       cache: "force-cache",
     }
   );
 
   if (!res.ok) {
-    throw new Error("مشکلی در دریافت دسته بندی رخ داده است");
+
+
+    throw new Error("خطا در دریافت دسته‌ها");
   }
-
-  return res.json();
-  // const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`);
-
-  // if (!res.ok) {
-  //   throw new Error("خطا در دریافت دسته‌ها");
-  // }
 
   // const categories = await res.json();
 

@@ -20,12 +20,12 @@ const ContactUs = () => {
   }, []);
 
   return (
-    <div className="container py-5 margin-top" >
+    <div className="container content-wrapper" >
       <h1 className="text-center mb-5">تماس با ما</h1>
 
       <div className="row text-center">
         <div className="col-md-4 mb-4">
-          <div className="border rounded p-4 h-100 shadow-sm">
+          <div className="card-style">
             <FaPhoneAlt size={30} className="icon mb-3" />
             <h5 className="mb-2">شماره تماس</h5>
             <p className="mb-1">{contactInfo.phone || "در حال بارگذاری..."}</p>
@@ -36,7 +36,7 @@ const ContactUs = () => {
         </div>
 
         <div className="col-md-4 mb-4">
-          <div className="border rounded p-4 h-100 shadow-sm">
+          <div className="card-style">
             <FaEnvelope size={30} className="icon mb-3" />
             <h5 className="mb-2">ایمیل</h5>
             <p className="mb-1">{contactInfo.email || "در حال بارگذاری..."}</p>
@@ -45,7 +45,7 @@ const ContactUs = () => {
         </div>
 
         <div className="col-md-4 mb-4">
-          <div className="border rounded p-4 h-100 shadow-sm">
+          <div className="card-style">
             <FaMapMarkerAlt size={30} className="icon mb-3" />
             <h5 className="mb-2">آدرس</h5>
             <p className="mb-1">

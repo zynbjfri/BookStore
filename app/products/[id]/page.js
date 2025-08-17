@@ -43,6 +43,7 @@ const SingleProduct = async ({ params, name }) => {
 
   return (
     <main className="bg-singleProduct ">
+
       <section className="breadcrumb">
         <Breadcrumb name={product.name} category={product.category} />
       </section>
@@ -64,6 +65,8 @@ const SingleProduct = async ({ params, name }) => {
           <section className="col-md-5">
             <ProductDetails
               name={product.name}
+
+              author={product.author}
               category={product.category}
               author={product.author}
               product={product}

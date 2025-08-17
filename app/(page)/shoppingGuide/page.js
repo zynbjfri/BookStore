@@ -2,12 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 
-// تابع ساده برای تبدیل تاریخ میلادی به شمسی (فقط تاریخ بدون ساعت)
 function formatJalali(dateString) {
   if (!dateString) return "";
 
   const date = new Date(dateString);
-  // استفاده از Intl.DateTimeFormat برای تاریخ شمسی
   try {
     const formatter = new Intl.DateTimeFormat("fa-IR-u-nu-latn", {
       year: "numeric",
@@ -16,7 +14,6 @@ function formatJalali(dateString) {
     });
     return formatter.format(date);
   } catch {
-    // fallback
     return date.toLocaleDateString();
   }
 }
@@ -48,10 +45,7 @@ const ShoppingGuide = () => {
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div
-      dir="rtl"
-      className="container px-3 my-2 text-justify leading-8 padding-top"
-    >
+    <div dir="rtl" className="content-wrapper">
       <h1 className="text-2xl font-bold my-3">راهنمای خرید</h1>
       {updatedAt && (
         <p className="text-sm text-gray-500 mb-4">
