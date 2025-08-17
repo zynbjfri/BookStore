@@ -274,10 +274,12 @@ const Header = () => {
           {!isAdminPage && (
             <section className="header-cart CartDropdown d-inline ps-3 position-relative">
               <button
-                className="btn btn-link position-relative text-dark header-cart-link ms-5"
+                className="btn btn-link position-relative text-dark header-cart-link ms-3"
                 onClick={toggleCartDropdown}
               >
-                <FaShoppingCart style={{ fontSize: "25px" }} />
+                <FaShoppingCart
+                  style={{ fontSize: "25px", color: "#8c42abef" }}
+                />
                 {totalItems > 0 && (
                   <span
                     style={{ top: "80%" }}
