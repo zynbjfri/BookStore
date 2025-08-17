@@ -52,7 +52,6 @@
   border: none;
   width: 2rem;
   display: inline-block;
-  -moz-appearance: textfield;
 }
 
 .cart-product-number input:focus {

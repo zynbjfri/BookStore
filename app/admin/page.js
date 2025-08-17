@@ -10,14 +10,9 @@ const AdminDashboard = () => {
   const [audiobooks, setAudiobooks] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const persianMonths = [
-    "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
-    "مهر","آبان","آذر","دی","بهمن","اسفند"
-  ];
-
   const getMonthlyCounts = (list) => {
     const counts = new Array(12).fill(0);
-    list.forEach(item => {
+    list.forEach((item) => {
       if (!item.createdAt) return;
       counts[moment(item.createdAt).jMonth()]++;
     });
@@ -34,7 +29,11 @@ const AdminDashboard = () => {
         const productsRes = await fetch("/api/products");
         const productsData = await productsRes.json();
         setBooks(productsData);
-        setAudiobooks(productsData.filter(p => p.fileType === "mp3" || p.fileType === "wav"));
+        setAudiobooks(
+          productsData.filter(
+            (p) => p.fileType === "mp3" || p.fileType === "wav"
+          )
+        );
       } catch (err) {
         console.error(err);
       } finally {
@@ -50,30 +49,28 @@ const AdminDashboard = () => {
   if (loading) return <p>در حال بارگذاری اطلاعات...</p>;
 
   return (
-    <div className="content p-4">
-      <h5>به پنل ادمین خوش آمدید</h5>
+    <div className="admin-container">
+      <h5 className="content-header-title">به پنل ادمین خوش آمدید</h5>
 
-      <Row className="my-4">
-        <Col md={4}>
-          <Card className="p-3 text-center">
-            <h6>👤 مجموع کاربران</h6>
-            <h4>{users.length}</h4>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card className="p-3 text-center">
-            <h6>📚 مجموع کتاب‌ها</h6>
-            <h4>{books.length}</h4>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card className="p-3 text-center">
-            <h6>🎧 مجموع کتاب‌های صوتی</h6>
-            <h4>{audiobooks.length}</h4>
-          </Card>
-        </Col>
-      </Row>
-      <ChartSection monthlyUserCounts={monthlyUserCounts} monthlyBookCounts={monthlyBookCounts} />
+      <div className="admin-row">
+        <div className="admin-card">
+          <h6>📚 مجموع کتاب‌ها</h6>
+          <h4>{books.length}</h4>
+        </div>
+        <div className="admin-card">
+          <h6>🎧 مجموع کتاب‌های صوتی</h6>
+          <h4>{audiobooks.length}</h4>
+        </div>
+        <div className="admin-card">
+          <h6>👤 مجموع کاربران</h6>
+          <h4>{users.length}</h4>
+        </div>
+      </div>
+
+      <ChartSection
+        monthlyUserCounts={monthlyUserCounts}
+        monthlyBookCounts={monthlyBookCounts}
+      />
     </div>
   );
 };
