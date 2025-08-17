@@ -9,6 +9,7 @@ import LogoutButton from "../ui/auth/LogoutButton";
 import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -94,10 +95,14 @@ const Header = () => {
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
+  const pathname = usePathname();
 
   const { cart } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  // بررسی مسیر فعلی
+  const isAdminPage = pathname?.startsWith("/admin");
 
   useEffect(() => {
     const fetchSetting = async () => {
@@ -273,92 +278,95 @@ const Header = () => {
           <RoleBasedDashboardLink />
           <LogoutButton />
           {/* سبد خرید */}
-          <section className="header-cart CartDropdown d-inline ps-3 position-relative">
-            <button
-              className="btn btn-link position-relative text-dark header-cart-link ms-5"
-              onClick={toggleCartDropdown}
-            >
-              <FaShoppingCart style={{ fontSize: "25px" }} />
-              {totalItems > 0 && (
-                <span
-                  style={{ top: "80%" }}
-                  className="position-absolute start-0 translate-middle badge rounded-pill bg-cart"
-                >
-                  {totalItems}
-                </span>
-              )}
-            </button>
-            {cartDropdownOpen && (
-              <section className="header-cart-dropdown shadow-lg">
-                <section className="border-bottom d-flex justify-content-between p-2">
-                  <span className="text-muted">{totalItems} کالا</span>
-                  <Link
-                    className="text-decoration-none text-header-cart"
-                    href="/cart"
+          {/* فقط در صفحات غیر ادمین سبد خرید نمایش داده شود */}
+          {!isAdminPage && (
+            <section className="header-cart CartDropdown d-inline ps-3 position-relative">
+              <button
+                className="btn btn-link position-relative text-dark header-cart-link ms-5"
+                onClick={toggleCartDropdown}
+              >
+                <FaShoppingCart style={{ fontSize: "25px" }} />
+                {totalItems > 0 && (
+                  <span
+                    style={{ top: "80%" }}
+                    className="position-absolute start-0 translate-middle badge rounded-pill bg-cart"
                   >
-                    مشاهده سبد خرید
-                  </Link>
-                </section>
-                <section className="header-cart-dropdown-body m-2">
-                  {cart.items.map((item) => (
-                    <section
-                      key={item.product._id}
-                      className="header-cart-dropdown-body-item d-flex justify-content-start align-items-center p-2"
+                    {totalItems}
+                  </span>
+                )}
+              </button>
+              {cartDropdownOpen && (
+                <section className="header-cart-dropdown shadow-lg">
+                  <section className="border-bottom d-flex justify-content-between p-2">
+                    <span className="text-muted">{totalItems} کالا</span>
+                    <Link
+                      className="text-decoration-none text-header-cart"
+                      href="/cart"
                     >
-                      <Image
-                        src={item.product.imageUrl}
-                        alt={item.product.name}
-                        width={80}
-                        height={50}
-                        style={{ objectFit: "cover" }}
-                      />
-                      <section className="w-100 text-truncate ms-2 d-flex me-2">
-                        {item.product.name}
-                        <section className="bg-cart ms-2 text-quantity">
-                          {item.quantity}
+                      مشاهده سبد خرید
+                    </Link>
+                  </section>
+                  <section className="header-cart-dropdown-body m-2">
+                    {cart.items.map((item) => (
+                      <section
+                        key={item.product._id}
+                        className="header-cart-dropdown-body-item d-flex justify-content-start align-items-center p-2"
+                      >
+                        <Image
+                          src={item.product.imageUrl}
+                          alt={item.product.name}
+                          width={80}
+                          height={50}
+                          style={{ objectFit: "cover" }}
+                        />
+                        <section className="w-100 text-truncate ms-2 d-flex me-2">
+                          {item.product.name}
+                          <section className="bg-cart ms-2 text-quantity">
+                            {item.quantity}
+                          </section>
+                        </section>
+                        <section className="flex-shrink-1">
+                          <a
+                            className="text-muted text-decoration-none p-1"
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              decreaseQuantity(item.product._id);
+                            }}
+                          >
+                            <FaTrash />
+                          </a>
                         </section>
                       </section>
-                      <section className="flex-shrink-1">
-                        <a
-                          className="text-muted text-decoration-none p-1"
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            decreaseQuantity(item.product._id);
-                          }}
-                        >
-                          <FaTrash />
-                        </a>
+                    ))}
+                  </section>
+                  <section className="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
+                    <section className="d-flex">
+                      <section className="me-2">مبلغ قابل پرداخت :</section>
+                      <section>
+                        {cart.items
+                          .reduce(
+                            (total, item) =>
+                              total + (item.product.price || 0) * item.quantity,
+                            0
+                          )
+                          .toLocaleString()}
+                        تومان
                       </section>
                     </section>
-                  ))}
-                </section>
-                <section className="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
-                  <section className="d-flex">
-                    <section className="me-2">مبلغ قابل پرداخت :</section>
-                    <section>
-                      {cart.items
-                        .reduce(
-                          (total, item) =>
-                            total + (item.product.price || 0) * item.quantity,
-                          0
-                        )
-                        .toLocaleString()}
-                      تومان
-                    </section>
+                  </section>
+                  <section className="d-flex justify-content-end m-3">
+                    <Link
+                      className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"
+                      href="/cart"
+                    >
+                      ثبت سفارش
+                    </Link>
                   </section>
                 </section>
-                <section className="d-flex justify-content-end m-3">
-                  <Link
-                    className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"
-                    href="/cart"
-                  >
-                    ثبت سفارش
-                  </Link>
-                </section>
-              </section>
-            )}
-          </section>
+              )}
+            </section>
+          )}
         </div>
       </div>
 
