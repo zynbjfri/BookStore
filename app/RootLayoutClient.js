@@ -5,7 +5,6 @@ import "./styles/cart.css";
 import "./styles/responsive.css";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 
-import GlobalToast from "@/app/components/ui/GlobalToast";
 import SessionProviderWrapper from "./components/ui/auth/SessionProviderWrapper";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -13,17 +12,15 @@ import { SidebarProvider } from "@/app/context/SidebarContext";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "./context/CartContext";
 import ScrollToTop from "./components/ui/ScrollToTop";
-import { NotificationProvider } from "@/app/context/NotificationContext";
+import { NotificationProvider} from "@/app/context/NotificationContext";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-
+  
   const hideHeaderFooter =
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/user");
-
-  const isAdminRoute = false;
 
   return (
     <html lang="fa" dir="rtl">
@@ -38,7 +35,6 @@ export default function RootLayoutClient({ children }) {
                   {children}
                 </main>
                 {!hideHeaderFooter && <Footer />}
-                <GlobalToast />
               </NotificationProvider>
             </SidebarProvider>
           </CartProvider>

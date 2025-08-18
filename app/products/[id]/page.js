@@ -48,33 +48,38 @@ const SingleProduct = async ({ params, name }) => {
       </section>
 
       <section className="mt-4 container-xxl">
-        <section className="row justify-content-between ms-3">
-          {/*  تصاویر */}
-          <section className="col-md-3 ms-4">
+        <section className="row gy-4 align-items-start product-wrapper">
+          {/* تصاویر */}
+          <section className="col-12 col-md-6 col-lg-3 text-center">
             <Image
               src={product.imageUrl}
               width={210}
               height={320}
               alt={product.name || "تصویر محصول"}
-              style={{ borderRadius: "5px" }}
+              className="img-fluid rounded"
             />
           </section>
 
           {/* جزئیات محصول */}
-          <section className="col-md-5">
+          <section className=" col-12 col-md-6 col-lg-5">
             <ProductDetails
+<<<<<<< HEAD
               name={product.name}
+=======
+              name={
+                <span className="product-details-name">{product.name}</span>
+              }
+>>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
               author={product.author}
               category={product.category}
-              author={product.author}
               product={product}
             />
           </section>
 
           {/* قیمت و دکمه افزودن به سبد */}
-          <section className="col-md-3 me-5">
+          <section className="col-12 col-lg-4">
             <section className="bg-light-subtle rounded-4 cart-total-price p-3">
-              <h3 className="text-center mb-3">الکترونیکی</h3>
+              <h5 className="text-center mb-3">الکترونیکی</h5>
               <section className="border-bottom mb-3"></section>
 
               <section className="d-flex justify-content-between align-items-center">
@@ -113,7 +118,10 @@ const SingleProduct = async ({ params, name }) => {
         {/* توضیحات */}
         {product?.description?.trim() && (
           <section className="mt-5">
-            <h3 className="pt-3 ps-5">معرفی {product.name || "نا مشخص"}</h3>
+            <h5 className="pt-3 ps-3">
+              {" "}
+              معرفی کتاب {product.name || "نا مشخص"}
+            </h5>
             <p className="text-description">
               <span>{product.description}</span>
             </p>

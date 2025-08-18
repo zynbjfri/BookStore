@@ -125,7 +125,7 @@ const Footer = () => {
         </section>
 
         {/* کپی‌رایت */}
-        <div className="footer-bottom">
+        <div className="footer-bottom mt-5">
           <p>
             © کلیه حقوق این سایت محفوظ و متعلق به فروشگاه اینترنتی کتاب کتابکده
             است.

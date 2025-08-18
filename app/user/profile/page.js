@@ -6,6 +6,7 @@ import { Alert, Form, Spinner, Row, Col } from "react-bootstrap";
 import { AiOutlineEdit } from "react-icons/ai";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 
 const initialFormState = {
   email: "",
@@ -168,16 +169,18 @@ const Profile = () => {
     }
   };
 
-  if (fetchLoading)
+  if (fetchLoading) {
     return (
-      <div className="text-center py-5">
-        <Spinner animation="border" />
-      </div>
+      <>
+        <h4 className="my-4">اطلاعات حساب کاربری : </h4>
+        <LoadingSpinner />
+      </>
     );
+  }
 
   return (
     <>
-      <h2 className="my-4">اطلاعات حساب کاربری : </h2>
+      <h4 className="my-4">اطلاعات حساب کاربری : </h4>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 

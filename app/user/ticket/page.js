@@ -136,9 +136,8 @@ const Ticket = () => {
 
   return (
     <>
-      {/* هدر و دکمه ایجاد تیکت جدید */}
-      <div className="d-flex justify-content-between align-items-center m-3">
-        <h4 className="my-4">تیکت‌های من</h4>
+      <div className="d-flex justify-content-between align-items-center my-4">
+        <h4>تیکت‌های من :</h4>
         <button
           className="btn-custom-add"
           onClick={() => {
@@ -201,6 +200,7 @@ const Ticket = () => {
           if (!submitLoading) setShowNewTicketModal(false);
         }}
         dir="rtl"
+        centered
       >
         <Modal.Header closeButton>
           <Modal.Title>ایجاد تیکت جدید</Modal.Title>

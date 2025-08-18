@@ -94,7 +94,7 @@ const ChangePassword = () => {
 
   return (
     <>
-      <h2 className="my-4">تغییر رمز عبور : </h2>
+      <h4 className="my-4">تغییر رمز عبور : </h4>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
