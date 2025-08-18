@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react"; // ✅ useState اضافه شد
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
+
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const [localError, setLocalError] = useState(null);
+
   const hasDiscount =
     typeof product.discountedPrice === "number" &&
     product.discountedPrice > 0 &&
@@ -50,7 +52,7 @@ const ProductCard = ({ product }) => {
                   : product.name}
               </h6>
               <p className="product-author">
-                <FaUser title="نویسنده" />
+                <FaUser title="نویسنده" className="me-1" />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
@@ -76,7 +78,8 @@ const ProductCard = ({ product }) => {
             </section>
           </Link>
 
-          <a
+          {/* دکمه افزودن به سبد خرید */}
+          <button
             onClick={() => handleAddToCart(product._id)}
             data-bs-toggle="tooltip"
             data-bs-placement="left"
@@ -84,7 +87,10 @@ const ProductCard = ({ product }) => {
             className="add-to-cart-btn"
           >
             <FaCartPlus />
-          </a>
+          </button>
+
+          {/* نمایش خطا (اختیاری) */}
+          {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>
     </section>
