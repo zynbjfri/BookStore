@@ -12,17 +12,15 @@ import { SidebarProvider } from "@/app/context/SidebarContext";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "./context/CartContext";
 import ScrollToTop from "./components/ui/ScrollToTop";
-import { NotificationProvider } from "@/app/context/NotificationContext";
+import { NotificationProvider} from "@/app/context/NotificationContext";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-
+  
   const hideHeaderFooter =
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/user");
-
-  const isAdminRoute = false;
 
   return (
     <html lang="fa" dir="rtl">

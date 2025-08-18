@@ -4,30 +4,57 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 
 const NotificationContext = createContext();
 
-export function NotificationProvider({ children }) {
-  const [hasNewQuestion, setHasNewQuestion] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("hasNewQuestion") === "true";
-    }
-    return false;
-  });
+export const NotificationProvider = ({ children }) => {
+  const [notifications, setNotifications] = useState([]);
+  const [hasNewQuestion, setHasNewQuestion] = useState(false);
+
+  // بارگذاری از localStorage
+  useEffect(() => {
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedHasNew = localStorage.getItem("hasNewQuestion");
+
+    if (savedNotifications) setNotifications(JSON.parse(savedNotifications));
+    if (savedHasNew === "true") setHasNewQuestion(true);
+  }, []);
+
+  // ذخیره تغییرات
+  useEffect(() => {
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+  }, [notifications]);
 
   useEffect(() => {
-    localStorage.setItem("hasNewQuestion", hasNewQuestion ? "true" : "false");
+    localStorage.setItem("hasNewQuestion", hasNewQuestion.toString());
   }, [hasNewQuestion]);
 
+  // افزودن اعلان جدید
+  const addNotification = (title) => {
+    const newNotification = {
+      id: Date.now(),
+      title,
+    };
+    setNotifications((prev) => [newNotification, ...prev]);
+    setHasNewQuestion(true);
+  };
+
   return (
-    <NotificationContext.Provider value={{ hasNewQuestion, setHasNewQuestion }}>
+    <NotificationContext.Provider
+      value={{
+        notifications,
+        setNotifications,
+        hasNewQuestion,
+        setHasNewQuestion,
+        addNotification, // ← حتما اضافه شود
+      }}
+    >
       {children}
     </NotificationContext.Provider>
   );
-}
+};
 
-
-export function useNotification() {
+export const useNotification = () => {
   const context = useContext(NotificationContext);
   if (!context) {
-    throw new Error("useNotification must be used within NotificationProvider");
+    throw new Error("useNotification باید داخل NotificationProvider استفاده شود");
   }
   return context;
-}
+};
