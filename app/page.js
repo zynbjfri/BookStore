@@ -6,7 +6,7 @@ import CategoriesList from "./components/home/CategoriesList";
 import ProductAdvantages from "./components/home/ProductAdvantages";
 import AppDownloadSection from "./components/home/AppDownloadSection";
 import AudioBooks from "./components/home/AudioBooks";
-import DiscountedProducts from "./components/home/discountedProducts";
+import DiscountedProducts from "./components/home/DiscountedProducts";
 
 const Home = () => {
   return (

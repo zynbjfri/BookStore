@@ -526,7 +526,6 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 100%;
   height: 350px;
   margin-top: 150px;
-
 }
 .admin-title {
   font-size: 1.5rem;
@@ -788,8 +787,8 @@ input[type="number"]::-webkit-outer-spin-button {
   padding-top: 0;
 }
 .input-purple:focus {
-  border-color: #7b2cbf !important; /* بنفش */
-  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
+  border-color: #7b2cbf !important;
+  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important;
 }
 .search-wrapper {
   position: relative;
@@ -799,7 +798,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .search-input {
   width: 100%;
-  padding: 8px 40px 8px 12px; /* فضای کافی برای آیکون سمت راست */
+  padding: 8px 40px 8px 12px;
   font-size: 16px;
   border-radius: 20px;
   border: 1px solid #ccc;
@@ -808,7 +807,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .search-input:focus {
-  border-color: #7b3fe4; /* رنگ دلخواه برای حالت فوکوس */
+  border-color: #7b3fe4;
   box-shadow: 0 0 5px #7b3fe4aa;
 }
 
@@ -859,11 +858,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-image {
   width: 200px;
   height: 250px;
-  position: relative; /* برای next/image ضروری */
+  position: relative;
   overflow: hidden;
-  border-radius: 8px; /* اختیاری */
-  background-color: #f9f9f9; /* اختیاری */
-  margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin: 0 auto;
 }
 /* به عکس داخل next/image بگو */
 .product-image :global(img) {
@@ -877,13 +876,13 @@ button:hover .icon-wrapper {
 }
 .link-style {
   text-decoration: none;
-  color: #000; /* text-black */
+  color: #000;
 
   transition: color 0.2s ease;
 }
 
 .link-style:hover {
-  color: #9ca3af; /* hover:text-gray-400 */
+  color: #9ca3af;
 }
 .category-button {
   width: 100px;
@@ -926,7 +925,7 @@ button:hover .icon-wrapper {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(239, 214, 238, 0.3); /* طوسی خیلی کمرنگ */
+  background: rgba(239, 214, 238, 0.3);
   border: none;
   font-size: 1.8rem;
   color: #785c81;
@@ -959,8 +958,6 @@ button:hover .icon-wrapper {
 .books-scroll::-webkit-scrollbar {
   display: none;
 }
-
-/* user panel */
 
 .orders-container {
   padding: 20px;
@@ -1067,7 +1064,6 @@ header {
   padding-top: 0.01px;
 }
 
-/* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
   top: 0;
@@ -1075,7 +1071,7 @@ header {
   right: 0;
   width: 100%;
   height: 150px;
-  z-index: 2000; /* بالاتر از سایدبار و بقیه */
+  z-index: 2000;
   background: var(--primary-bg, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -1097,24 +1093,21 @@ header {
   pointer-events: none;
 }
 
-/* برای هدرها */
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
   cursor: pointer;
-  box-shadow: none !important; /* حذف سایه آبی */
+  box-shadow: none !important;
 }
 
-/* وقتی هاور می‌کنی روی هدر */
 .accordion-purple-border .accordion-header:hover {
-  background-color: #d8b8ff; /* بنفش کمرنگ */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #d8b8ff;
+  box-shadow: none !important;
 }
 
-/* وقتی باز هست (expanded) */
 .accordion-purple-border .accordion-button:not(.collapsed) {
-  background-color: #c7a3ff !important; /* رنگ بنفش کمرنگ به جای آبی */
-  color: #4b0082; /* رنگ متن بنفش تیره */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #c7a3ff !important;
+  color: #4b0082;
+  box-shadow: none !important;
 }
 
 .accordion-purple-border .accordion-button:focus {
@@ -1149,6 +1142,84 @@ header {
   cursor: pointer;
   display: inline-block;
   user-select: none;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-dropdown {
+  width: 220px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 999;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.notification-item-title {
+  flex-grow: 1;
+  max-width: 200px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+
+.notification-item-close {
+  font-size: 8px;
+  padding: 0;
+  text-decoration: none;
+  color: #dc3545;
+  background: none;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+}
+.notification-empty {
+  padding: 0.25rem;
+  text-align: center;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.notification-link {
+  display: block;
+  text-align: center;
+  padding: 0.25rem;
+  margin-top: 0.25rem;
+  background-color: #f8f9fa;
+  font-size: 8px;
+  text-decoration: none;
 }
 
 .notification-dot {
@@ -1192,6 +1263,7 @@ header {
 .notification-popup.new-question .question-icon {
   color: purple;
 }
+
 .hamburger-btn {
   padding: 0;
   cursor: pointer;
@@ -1257,8 +1329,8 @@ header {
 }
 
 .mobile-menu {
-  background: white; /* یا هر رنگی که میخوای */
-  width: max-content; /* فقط به اندازه آیتم‌ها */
+  background: white;
+  width: max-content;
   min-width: 250px;
   position: fixed;
   top: 0px;
@@ -1584,4 +1656,8 @@ header {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: row;
+}
+.force-hover {
+  background-color: #f1f5f9 !important;
+  transition: background-color 0.5s ease-in-out;
 }

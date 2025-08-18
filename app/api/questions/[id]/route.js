@@ -6,7 +6,7 @@ await connectToDatabase();
 
 const isValidId = (id) => typeof id === "string" && id.length === 24;
 
-export async function GET(_, { params }) {
+export async function GET(request, { params }) {
   const { id } = await params;
 
   if (!isValidId(id)) {
