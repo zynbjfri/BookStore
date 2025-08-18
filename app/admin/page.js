@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Row, Col, Card } from "react-bootstrap";
 import moment from "moment-jalaali";
 import ChartSection from "../components/ui/ChartSection";
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
+  const [normalUsers, setNormalUsers] = useState([]);
   const [books, setBooks] = useState([]);
   const [audiobooks, setAudiobooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,6 +25,7 @@ const AdminDashboard = () => {
         const usersRes = await fetch("/api/users");
         const usersData = await usersRes.json();
         setUsers(usersData);
+        setNormalUsers(usersData.filter((user) => user.role === "user")); // فقط کاربران عادی
 
         const productsRes = await fetch("/api/products");
         const productsData = await productsRes.json();
@@ -43,7 +44,7 @@ const AdminDashboard = () => {
     fetchData();
   }, []);
 
-  const monthlyUserCounts = getMonthlyCounts(users);
+  const monthlyUserCounts = getMonthlyCounts(normalUsers); // فقط کاربران عادی
   const monthlyBookCounts = getMonthlyCounts(books);
 
   if (loading) return <p>در حال بارگذاری اطلاعات...</p>;
@@ -63,7 +64,7 @@ const AdminDashboard = () => {
         </div>
         <div className="admin-card">
           <h6>👤 مجموع کاربران</h6>
-          <h4>{users.length}</h4>
+          <h4>{normalUsers.length}</h4>
         </div>
       </div>
 

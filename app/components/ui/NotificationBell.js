@@ -28,7 +28,6 @@ export default function NotificationBell() {
     }
   };
 
-  // بستن dropdown وقتی کلیک خارج انجام شود
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -40,7 +39,6 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // پاک کردن localStorage و بستن dropdown وقتی مسیر به /unAnswer تغییر می‌کند
   useEffect(() => {
     if (pathname === "/admin/questions/unAnswer") {
       setShowNotification(false);
