@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Modal, Button, Form, Accordion } from "react-bootstrap";
+import { Modal, Form, Accordion } from "react-bootstrap";
 import { useNotification } from "@/app/context/NotificationContext";
 
 export default function FAQ() {
@@ -9,7 +9,7 @@ export default function FAQ() {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ question: "" });
-  const [showSuccessModal, setShowSuccessModal] = useState(false); // برای پیام موفقیت
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
  const { setHasNewQuestion, addNotification } = useNotification();
 
@@ -76,13 +76,8 @@ export default function FAQ() {
       setFormData({ question: "" });
 
       addNotification(`سوال جدید: ${formData.question.trim()}`);
-
       await fetchQuestions();
-
-      // نمایش مدال موفقیت
       setShowSuccessModal(true);
-
-      // بعد 3 ثانیه خودکار بسته شود
       setTimeout(() => setShowSuccessModal(false), 3000);
     } catch (error) {
       alert(error.message);

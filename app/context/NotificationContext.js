@@ -43,7 +43,7 @@ export const NotificationProvider = ({ children }) => {
         setNotifications,
         hasNewQuestion,
         setHasNewQuestion,
-        addNotification, // ← حتما اضافه شود
+        addNotification, 
       }}
     >
       {children}
