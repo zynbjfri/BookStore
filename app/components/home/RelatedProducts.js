@@ -5,6 +5,8 @@ import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { FaCartPlus } from "react-icons/fa";
+import { useCart } from "@/app/context/CartContext";
 
 const PrevArrow = ({ onClick }) => (
   <button
@@ -54,6 +56,8 @@ const RelatedProducts = ({ categoryId }) => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { addToCart } = useCart();
+  const [localError, setLocalError] = useState(null);
 
   useEffect(() => {
     if (!categoryId) return;
@@ -78,6 +82,16 @@ const RelatedProducts = ({ categoryId }) => {
 
     fetchRelatedProducts();
   }, [categoryId]);
+
+  // ✅ تابع افزودن به سبد خرید
+  const handleAddToCart = async (productId) => {
+    setLocalError(null);
+    try {
+      await addToCart(productId, 1);
+    } catch (err) {
+      setLocalError("افزودن به سبد خرید با خطا مواجه شد");
+    }
+  };
 
   if (loading) return <p>در حال بارگذاری...</p>;
   if (error) return <p>{error}</p>;
@@ -144,6 +158,15 @@ const RelatedProducts = ({ categoryId }) => {
                             : "\u00A0"}
                         </section>
                       </Link>
+                      <a
+                        onClick={() => handleAddToCart(product._id)}
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="left"
+                        title="افزودن به سبد خرید"
+                        className="add-to-cart-btn mt-2"
+                      >
+                        <FaCartPlus />
+                      </a>
                     </section>
                   </section>
                 ))}
