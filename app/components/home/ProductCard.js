@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
-
+import { useCart } from "@/app/context/CartContext";
 const ProductCard = ({ product }) => {
+  const { addToCart } = useCart();
+  const [localError, setLocalError] = useState(null);
   const hasDiscount =
     typeof product.discountedPrice === "number" &&
     product.discountedPrice > 0 &&
@@ -12,6 +14,16 @@ const ProductCard = ({ product }) => {
   const finalPrice = hasDiscount
     ? product.price - product.discountedPrice
     : product.price;
+
+  // ✅ تابع افزودن به سبد خرید
+  const handleAddToCart = async (productId) => {
+    setLocalError(null);
+    try {
+      await addToCart(productId, 1);
+    } catch (err) {
+      setLocalError("افزودن به سبد خرید با خطا مواجه شد");
+    }
+  };
 
   return (
     <section className="item">
@@ -65,7 +77,7 @@ const ProductCard = ({ product }) => {
           </Link>
 
           <a
-            href="#"
+            onClick={() => handleAddToCart(product._id)}
             data-bs-toggle="tooltip"
             data-bs-placement="left"
             title="افزودن به سبد خرید"
