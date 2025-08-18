@@ -481,13 +481,12 @@ import React, { useEffect, useRef, useState } from "react";
 import * as FaIcons from "react-icons/fa";
 import { FiSearch } from "react-icons/fi";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
+import { FaBook, FaTag, FaShoppingCart, FaTrash, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -525,8 +524,8 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-// کامپوننت آیتم منو
-const MenuItem = ({ menu }) => {
+// آیتم منو
+const MenuItem = ({ menu, onItemClick }) => {
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
   const hasChildren = menu.children && menu.children.length > 0;
@@ -536,6 +535,10 @@ const MenuItem = ({ menu }) => {
       e.preventDefault();
       e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
+
+    } else {
+      onItemClick?.();
+
     }
   };
 
@@ -572,12 +575,12 @@ const Header = () => {
   const router = useRouter();
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
-  const pathname = usePathname(); // ← مسیر فعلی را بگیرید
+  const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
+  const pathname = usePathname();
+  const menuRef = useRef(null);
 
-  const { cart } = useCart();
-  const totalItems =
-    cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+  const { cart, decreaseQuantity } = useCart();
+  const totalItems = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
   // بررسی مسیر فعلی
   const isAdminPage = pathname?.startsWith("/admin");
@@ -615,10 +618,14 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowResults(false);
-      if (mobileMenuOpen) {
-        setMobileMenuOpen(false);
+
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowResults(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
+        setCartDropdownOpen(false);
       }
     };
     document.addEventListener("click", handleClickOutside);
@@ -751,11 +758,12 @@ const Header = () => {
           </div>
         )}
 
-        {/* بخش ورود و خروج */}
+
+        {/* ورود، خروج و سبد خرید */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
           <RoleBasedDashboardLink />
           <LogoutButton />
-          {/* سبد خرید */}
+
           {/* فقط در صفحات غیر ادمین سبد خرید نمایش داده شود */}
           {!isAdminPage && (
             <section className="header-cart CartDropdown d-inline ps-3 position-relative">
@@ -775,6 +783,7 @@ const Header = () => {
                   </span>
                 )}
               </button>
+
               {cartDropdownOpen && (
                 <section className="header-cart-dropdown shadow-lg">
                   <section className="border-bottom d-flex justify-content-between p-2">
@@ -786,8 +795,9 @@ const Header = () => {
                       مشاهده سبد خرید
                     </Link>
                   </section>
+
                   <section className="header-cart-dropdown-body m-2">
-                    {cart.items.map((item) => (
+                    {cart?.items?.map((item) => (
                       <section
                         key={item.product._id}
                         className="header-cart-dropdown-body-item d-flex justify-content-start align-items-center p-2"
@@ -820,6 +830,7 @@ const Header = () => {
                       </section>
                     ))}
                   </section>
+
                   <section className="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
                     <section className="d-flex">
                       <section className="me-2">مبلغ قابل پرداخت :</section>
@@ -830,11 +841,12 @@ const Header = () => {
                               total + (item.product.price || 0) * item.quantity,
                             0
                           )
-                          .toLocaleString()}
+                          .toLocaleString()}{" "}
                         تومان
                       </section>
                     </section>
                   </section>
+
                   <section className="d-flex justify-content-end m-3">
                     <Link
                       className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"

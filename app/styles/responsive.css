@@ -24,7 +24,6 @@
     justify-items: center;
   }
 
-
   .social-section {
     display: none !important;
   }
@@ -35,8 +34,10 @@
   .admin-card {
     font-size: 1rem;
   }
+  .footer-links {
+    gap: 1.5rem;
+  }
 }
-
 
 /* =========================================================
      Media Query: max-width 768px
@@ -70,7 +71,6 @@
     margin-top: 130px;
   }
 
-
   .header-fixed {
     height: 130px;
   }
@@ -102,11 +102,9 @@
     gap: 1rem;
   }
   .admin-card {
-    flex: 1 1 90%; 
+    flex: 1 1 90%;
     max-width: 90%;
   }
-
-
 
   .header-auth-buttons {
     display: flex;
@@ -241,11 +239,10 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
-  .bg-singleProduct{
+  .bg-singleProduct {
     margin-top: 135px !important;
   }
 }
-
 
 /* =========================================================
      Media Query: max-width 576px
@@ -270,10 +267,10 @@
   .header-fixed {
     height: 70px;
   }
-.search-input {
-  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-  font-size: 0.8rem;
-}
+  .search-input {
+    padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
   .content-header-title span {
     font-size: 0.65rem;
   }
@@ -297,7 +294,7 @@
   .content-wrapper {
     padding-top: 100px !important;
   }
-  .bg-singleProduct{
+  .bg-singleProduct {
     margin-top: 70px !important;
   }
   .view {
@@ -360,7 +357,6 @@
     min-width: 24px;
     height: 24px;
   }
-
 }
 
 /* =========================================================
@@ -374,7 +370,7 @@
   .product-details-name {
     font-size: 0.9rem;
   }
-  .content-header-title{
+  .content-header-title {
     font-size: 0.9rem;
   }
   .hamburger-icon {
