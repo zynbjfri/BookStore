@@ -1,24 +1,28 @@
 export async function getRecentBooks() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/products`, {
-    cache: "no-cache",
-  });
+  try {
+    const [productsRes, categoriesRes] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/products`, { cache: "no-cache" }),
+      fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`)
+    ]);
 
-  if (!res.ok) {
-    throw new Error("خطا در دریافت کتاب‌ها");
+    if (!productsRes.ok) throw new Error("خطا در دریافت کتاب‌ها");
+    if (!categoriesRes.ok) throw new Error("خطا در دریافت دسته‌ها");
+
+    const [products, categories] = await Promise.all([
+      productsRes.json(),
+      categoriesRes.json()
+    ]);
+
+    if (!Array.isArray(products)) throw new Error("فرمت داده‌های کتاب‌ها نامعتبر است");
+    if (!Array.isArray(categories)) throw new Error("فرمت داده‌های دسته‌ها نامعتبر است");
+    const audioCategory = categories.find(cat => cat.name === "صوتی");
+    return products.filter(book => {
+      const categoryId = typeof book.category === "object" ? book.category?._id : book.category;
+      return book.saleStatus === true && categoryId !== audioCategory?._id;
+    });
+
+  } catch (error) {
+    console.error(error);
+    return [];
   }
-
-  const data = await res.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error("فرمت داده‌ها نامعتبر است");
-  }
-
-  // مرتب‌سازی محصولات بر اساس تاریخ ایجاد (جدیدترین در بالا) و گرفتن ۱۰ مورد
-  return data;
-}
-export async function getCategories() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories`);
-  if (!res.ok) throw new Error("خطا در دریافت دسته‌ها");
-  const categories = await res.json();
-  return categories;
 }

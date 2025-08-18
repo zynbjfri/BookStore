@@ -12,7 +12,7 @@ export async function GET() {
     return NextResponse.json(
       { message: "خطا در دریافت اطلاعات", error: error.message },
       { status: 500 }
-    );
+    );x
   }
 }
 

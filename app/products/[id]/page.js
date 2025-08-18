@@ -75,6 +75,40 @@ const SingleProduct = async ({ params, name }) => {
           {/* قیمت و دکمه افزودن به سبد */}
           <section className="col-12 col-lg-4">
             <ProductCartInfo product={product} />
+            <section className="bg-light-subtle rounded-4 cart-total-price p-3">
+              <h5 className="text-center mb-3">الکترونیکی</h5>
+              <section className="border-bottom mb-3"></section>
+
+              <section className="d-flex justify-content-between align-items-center">
+                <p className="text-muted text-cart">قیمت کالا</p>
+                <p className="text-muted">
+                  {typeof product.price === "number"
+                    ? product.price.toLocaleString()
+                    : "نامشخص"}{" "}
+                  <span className="small">تومان</span>
+                </p>
+              </section>
+
+              <section className="d-flex justify-content-between align-items-center">
+                <p className="text-muted text-cart">تخفیف کالا</p>
+                <p className="text-danger fw-bolder">
+                  0 <span className="small">تومان</span>
+                </p>
+              </section>
+
+              <section className="border-bottom mb-3"></section>
+
+              <section className="d-flex justify-content-end align-items-center">
+                <p className="fw-bolder">
+                  {typeof product.price === "number"
+                    ? product.price.toLocaleString()
+                    : "نامشخص"}{" "}
+                  <span className="small">تومان</span>
+                </p>
+              </section>
+
+              {product._id && <AddToCartButton productId={product._id} />}
+            </section>
           </section>
         </section>
 

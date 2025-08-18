@@ -108,8 +108,8 @@ export function CartProvider({ children }) {
   async function increaseQuantity(productId) {
     try {
       const item = cart.items.find((item) => item.product._id === productId);
-      if (!item || item.quantity >= item.product.stock) {
-        setError("موجودی کافی نیست");
+      if (!item) {
+        setError("محصول مورد نظر یافت نشد");
         return;
       }
 
@@ -117,7 +117,7 @@ export function CartProvider({ children }) {
 
       await addToCart(productId, 1);
     } catch (error) {
-      setError("مشکلی در کاهش افزایش پیش آمده است");
+      setError("مشکلی در افزایش تعداد پیش آمده است");
     } finally {
       setUpdatingItem(null);
     }

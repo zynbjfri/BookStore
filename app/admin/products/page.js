@@ -92,6 +92,7 @@ const Products = () => {
               <th>#</th>
               <th>تصویر</th>
               <th>نام</th>
+              <th>نویسنده</th>
               <th>فایل</th>
               <th>نوع فایل</th>
               <th>قیمت</th>
@@ -116,6 +117,7 @@ const Products = () => {
                   />
                 </td>
                 <td>{product.name}</td>
+                <td>{product.author || "نامشخص"}</td>
                 <td>
                   {product.fileUrl ? (
                     <a href={product.fileUrl} target="_blank" rel="noopener noreferrer">

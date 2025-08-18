@@ -9,6 +9,13 @@ const ProductSchema = new mongoose.Schema(
       minlength: [3, "نام محصول باید حداقل ۳ حرف باشد"],
       maxlength: [50, "نام محصول نباید بیشتر از ۵۰ حرف باشد"],
     },
+    author: {
+      type: String,
+      trim: true,
+      minlength: [3, "نام نویسنده باید حداقل ۳ حرف باشد"],
+      maxlength: [50, "نام نویسنده نباید بیشتر از ۵۰ حرف باشد"],
+    },
+    
     imageUrl: {
       type: String,
       required: [true, "آدرس تصویر محصول الزامی است"],

@@ -89,12 +89,7 @@ const Sidebar = () => {
                 e.currentTarget.src = "/avatar.png";
               }}
               className="admin-avatar mb-2"
-              style={{
-                borderRadius: "50%",
-                objectFit: "cover",
-                width: 80,
-                height: 80,
-              }}
+
             />
             <input
               ref={fileInputRef}
@@ -105,7 +100,7 @@ const Sidebar = () => {
             />
           </div>
 
-          <h6 className="mb-0 text-white">
+          <h6 className="admin-name mb-0 text-white">
             سلام {session?.user.firstname} {session?.user.lastname}
           </h6>
           <p className="admin-role mt-2">مدیریت پنل ادمین</p>

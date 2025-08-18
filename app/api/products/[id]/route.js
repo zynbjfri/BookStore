@@ -51,6 +51,8 @@ export async function PUT(request, { params }) {
     const fileType = data.get("fileType");
     const saleStatus = data.get("saleStatus") || "available";
     const isActive = data.get("isActive") === "true";
+    const author = data.get("author"); // اضافه کردن نویسنده
+
     // اعتبارسنجی‌ها
     if (discountedPrice < 0 || discountedPrice > price) {
       return new Response(
@@ -96,6 +98,7 @@ export async function PUT(request, { params }) {
         { status: 400 }
       );
     }
+
 
     if (!["pdf", "zip", "mp3", "wav"].includes(fileType)) {
       return new Response(
@@ -190,6 +193,7 @@ export async function PUT(request, { params }) {
         saleStatus,
         fileType,
         isActive,
+        author: author.trim(), 
       },
       { new: true }
     );
@@ -274,6 +278,7 @@ export async function PATCH(request, { params }) {
       "saleStatus",
       "isActive",
       "fileUrl",
+      "author", 
     ];
 
     const updateData = {};

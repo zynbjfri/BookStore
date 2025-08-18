@@ -4,11 +4,13 @@ import { productDescriptionRegex, productNameRegex } from "@/app/utils/regex";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Alert, Form, Image } from "react-bootstrap";
-// استیت‌های مربوط به فیلدهای فرم
+
 const UpdateProduct = () => {
   const { id } = useParams();
   const router = useRouter();
+
   const [name, setName] = useState("");
+  const [author, setAuthor] = useState("");
   const [image, setImage] = useState(null);
   const [currentImage, setCurrentImage] = useState("");
   const [file, setFile] = useState(null);
@@ -26,14 +28,13 @@ const UpdateProduct = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState("");
-  // دریافت اطلاعات اولیه (محصول، دسته‌بندی، برچسب)
+
   useEffect(() => {
     if (!id) return;
     const fetchProductData = async () => {
       setLoading(true);
       setError(null);
       try {
-        // دریافت دسته‌بندی‌ها
         const categoriesResponse = await fetch("/api/categories");
         if (!categoriesResponse.ok) {
           throw new Error("مشکل در دریافت دسته‌بندی‌ها");
@@ -52,15 +53,14 @@ const UpdateProduct = () => {
           .filter((tag) => tag.isActive)
           .sort((a, b) => a.name.localeCompare(b.name, "fa"));
 
-        // دریافت اطلاعات محصول فعلی
-
         const productResponse = await fetch(`/api/products/${id}`);
         if (!productResponse.ok) {
           throw new Error("مشکل در دریافت اطلاعات محصول");
         }
         const data = await productResponse.json();
-        // مقداردهی اولیه فرم
+
         setName(data.name || "");
+        setAuthor(data.author || ""); 
         setDescription(data.description || "");
         setPrice(String(data.price || ""));
         setDiscountedPrice(String(data.discountedPrice || ""));
@@ -82,7 +82,8 @@ const UpdateProduct = () => {
 
     fetchProductData();
   }, [id]);
-  // اعتبارسنجی فرم قبل از ارسال
+
+  // اعتبارسنجی فرم  
   const validateForm = () => {
     if (!name || name.trim() === "") {
       setFormError("نام محصول الزامی میباشد");
@@ -176,6 +177,7 @@ const UpdateProduct = () => {
 
     const formData = new FormData();
     formData.append("name", name.trim());
+    formData.append("author", author.trim());   
     formData.append("description", description.trim());
     formData.append("price", String(price));
     formData.append("discountedPrice", String(discountedPrice || "0"));
@@ -239,6 +241,7 @@ const UpdateProduct = () => {
       setCurrentFile(file.name);
     }
   };
+
   const getCleanFileName = (filename) => {
     const parts = filename.split("-");
     const cleanParts = parts.filter((part) => isNaN(part));
@@ -249,7 +252,6 @@ const UpdateProduct = () => {
 
   return (
     <>
-      {" "}
       <div className="admin-header">
         <h4 className="my-4">ویرایش محصول: {name}</h4>
       </div>
@@ -272,6 +274,19 @@ const UpdateProduct = () => {
         </Form.Group>
 
         <Form.Group className="mb-3">
+          <Form.Label>نویسنده</Form.Label>
+          <Form.Control
+            type="text"
+            value={author}
+            onChange={(e) => {
+              setAuthor(e.target.value);
+              setFormError("");
+            }}
+            placeholder="نام نویسنده را وارد کنید"
+          />
+        </Form.Group>
+
+        <Form.Group className="mb-3">
           <Form.Label>
             توضیحات <span className="text-danger">*</span>
           </Form.Label>
@@ -289,86 +304,47 @@ const UpdateProduct = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>تصویر محصول</Form.Label>
-          <Form.Control
-            type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp"
-            onChange={handleImageChange}
-          />
+          <Form.Control type="file" onChange={handleImageChange} accept="image/*" />
           {currentImage && (
-            <div className="mt-2">
-              <Image
-                src={
-                  currentImage.startsWith("blob:")
-                    ? currentImage
-                    : `${currentImage}?t=${new Date().getTime()}`
-                }
-                alt="پیش‌نمایش تصویر"
-                thumbnail
-                style={{ maxHeight: "150px" }}
-              />
-            </div>
+            <Image
+              src={currentImage}
+              alt="تصویر محصول"
+              thumbnail
+              style={{ width: "150px", marginTop: "10px" }}
+            />
           )}
         </Form.Group>
 
         <Form.Group className="mb-3">
           <Form.Label>فایل محصول</Form.Label>
-          <Form.Control
-            type="file"
-            accept=".pdf,.zip,.mp3,.wav"
-            onChange={handleFileChange}
-          />
-
-          {currentFile && !file && (
-            <div className="mt-2">
-              فایل فعلی:{" "}
-              <a href={currentFile} target="_blank" rel="noopener noreferrer">
-                {getCleanFileName(currentFile.split("/").pop())}
-              </a>
-            </div>
-          )}
-          {file && (
-            <div className="mt-2">فایل جدید انتخاب شده: {file.name}</div>
+          <Form.Control type="file" onChange={handleFileChange} />
+          {currentFile && (
+            <p className="mt-2">فایل فعلی: {getCleanFileName(currentFile)}</p>
           )}
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>
-            نوع فایل{" "}
-            {file || (!file && !currentFile && !fileType) ? (
-              <span className="text-danger">*</span>
-            ) : (
-              ""
-            )}
-          </Form.Label>
+          <Form.Label>نوع فایل</Form.Label>
           <Form.Select
             value={fileType}
-            onChange={(e) => {
-              setFileType(e.target.value);
-              setFormError("");
-            }}
-            required={file || (!file && !currentFile && !fileType)}
+            onChange={(e) => setFileType(e.target.value)}
           >
-            <option value="">انتخاب نوع فایل...</option>
-            <option value="pdf">PDF</option>
-            <option value="zip">ZIP</option>
-            <option value="mp3">MP3</option>
-            <option value="wav">WAV</option>
+            <option value="">انتخاب نوع فایل</option>
+            <option value="zip">zip</option>
+            <option value="pdf">pdf</option>
+            <option value="mp3">mp3</option>
+            <option value="wav">wav</option>
           </Form.Select>
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>
-            دسته‌بندی <span className="text-danger">*</span>
-          </Form.Label>
+          <Form.Label>دسته‌بندی</Form.Label>
           <Form.Select
             value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setFormError("");
-            }}
+            onChange={(e) => setCategory(e.target.value)}
             required
           >
-            <option value="">انتخاب دسته‌بندی...</option>
+            <option value="">انتخاب دسته‌بندی</option>
             {categories.map((cat) => (
               <option key={cat._id} value={cat._id}>
                 {cat.name}
@@ -379,83 +355,62 @@ const UpdateProduct = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>برچسب‌ها</Form.Label>
-          <div
-            className="border p-2 rounded"
-            style={{ maxHeight: "150px", overflowY: "auto" }}
-          >
-            {tags.length === 0 ? (
-              <p>هیچ برچسبی یافت نشد.</p>
-            ) : (
-              tags.map((tag) => (
-                <Form.Check
-                  key={tag._id}
-                  type="checkbox"
-                  id={`tag-${tag._id}`}
-                  label={tag.name}
-                  value={tag._id}
-                  checked={selectedTags.includes(String(tag._id))}
-                  onChange={handleTagChange}
-                />
-              ))
-            )}
+          <div className="tags-checkboxes">
+            {tags.map((tag) => (
+              <Form.Check
+                inline
+                key={tag._id}
+                label={tag.name}
+                type="checkbox"
+                value={tag._id}
+                checked={selectedTags.includes(tag._id)}
+                onChange={handleTagChange}
+              />
+            ))}
           </div>
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>
-            قیمت (تومان) <span className="text-danger">*</span>
-          </Form.Label>
+          <Form.Label>قیمت</Form.Label>
           <Form.Control
             type="number"
             value={price}
-            onChange={(e) => {
-              setPrice(e.target.value);
-              setFormError("");
-            }}
+            onChange={(e) => setPrice(e.target.value)}
             required
-            min="0"
+            min={0}
           />
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>قیمت تخفیفی (تومان)</Form.Label>
+          <Form.Label>قیمت تخفیفی</Form.Label>
           <Form.Control
             type="number"
             value={discountedPrice}
-            onChange={(e) => {
-              setDiscountedPrice(e.target.value);
-              setFormError("");
-            }}
-            min="0"
-            placeholder="برای حذف تخفیف، خالی بگذارید یا 0 وارد کنید"
+            onChange={(e) => setDiscountedPrice(e.target.value)}
+            min={0}
           />
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Check
-            type="switch"
-            label={
-              saleStatus ? "محصول آماده فروش است" : "محصول آماده فروش نیست"
-            }
-            checked={saleStatus}
-            onChange={(e) => {
-              setSaleStatus(e.target.checked);
-              setFormError("");
-            }}
-          />
-        </Form.Group>
-
-        <Form.Group className="mb-3">
-          <Form.Label> وضعیت محصول</Form.Label>
           <Form.Check
             type="checkbox"
-            label=" فعال"
-            checked={isActive}
-            onChange={(e) => setIsActive(e.target.checked)}
+            label="در فروش باشد"
+            checked={saleStatus}
+            onChange={() => setSaleStatus(!saleStatus)}
           />
         </Form.Group>
-        <button type="submit" disabled={loading} className="btn-custom-submit">
-          ذخیره
+
+        <Form.Group className="mb-3">
+          <Form.Check
+            type="checkbox"
+            label="فعال باشد"
+            checked={isActive}
+            onChange={() => setIsActive(!isActive)}
+          />
+        </Form.Group>
+
+        <button type="submit" className="btn-custom-submit">
+          ثبت تغییرات
         </button>
       </Form>
     </>

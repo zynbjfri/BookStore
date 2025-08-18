@@ -73,13 +73,10 @@
 body,
 html {
   font-family: Vazirmatn, sans-serif !important;
-  height: 100%;
   margin: 0;
   padding: 0;
 }
-.vh-100 {
-  min-height: 110vh;
-}
+
 :root {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
@@ -93,37 +90,46 @@ html {
 .sidebar-wrapper {
   background-color: #e5dff4;
   transition: all 0.3s ease;
+  height: 100vh;
+  overflow-x: hidden;
 }
 
 .sidebar {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
-  width: 240px;
   height: 100vh;
   flex-shrink: 0;
-  border-top-left-radius: 2rem;
+  border-top-left-radius:4rem;
   padding-top: 2rem;
   box-sizing: border-box;
-  overflow-y: auto;
   transition: all 0.3s ease;
   z-index: 1001;
   position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .layout-wrapper {
   width: 100%;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .main-content {
   flex-grow: 1;
   overflow-x: hidden;
 }
+.admin-container {
+  min-height: 100vh;
+  padding: 1rem;
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
 
 .sidebar a {
   color: var(--text-color);
   display: flex;
   align-items: center;
-  padding: 6px 24px;
+  padding: 6px 24px 6px 40px;
   text-decoration: none;
   transition: 0.3s;
   border-radius: 0 20px 20px 0;
@@ -192,11 +198,9 @@ html {
 .admin-profile {
   padding: 0.5rem 1rem;
 }
-.sidebar.mini .admin-profile {
-  padding: 0.5rem 0.5rem;
-}
-.sidebar.mini .admin-profile h6 {
+.sidebar.mini .admin-name {
   font-size: 0.7rem;
+  padding: 0.5rem 0.5rem;
 }
 .admin-avatar {
   width: 80px;
@@ -220,8 +224,7 @@ html {
 }
 
 .sidebar.mini .admin-role {
-  padding: 4px 8px;
-  font-size: 0.7rem;
+  display: none;
 }
 .btn-custom-add {
   background-color: #270a4c;
@@ -332,7 +335,8 @@ tr {
   text-align: center;
   vertical-align: middle;
 }
-body.dark-mode {
+
+body.dark-mode .admin-container.dark-mode {
   --primary-bg: #121212;
   --text-color: #e0e0e0;
   --sidebar-bg: #1e1e2f;
@@ -343,64 +347,68 @@ body.dark-mode {
   --card-text: #ffffff;
 }
 
+body.dark-mode .admin-container.dark-mode .card h4,
+.admin-container.dark-mode .card h6,
+.admin-container.dark-mode .admin-card h4,
+.admin-container.dark-mode .admin-card h6 {
+  color: black !important;
+}
+
 /* بدنه صفحه و بک‌گراند کلی */
-body.dark-mode {
+body.dark-mode .admin-container.dark-mode {
   background-color: var(--primary-bg) !important;
   color: var(--text-color);
 }
 
 /* کارت‌ها */
-body.dark-mode .card {
+body.dark-mode .card .admin-container.dark-mode {
   background-color: var(--card-bg);
   color: var(--card-text);
   border: 1px solid #444;
 }
 
 /* سایدبار */
-body.dark-mode .sidebar {
+body.dark-mode .sidebar .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
 }
 
-body.dark-mode .sidebar a {
+body.dark-mode .sidebar .admin-container.dark-mode a {
   color: var(--text-color);
 }
 
-body.dark-mode .sidebar a.active-link {
+body.dark-mode .sidebar .admin-container.dark-mode a.active-link {
   color: var(--active-color);
 }
-body.dark-mode .sidebar-wrapper {
+body.dark-mode .sidebar-wrapper .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
 }
 
-body.dark-mode .custom-table {
+body.dark-mode .custom-table .admin-container.dark-mode {
   background-color: var(--card-bg);
   color: var(--text-color);
   border: 1px solid #444;
 }
 
-body.dark-mode .custom-table th {
+body.dark-mode .custom-table .admin-container.dark-mode th {
   background-color: #2c2c3e;
   color: var(--active-color);
   border-bottom: 1px solid #555;
 }
 
-body.dark-mode .custom-table td {
+body.dark-mode .custom-table .admin-container.dark-mode td {
   border-bottom: 1px solid #333;
 }
 
-body.dark-mode .custom-table tr:hover {
+body.dark-mode .custom-table .admin-container.dark-mode tr:hover {
   background-color: var(--hover-bg);
   color: var(--text-color);
 }
-
-/* هدر */
-
-body.dark-mode .dashboard-header {
+body.dark-mode .dashboard-header .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
 }
-body.dark-mode .dashboard-header a {
+body.dark-mode .dashboard-header .admin-container.dark-mode a {
   color: var(--text-color);
 }
 
@@ -423,6 +431,8 @@ input[type="number"]::-webkit-outer-spin-button {
     background-color: var(--sidebar-bg);
     transition: right 0.3s ease;
     z-index: 1001;
+    height: 100vh;
+    overflow-y: auto;
   }
 
   .sidebar.sidebar-open {
@@ -512,16 +522,68 @@ input[type="number"]::-webkit-outer-spin-button {
 .banner {
   position: relative;
   width: 100%;
-  height: 300px;
-  margin-top: 170px; /* ارتفاع هدر */
+  height: 350px;
+  margin-top: 150px;
+}
+.admin-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem; /* فاصله بین کارت‌ها */
+  margin: 2rem 0;
+}
+
+/* کارت‌ها */
+.admin-card {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  flex: 1 1 250px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.admin-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* تیتر کارت */
+.admin-card-title {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* عدد کارت */
+.admin-card-count {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+.admin-card-title,
+.admin-card-count {
+  display: inline-block;
+  max-width: 100%;
+  font-size: calc(1rem); /* شروع فونت */
 }
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
-  padding: 1rem; /* حدود 16px */
-  padding-top: 170px !important; /* فضای خالی برای هدر */
-
-  border-radius: 0.5rem; /* گرد بودن گوشه‌ها */
+  padding: 1rem;
+  padding-top: 170px !important;
+  border-radius: 0.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -531,13 +593,17 @@ input[type="number"]::-webkit-outer-spin-button {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  direction: rtl; /* برای راست‌چین */
+  direction: rtl;
 }
 
-.content-header-title span {
-  color: #71347b;
-  font-size: 1.5rem;
-  font-weight: 600;
+.content-header-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.custom-name-query {
+  font-size: 0.75rem !important;
+  color: black !important;
 }
 
 .content-header-link a {
@@ -615,7 +681,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .product {
   position: relative;
 }
-
+.product-author {
+  font-size: 12px; /* فونت کوچک */
+  color: #888888;
+}
 /* دکمه افزودن به سبد خرید */
 .product-add-to-cart {
   position: absolute;
@@ -710,12 +779,14 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 .viwe {
   color: #551a8b;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   margin-left: 3px;
+  text-decoration: none;
+  padding-top: 0;
 }
 .input-purple:focus {
-  border-color: #7b2cbf !important; /* بنفش */
-  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
+  border-color: #7b2cbf !important;
+  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important;
 }
 .search-wrapper {
   position: relative;
@@ -725,7 +796,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .search-input {
   width: 100%;
-  padding: 8px 40px 8px 12px; /* فضای کافی برای آیکون سمت راست */
+  padding: 8px 40px 8px 12px;
   font-size: 16px;
   border-radius: 20px;
   border: 1px solid #ccc;
@@ -734,7 +805,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .search-input:focus {
-  border-color: #7b3fe4; /* رنگ دلخواه برای حالت فوکوس */
+  border-color: #7b3fe4;
   box-shadow: 0 0 5px #7b3fe4aa;
 }
 
@@ -785,11 +856,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-image {
   width: 200px;
   height: 250px;
-  position: relative; /* برای next/image ضروری */
+  position: relative;
   overflow: hidden;
-  border-radius: 8px; /* اختیاری */
-  background-color: #f9f9f9; /* اختیاری */
-  margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin: 0 auto;
 }
 /* به عکس داخل next/image بگو */
 .product-image :global(img) {
@@ -803,13 +874,13 @@ button:hover .icon-wrapper {
 }
 .link-style {
   text-decoration: none;
-  color: #000; /* text-black */
+  color: #000;
 
   transition: color 0.2s ease;
 }
 
 .link-style:hover {
-  color: #9ca3af; /* hover:text-gray-400 */
+  color: #9ca3af;
 }
 .category-button {
   width: 100px;
@@ -852,7 +923,7 @@ button:hover .icon-wrapper {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(239, 214, 238, 0.3); /* طوسی خیلی کمرنگ */
+  background: rgba(239, 214, 238, 0.3);
   border: none;
   font-size: 1.8rem;
   color: #785c81;
@@ -886,8 +957,6 @@ button:hover .icon-wrapper {
   display: none;
 }
 
-/* user panel */
-
 .orders-container {
   padding: 20px;
 }
@@ -901,6 +970,11 @@ button:hover .icon-wrapper {
   margin-bottom: 20px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
+
+.shadow-card {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
 .order-header {
   display: flex;
   justify-content: space-between;
@@ -984,25 +1058,26 @@ button:hover .icon-wrapper {
 .download-btn:hover {
   background: var(--hover-bg);
 }
-/* global.css یا فایل CSS اصلی */
+header {
+  padding-top: 0.01px;
+}
+
 .header-fixed {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 165px;
   width: 100%;
-  z-index: 2000; /* بالاتر از سایدبار و بقیه */
+  height: 150px;
+  z-index: 2000;
   background: var(--primary-bg, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  /* اگر می‌خوای ظاهر قدیمی‌ات حفظ بشه: */
-  /* padding: 12px 20px; */
 }
 .margin-top {
   margin-top: 180px;
 }
 .padding-top {
-  padding-top: 180px;
+  padding-top: 1.5rem;
 }
 .audio-icon {
   position: absolute;
@@ -1016,24 +1091,21 @@ button:hover .icon-wrapper {
   pointer-events: none;
 }
 
-/* برای هدرها */
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
   cursor: pointer;
-  box-shadow: none !important; /* حذف سایه آبی */
+  box-shadow: none !important;
 }
 
-/* وقتی هاور می‌کنی روی هدر */
 .accordion-purple-border .accordion-header:hover {
-  background-color: #d8b8ff; /* بنفش کمرنگ */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #d8b8ff;
+  box-shadow: none !important;
 }
 
-/* وقتی باز هست (expanded) */
 .accordion-purple-border .accordion-button:not(.collapsed) {
-  background-color: #c7a3ff !important; /* رنگ بنفش کمرنگ به جای آبی */
-  color: #4b0082; /* رنگ متن بنفش تیره */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #c7a3ff !important;
+  color: #4b0082;
+  box-shadow: none !important;
 }
 
 .accordion-purple-border .accordion-button:focus {
@@ -1068,6 +1140,84 @@ button:hover .icon-wrapper {
   cursor: pointer;
   display: inline-block;
   user-select: none;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-dropdown {
+  width: 220px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 999;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.notification-item-title {
+  flex-grow: 1;
+  max-width: 200px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+
+.notification-item-close {
+  font-size: 8px;
+  padding: 0;
+  text-decoration: none;
+  color: #dc3545;
+  background: none;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+}
+.notification-empty {
+  padding: 0.25rem;
+  text-align: center;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.notification-link {
+  display: block;
+  text-align: center;
+  padding: 0.25rem;
+  margin-top: 0.25rem;
+  background-color: #f8f9fa;
+  font-size: 8px;
+  text-decoration: none;
 }
 
 .notification-dot {
@@ -1111,8 +1261,9 @@ button:hover .icon-wrapper {
 .notification-popup.new-question .question-icon {
   color: purple;
 }
+
 .hamburger-btn {
-  /* position: relative; */
+  padding: 0;
   cursor: pointer;
   color: #333;
 }
@@ -1176,15 +1327,29 @@ button:hover .icon-wrapper {
 }
 
 .mobile-menu {
-  background: white; /* یا هر رنگی که میخوای */
-  width: max-content; /* فقط به اندازه آیتم‌ها */
+  background: white;
+  width: max-content;
+  min-width: 250px;
   position: fixed;
   top: 0px;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 2000;
   padding: 1rem;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  height: 100vh;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease forwards;
+}
+
+/* انیمیشن ورود */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* منوی موبایل آیتم ها را به صورت عمودی چیده */
@@ -1215,12 +1380,140 @@ button:hover .icon-wrapper {
   max-width: 300px;
 }
 .admin-header {
-  display: flex; /* معادل d-flex */
-  justify-content: space-between; /* معادل justify-content-between */
-  align-items: center; /* معادل align-items-center */
-  margin-top: 1.5rem; /* معادل my-4 (تقریباً 1.5rem) */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
   margin-bottom: 1.5rem;
-  /* اینجا هر استایل دیگه هم اضافه کن */
+}
+.footer {
+  background-color: #fff;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.875rem;
+  color: #374151;
+  margin-top: 2.5rem;
+}
+
+.footer-hr {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  margin-top: 1.5rem;
+}
+
+.footer-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.footer-description {
+  flex: 1 1 300px;
+  text-align: justify;
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.footer-column h6 {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-column li {
+  margin-bottom: 0.5rem;
+}
+
+.footer-column a {
+  text-decoration: none;
+  color: #4b5563;
+}
+
+.footer-column a:hover {
+  color: #111827;
+}
+
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-social-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2px;
+}
+
+.footer-icon {
+  font-size: 1.5rem;
+  color: #4b5563;
+}
+
+.footer-icon:hover {
+  color: #1d4ed8;
+}
+
+.footer-bottom {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+/* کانتینر داخلی */
+.books-container {
+  background-color: #fff;
+  padding: 3px;
+}
+
+/* هدر بخش کتاب‌ها */
+.books-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 0 1.5rem;
+}
+.books-header p {
+  display: inline;
+  margin: 0;
+}
+.books-header h2,
+.books-header a {
+  margin: 0;
+}
+/* گرید کتاب‌ها */
+.books-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  justify-items: center;
+  margin: 0 auto;
+  max-width: 1200px;
+}
+.card-style {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  height: 100%;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 /*singleProduct*/
@@ -1234,15 +1527,21 @@ button:hover .icon-wrapper {
 
 .bg-singleProduct {
   background-color: #f3f3f7;
-  margin-top: 165px;
+  margin-top: 150px;
 }
 
 .text-description {
-  font-size: 18px;
+  font-size: 1rem;
   line-height: 40px;
   color: #575757;
   text-align: justify;
-  padding: 35px;
+  padding: 12px;
+}
+.product-details-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #222;
+  line-height: 1.6;
 }
 
 .product-image-wrapper {
@@ -1328,8 +1627,9 @@ button:hover .icon-wrapper {
 }
 
 .breadcrumb {
+  font-size: 1rem;
   margin-top: 5px;
-  margin-right: 60px;
+  margin-right: 30px;
 }
 
 .BtnModalComment {
@@ -1346,4 +1646,16 @@ button:hover .icon-wrapper {
 
 .showModal {
   margin-top: 150px;
+}
+.product-wrapper {
+  background-color: #fff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: row;
+}
+.force-hover {
+  background-color: #f1f5f9 !important;
+  transition: background-color 0.5s ease-in-out;
 }

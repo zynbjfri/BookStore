@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-
-// تابع تبدیل تاریخ به شمسی
 function formatJalali(dateString) {
   if (!dateString) return "";
 
@@ -46,7 +44,7 @@ const Rules = () => {
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="container px-3 my-2 text-justify padding-top">
+    <div dir="rtl" className="content-wrapper">
       {updatedAt && (
         <p className="text-sm text-gray-500 my-3">
           آخرین بروز رسانی : {formatJalali(updatedAt)}
