@@ -5,18 +5,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 
 const ProductsByAuthor = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const searchParams = useSearchParams();
   const authorQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    startLoading();
     const fetchProducts = async () => {
       if (!authorQuery.trim()) return;
-      setLoading(true);
       try {
         const res = await fetch(
           `/api/products/byAuthor?q=${encodeURIComponent(authorQuery)}`
@@ -33,7 +35,7 @@ const ProductsByAuthor = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 

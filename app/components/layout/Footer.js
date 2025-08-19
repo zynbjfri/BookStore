@@ -1,10 +1,13 @@
 "use client";
 
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { FaInstagram, FaTelegram, FaWhatsapp } from "react-icons/fa";
 
 const Footer = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [social, setSocial] = useState({
     instagram: "",
     telegram: "",
@@ -12,6 +15,8 @@ const Footer = () => {
   });
 
   useEffect(() => {
+    startLoading();
+
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت تنظیمات");
@@ -24,7 +29,9 @@ const Footer = () => {
       })
       .catch((err) => {
         console.error("خطا در دریافت اطلاعات شبکه‌های اجتماعی:", err);
-      });
+      }).finally(() => {
+      stopLoading();
+    });
   }, []);
 
   return (

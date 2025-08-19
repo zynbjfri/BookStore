@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
+
 function formatJalali(dateString) {
   if (!dateString) return "";
 
@@ -18,12 +21,14 @@ function formatJalali(dateString) {
 }
 
 const Rules = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [rulesHtml, setRulesHtml] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    startLoading()
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
@@ -32,15 +37,16 @@ const Rules = () => {
       .then((data) => {
         setRulesHtml(data.rules || "<p>محتوایی یافت نشد.</p>");
         setUpdatedAt(data.updatedAt || null);
-        setLoading(false);
       })
       .catch((err) => {
         setError(err.message);
-        setLoading(false);
-      });
+      }).finally(()=>{
+        stopLoading();
+      })
   }, []);
 
   if (loading) return <p className="status-message">در حال بارگذاری...</p>  ;
+
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (

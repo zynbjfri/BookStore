@@ -2,8 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 const ContactUs = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [contactInfo, setContactInfo] = useState({
     phone: "",
     email: "",
@@ -11,16 +15,20 @@ const ContactUs = () => {
   });
 
   useEffect(() => {
+    startLoading();
     fetch("/api/settings")
       .then((res) => res.json())
       .then((data) => setContactInfo(data.contactInfo || {}))
       .catch((err) => {
         console.error("Error fetching settings:", err);
+      })
+      .finally(() => {
+        stopLoading();
       });
   }, []);
 
   return (
-    <div className="container content-wrapper" >
+    <div className="container content-wrapper">
       <h1 className="text-center mb-5">تماس با ما</h1>
 
       <div className="row text-center">

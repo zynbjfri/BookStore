@@ -4,14 +4,18 @@ import ProductCard from "./ProductCard";
 import { getDiscountedProducts } from "@/app/home/lib/getDiscountedProducts";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 const DiscountedProducts = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
+    startLoading();
+
     const fetchDiscountedProducts = async () => {
       try {
         const data = await getDiscountedProducts();
@@ -26,7 +30,7 @@ const DiscountedProducts = () => {
       } catch (err) {
         setError(err);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
@@ -47,6 +51,7 @@ const DiscountedProducts = () => {
 
   if (loading) return <div className="status-message">در حال بارگذاری محصولات تخفیف‌دار...</div>;
   if (error) return <div className="status-message">خطا در بارگذاری محصولات تخفیف‌دار</div>;
+
 
   return (
     <section className="mb-3">

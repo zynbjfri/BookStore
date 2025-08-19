@@ -9,6 +9,7 @@ import LogoutButton from "../ui/auth/LogoutButton";
 import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -88,6 +89,7 @@ const MenuList = ({ menus, onItemClick }) =>
   ));
 
 const Header = () => {
+  const { startLoading, stopLoading } = usePageLoader();
   const [menus, setMenus] = useState([]);
   const [loadingMenus, setLoadingMenus] = useState(false);
   const [search, setSearch] = useState("");
@@ -97,12 +99,11 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
   const [setting, setSetting] = useState(null);
-
   const debounceRef = useRef(null);
   const menuRef = useRef(null);
-
   const router = useRouter();
   const pathname = usePathname();
+  const searchRef = useRef(null);
   const { cart, decreaseQuantity } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
@@ -110,17 +111,30 @@ const Header = () => {
 
   // گرفتن تنظیمات
   useEffect(() => {
-    const fetchSetting = async () => {
+    const fetchInitialData = async () => {
+      startLoading();
+      setLoadingMenus(true);
+
       try {
-        const res = await fetch("/api/settings");
-        const data = await res.json();
-        setSetting(data);
+        // اجرای همزمان درخواست‌های تنظیمات و منوها
+        const [settingsRes, menusRes] = await Promise.all([
+          fetch("/api/settings").then((res) => res.json()),
+          fetch("/api/menus").then((res) => res.json()),
+        ]);
+
+        setSetting(settingsRes);
+
+        const activeMenus = menusRes.filter((item) => item.isActive);
+        const menuTree = buildMenuTree(activeMenus);
+        setMenus(menuTree);
       } catch (error) {
-        console.error("خطا در دریافت تنظیمات:", error);
+        console.error("خطا در دریافت داده‌ها:", error);
+      } finally {
+        stopLoading();
+        setLoadingMenus(false);
       }
     };
-    fetchSetting();
-  }, []);
+
 
   // گرفتن منوها
   useEffect(() => {
@@ -138,11 +152,18 @@ const Header = () => {
       }
     };
     fetchMenus();
+
+    fetchInitialData();
   }, []);
 
   // کلیک خارج از منو برای بستن
   useEffect(() => {
     const handleClickOutside = (e) => {
+      // برای سرچ
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowResults(false);
+      }
+      // برای منو
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowResults(false);
         setMobileMenuOpen(false);
@@ -189,28 +210,40 @@ const Header = () => {
   };
 
   return (
+
     <header
       className="header-fixed bg-white shadow-sm py-3 px-5 z-1000"
       ref={menuRef}
     >
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+
         {/* لوگو */}
-        <Link
+        <a
           href="/"
           className="d-flex align-items-center gap-2 d-none d-md-flex"
         >
-          <Image
-            src={setting?.logo || "/LOGO.jpeg"}
-            alt="Logo"
-            width={60}
-            height={60}
-            priority
-          />
-        </Link>
+          {setting?.logo ? (
+            <Image
+              src={setting.logo}
+              alt="Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          ) : (
+            <Image
+              src="/LOGO.jpeg"
+              alt="Default Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          )}
+        </a>
 
         {/* همبرگر موبایل */}
         <button
-          className="hamburger-btn d-sm-none border-0 bg-transparent"
+          className="hamburger-btn d-md-none border-0 bg-transparent"
           onClick={(e) => {
             e.stopPropagation();
             setMobileMenuOpen(!mobileMenuOpen);
@@ -225,6 +258,7 @@ const Header = () => {
           <div
             className="search-wrapper position-relative"
             onClick={(e) => e.stopPropagation()}
+            ref={searchRef}
           >
             <input
               type="text"
@@ -286,21 +320,24 @@ const Header = () => {
           </div>
         )}
 
-        {/* ورود و خروج */}
-        <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
-          <RoleBasedDashboardLink />
-          <LogoutButton />
 
+        <div className="d-flex gap-2 align-items-center justify-content-end">
+          {/* بخش ورود و خروج */}
+          <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
+            <RoleBasedDashboardLink />
+            <LogoutButton />
+          </div>
           {/* سبد خرید */}
           {!isAdminPage && (
-            <section className="header-cart CartDropdown d-inline ps-3 position-relative">
+            <section className="header-cart CartDropdown d-inline position-relative">
               <button
-                className="btn btn-link position-relative text-dark header-cart-link ms-4"
+                className="position-relative ps-sm-3 header-cart-link"
                 onClick={toggleCartDropdown}
               >
                 <FaShoppingCart
                   style={{ fontSize: "25px", color: "#8b42ab" }}
                 />
+
                 {totalItems > 0 && (
                   <span
                     style={{ top: "80%" }}
@@ -351,6 +388,7 @@ const Header = () => {
                           <span>تعداد: {item.quantity}</span>
                         </div>
                       </div>
+
                     ))}
                   </section>
                 </section>

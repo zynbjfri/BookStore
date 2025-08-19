@@ -5,14 +5,18 @@ import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
 import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 import { getCategories } from "@/app/home/lib/getCategories";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 const AudioBooks = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [books, setBooks] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
+    startLoading();
+
     const fetchData = async () => {
       try {
         const data = await getAudioBooks();
@@ -24,7 +28,7 @@ const AudioBooks = () => {
       } catch (err) {
         setError(err.message);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
     fetchData();
