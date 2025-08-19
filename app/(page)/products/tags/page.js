@@ -10,14 +10,14 @@ import { usePageLoader } from "@/app/context/PageLoaderProvider";
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 
 const ProductsByTag = () => {
-    const { startLoading, stopLoading } = usePageLoader();
+  const { startLoading, stopLoading } = usePageLoader();
 
   const searchParams = useSearchParams();
   const tagQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    startLoading()
+    startLoading();
     const fetchProducts = async () => {
       if (!tagQuery.trim()) return;
       try {
@@ -36,7 +36,7 @@ const ProductsByTag = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        stopLoading()
+        stopLoading();
       }
     };
 
@@ -45,7 +45,7 @@ const ProductsByTag = () => {
 
   return (
     <ProductPageWrapper>
-        <section >
+      <section>
         <section className="container-xxl">
           <section className="row">
             <section className="col">
@@ -60,10 +60,10 @@ const ProductsByTag = () => {
                   </Link>
                 </section>
 
-                {loading ? (
-                  <p className="status-message">در حال بارگذاری...</p>
-                ) : products.length === 0 ? (
-                  <p className="status-message">محصولی با این برچسب یافت نشد.</p>
+                {products.length === 0 ? (
+                  <p className="status-message">
+                    محصولی با این برچسب یافت نشد.
+                  </p>
                 ) : (
                   <section className="books-grid">
                     {products.map((product) => (

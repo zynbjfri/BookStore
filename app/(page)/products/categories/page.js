@@ -6,7 +6,6 @@ import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
-
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 
 const ProductsByCategory = () => {
@@ -74,16 +73,16 @@ const ProductsByCategory = () => {
                     <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
                   </Link>
                 </section>
-                { products.length === 0 ? (
+                {products.length === 0 ? (
                   <p>محصولی با این دسته بندی یافت نشد.</p>
                 ) : (
-                  <section className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-                    {products.map((product) => (
-                      <div key={product._id} className="col">
-                        <ProductCard product={product} />
-                      </div>
-                    ))}
-                  </section>
+                  <section className="books-grid">
+                  {products.map((product) => (
+                    <div key={product._id} className="col">
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
+                </section>
                 )}
               </section>
             </section>
