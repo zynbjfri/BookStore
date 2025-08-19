@@ -1648,6 +1648,11 @@ header {
 .showModal {
   margin-top: 150px;
 }
+
+.header-text {
+  color: #8a4194;
+}
+
 .product-wrapper {
   background-color: #fff;
   padding: 1rem;

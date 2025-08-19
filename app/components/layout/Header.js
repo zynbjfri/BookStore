@@ -49,6 +49,7 @@ const buildMenuTree = (items) => {
 
 // آیتم منو
 const MenuItem = ({ menu, onItemClick }) => {
+
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
   const hasChildren = menu.children && menu.children.length > 0;
@@ -60,6 +61,7 @@ const MenuItem = ({ menu, onItemClick }) => {
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
+
     }
   };
 
@@ -77,10 +79,11 @@ const MenuItem = ({ menu, onItemClick }) => {
       {hasChildren && open && (
         <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
+
             <MenuItem
               key={child._id}
               menu={child}
-              onItemClick={onItemClick} // ✅ اینجا اضافه شد
+              onItemClick={onItemClick}
             />
           ))}
         </div>
@@ -105,7 +108,6 @@ const Header = () => {
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
   const pathname = usePathname();
   const menuRef = useRef(null);
-
   const { cart, decreaseQuantity } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
@@ -149,6 +151,7 @@ const Header = () => {
           setMobileMenuOpen(false);
         }
         setCartDropdownOpen(false);
+
       }
     };
     document.addEventListener("click", handleClickOutside);
@@ -260,7 +263,7 @@ const Header = () => {
                       key={item._id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch("");
+                        setSearch(item.name);
                         setShowResults(false);
                         if (item.type === "tag") {
                           router.push(
@@ -291,19 +294,20 @@ const Header = () => {
           </div>
         )}
 
-        {/* ورود، خروج و سبد خرید */}
+        {/* بخش ورود و خروج */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
           <RoleBasedDashboardLink />
           <LogoutButton />
-
+          {/* سبد خرید */}
           {!isAdminPage && (
             <section className="header-cart CartDropdown d-inline ps-3 position-relative">
               <button
-                className="btn btn-link position-relative text-dark header-cart-link ms-5"
+                className="btn btn-link position-relative text-dark header-cart-link ms-4"
                 onClick={toggleCartDropdown}
               >
                 <FaShoppingCart
-                  style={{ fontSize: "25px", color: "#8c42abef" }}
+
+                  style={{ fontSize: "25px", color: "#8b42ab" }}
                 />
                 {totalItems > 0 && (
                   <span
@@ -416,6 +420,7 @@ const Header = () => {
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
+
             menus.map((menu) => (
               <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
             ))

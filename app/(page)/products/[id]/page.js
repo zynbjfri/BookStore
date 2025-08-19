@@ -44,7 +44,7 @@ export default async function SingleProduct({ params }) {
   }
 
   return (
-    <main className="bg-singleProduct ">
+    <main className="bg-singleProduct">
       <section className="breadcrumb">
         <Breadcrumb name={product?.name} category={product?.category} />
       </section>
@@ -64,7 +64,7 @@ export default async function SingleProduct({ params }) {
           </section>
 
           {/* جزئیات محصول */}
-          <section className=" col-12 col-md-6 col-lg-5">
+          <section className="col-12 col-md-6 col-lg-5">
             <ProductDetails
               name={
                 <span className="product-details-name">{product?.name}</span>
@@ -82,7 +82,7 @@ export default async function SingleProduct({ params }) {
         </section>
 
         {/* توضیحات */}
-        {product?.description?.trim() && (
+        {product.description?.trim().length > 0 && (
           <section className="mt-5">
             <h5 className="pt-3 ps-3">
               معرفی کتاب {product?.name || "نا مشخص"}
