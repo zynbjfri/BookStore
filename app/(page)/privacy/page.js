@@ -2,12 +2,14 @@
 import React, { useEffect, useState } from "react";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
-
 const Privacy = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [privacyHtml, setPrivacyHtml] = useState("");
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    startLoading();
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
@@ -18,8 +20,10 @@ const Privacy = () => {
       })
       .catch((err) => {
         setError(err.message);
-      }).finally(()=>{
       })
+      .finally(() => {
+        stopLoading()
+      });
   }, []);
 
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
