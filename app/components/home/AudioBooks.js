@@ -45,7 +45,6 @@ const AudioBooks = () => {
     }
   };
 
-  if (loading) return <div className="status-message">در حال بارگذاری کتاب‌های صوتی...</div>;
   if (error) return <div className="status-message">خطا در بارگذاری کتاب‌های صوتی</div>;
 
   return (

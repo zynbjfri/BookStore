@@ -21,23 +21,26 @@ const buildMenuTree = (items) => {
   });
 
   items.forEach((item) => {
-    let parentId;
+    let parentId = undefined;
     if (item.parent) {
-      if (typeof item.parent === "string") parentId = item.parent;
-      else if (typeof item.parent === "object" && item.parent._id)
+      if (typeof item.parent === "string") {
+        parentId = item.parent;
+      } else if (typeof item.parent === "object" && item.parent._id) {
         parentId = item.parent._id.toString();
+      }
     }
 
     if (parentId && map[parentId]) {
-      map[parentId].children.push({ ...map[item._id.toString()] });
+      map[parentId].children.push(map[item._id.toString()]);
     } else {
       roots.push(map[item._id.toString()]);
     }
   });
 
   Object.values(map).forEach((menu) => {
-    if (menu.children.length > 0)
+    if (menu.children.length > 0) {
       menu.children.sort((a, b) => a.order - b.order);
+    }
   });
 
   roots.sort((a, b) => a.order - b.order);
@@ -53,7 +56,7 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
-      e.stopPropagation();
+      e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
@@ -82,34 +85,31 @@ const MenuItem = ({ menu, onItemClick }) => {
   );
 };
 
-// لیست منوها (موبایل و دسکتاپ)
-const MenuList = ({ menus, onItemClick }) =>
-  menus.map((menu) => (
-    <MenuItem key={menu._id} menu={menu} onItemClick={onItemClick} />
-  ));
-
 const Header = () => {
   const { startLoading, stopLoading } = usePageLoader();
+
   const [menus, setMenus] = useState([]);
   const [loadingMenus, setLoadingMenus] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const debounceRef = useRef(null);
+  const router = useRouter();
+  const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
-  const [setting, setSetting] = useState(null);
-  const debounceRef = useRef(null);
-  const menuRef = useRef(null);
-  const router = useRouter();
   const pathname = usePathname();
+  const menuRef = useRef(null);
   const searchRef = useRef(null);
+
   const { cart, decreaseQuantity } = useCart();
   const totalItems =
     cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  // بررسی مسیر فعلی
   const isAdminPage = pathname?.startsWith("/admin");
 
-  // گرفتن تنظیمات
   useEffect(() => {
     const fetchInitialData = async () => {
       startLoading();
@@ -135,28 +135,9 @@ const Header = () => {
       }
     };
 
-
-  // گرفتن منوها
-  useEffect(() => {
-    const fetchMenus = async () => {
-      setLoadingMenus(true);
-      try {
-        const res = await fetch("/api/menus");
-        const data = await res.json();
-        const activeMenus = data.filter((item) => item.isActive);
-        setMenus(buildMenuTree(activeMenus));
-      } catch (error) {
-        console.error("خطا در دریافت منوها:", error);
-      } finally {
-        setLoadingMenus(false);
-      }
-    };
-    fetchMenus();
-
     fetchInitialData();
   }, []);
 
-  // کلیک خارج از منو برای بستن
   useEffect(() => {
     const handleClickOutside = (e) => {
       // برای سرچ
@@ -166,15 +147,16 @@ const Header = () => {
       // برای منو
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowResults(false);
-        setMobileMenuOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
         setCartDropdownOpen(false);
       }
     };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
-  }, []);
+  }, [mobileMenuOpen]);
 
-  // دیباونس جست‌وجو
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearch(value);
@@ -187,6 +169,7 @@ const Header = () => {
         setShowResults(false);
         return;
       }
+
       setLoadingSearch(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
@@ -205,18 +188,16 @@ const Header = () => {
 
   const toggleCartDropdown = (e) => {
     e.stopPropagation();
-    if (!cart?.items || cart.items.length === 0) router.push("/cart");
-    else setCartDropdownOpen((prev) => !prev);
+    if (!cart?.items || cart.items.length === 0) {
+      router.push("/cart");
+      return;
+    }
+    setCartDropdownOpen((prev) => !prev);
   };
 
   return (
-
-    <header
-      className="header-fixed bg-white shadow-sm py-3 px-5 z-1000"
-      ref={menuRef}
-    >
-      <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
-
+    <header className="header-fixed bg-white shadow-sm py-3 px-3 px-sm-4 z-1000">
+      <div className="container-xxl d-flex align-items-center justify-content-between gap-3">
         {/* لوگو */}
         <a
           href="/"
@@ -241,7 +222,7 @@ const Header = () => {
           )}
         </a>
 
-        {/* همبرگر موبایل */}
+        {/* دکمه همبرگری موبایل */}
         <button
           className="hamburger-btn d-md-none border-0 bg-transparent"
           onClick={(e) => {
@@ -320,7 +301,6 @@ const Header = () => {
           </div>
         )}
 
-
         <div className="d-flex gap-2 align-items-center justify-content-end">
           {/* بخش ورود و خروج */}
           <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
@@ -334,23 +314,16 @@ const Header = () => {
                 className="position-relative ps-sm-3 header-cart-link"
                 onClick={toggleCartDropdown}
               >
-                <FaShoppingCart
-                  style={{ fontSize: "25px", color: "#8b42ab" }}
-                />
-
+                <FaShoppingCart />
                 {totalItems > 0 && (
-                  <span
-                    style={{ top: "80%" }}
-                    className="position-absolute start-0 translate-middle badge rounded-pill bg-cart"
-                  >
-                    {totalItems}
-                  </span>
+                  <span className="total-badge">{totalItems}</span>
                 )}
               </button>
 
               {cartDropdownOpen && (
-                <section className="header-cart-dropdown shadow-lg">
-                  <section className="border-bottom d-flex justify-content-between p-2">
+                <section className="header-cart-dropdown shadow-lg rounded-3">
+                  {/* هدر */}
+                  <section className="border-bottom d-flex justify-content-between p-2 align-items-center">
                     <span className="text-muted">{totalItems} کالا</span>
                     <Link
                       className="text-decoration-none text-header-cart"
@@ -360,66 +333,159 @@ const Header = () => {
                     </Link>
                   </section>
 
+                  {/* جدول آیتم‌ها */}
                   <section className="header-cart-dropdown-body m-2">
-                    {cart?.items?.map((item) => (
-                      <div
-                        key={item._id}
-                        className="cart-dropdown-item d-flex gap-2"
-                      >
-                        <Link
-                          className="position-relative"
-                          href={`/product/${item.productId}`}
-                        >
-                          <Image
-                            src={item.image || "/LOGO.jpeg"}
-                            alt={item.name}
-                            width={70}
-                            height={70}
-                          />
-                        </Link>
-                        <div className="flex-grow-1 d-flex flex-column justify-content-between">
-                          <div className="d-flex justify-content-between">
-                            <span>{item.name}</span>
-                            <FaTrash
-                              className="text-danger cursor-pointer"
-                              onClick={() => decreaseQuantity(item._id)}
-                            />
-                          </div>
-                          <span>تعداد: {item.quantity}</span>
-                        </div>
-                      </div>
+                    <table className="table table-sm align-middle mb-0">
+                      <thead className="text-muted small">
+                        <tr>
+                          <th scope="col">کالا</th>
+                          <th scope="col">قیمت</th>
+                          <th scope="col" className="text-center">
+                            حذف
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {cart?.items?.map((item) => (
+                          <tr key={item.product._id}>
+                            {/* کالا */}
+                            <td>
+                              <div className="d-flex align-items-center">
+                                <Image
+                                  src={item.product.imageUrl}
+                                  alt={item.product.name}
+                                  width={40}
+                                  height={60}
+                                  className="rounded"
+                                  style={{ objectFit: "cover" }}
+                                  priority
+                                />
+                                <span className="ms-2">
+                                  {item.product.name.length > 10
+                                    ? item.product.name.slice(0, 10) + "..."
+                                    : item.product.name}
+                                </span>
+                              </div>
+                            </td>
 
-                    ))}
+                            {/* قیمت */}
+                            <td>
+                              {item.product.price?.toLocaleString()} تومان
+                            </td>
+
+                            {/* حذف */}
+                            <td className="text-center">
+                              <FaTrash
+                                style={{ cursor: "pointer" }}
+                                onClick={() =>
+                                  decreaseQuantity(item.product._id)
+                                }
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </section>
+
+                  {/* جمع کل */}
+                  <section className="header-cart-dropdown-footer px-3 d-flex justify-content-between align-items-center p-2 fw-bold">
+                    <span>مبلغ قابل پرداخت :</span>
+                    <span>
+                      {cart.items
+                        .reduce(
+                          (total, item) =>
+                            total + (item.product.price || 0) * item.quantity,
+                          0
+                        )
+                        .toLocaleString()}{" "}
+                      تومان
+                    </span>
+                  </section>
+
+                  {/* دکمه ثبت سفارش */}
+                  <section className="cart-btn d-flex justify-content-end m-3">
+                    <Link
+                      className="bg-cart text-white text-decoration-none px-3 py-2 rounded-2"
+                      href="/cart"
+                    >
+                      ثبت سفارش
+                    </Link>
                   </section>
                 </section>
               )}
             </section>
           )}
         </div>
-
-        {/* منو دسکتاپ */}
-        <nav className="d-none d-md-flex gap-3">
-          {loadingMenus ? (
-            <span>در حال بارگذاری منو...</span>
-          ) : (
-            <MenuList menus={menus} />
-          )}
-        </nav>
-
-        {/* منو موبایل */}
-        {mobileMenuOpen && (
-          <div className="mobile-menu position-absolute top-100 start-0 bg-white shadow p-3 w-100">
-            {loadingMenus ? (
-              <span>در حال بارگذاری منو...</span>
-            ) : (
-              <MenuList
-                menus={menus}
-                onItemClick={() => setMobileMenuOpen(false)}
-              />
-            )}
-          </div>
-        )}
       </div>
+
+      {/* منوی اصلی */}
+      <nav className="d-none d-md-flex gap-4 justify-content-start text-muted position-relative mt-4">
+        {loadingMenus ? (
+          <span className="text-muted">در حال بارگذاری...</span>
+        ) : menus.length > 0 ? (
+          menus.map((menu) => (
+            <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+          ))
+        ) : (
+          <span className="text-muted">منویی یافت نشد</span>
+        )}
+      </nav>
+
+      {/* منوی موبایل */}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="overlay"
+            onClick={() => setMobileMenuOpen(false)}
+          ></div>
+
+          <nav
+            className={`mobile-menu ${
+              mobileMenuOpen ? "open" : ""
+            } d-md-none pt-5`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* لوگو */}
+            <a href="/">
+              {setting?.logo ? (
+                <Image
+                  src={setting.logo}
+                  alt="Logo"
+                  width={60}
+                  height={60}
+                  priority
+                />
+              ) : (
+                <Image
+                  src="/LOGO.jpeg"
+                  alt="Default Logo"
+                  width={60}
+                  height={60}
+                  priority
+                />
+              )}
+            </a>
+
+            <div className="mt-5">
+              {loadingMenus ? (
+                <span className="text-muted">در حال بارگذاری...</span>
+              ) : menus.length > 0 ? (
+                menus.map((menu) => (
+                  <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+                ))
+              ) : (
+                <span className="text-muted">منویی یافت نشد</span>
+              )}
+            </div>
+
+            <div className="d-flex gap-2 align-items-center justify-content-center mt-5">
+              <RoleBasedDashboardLink />
+              <LogoutButton />
+            </div>
+          </nav>
+        </>
+      )}
     </header>
   );
 };

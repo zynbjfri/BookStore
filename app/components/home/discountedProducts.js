@@ -47,12 +47,7 @@ const DiscountedProducts = () => {
       });
     }
   };
-
-
-  if (loading) return <div className="status-message">در حال بارگذاری محصولات تخفیف‌دار...</div>;
   if (error) return <div className="status-message">خطا در بارگذاری محصولات تخفیف‌دار</div>;
-
-
   return (
     <section className="mb-3">
       <section className="container-xxl">

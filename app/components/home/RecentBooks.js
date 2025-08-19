@@ -46,7 +46,6 @@ const RecentBooks = () => {
     }
   };
 
-  if (loading) return <div className="status-message">در حال بارگذاری کتاب‌ها...</div>;
   if (error) return <div className="status-message">خطا در بارگذاری کتاب‌ها</div>;
 
   return (
