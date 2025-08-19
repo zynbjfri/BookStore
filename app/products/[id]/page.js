@@ -5,6 +5,7 @@ import ProductComments from "@/app/components/home/ProductComment";
 import Breadcrumb from "@/app/components/home/Breadcrumb";
 import React from "react";
 import Image from "next/image";
+import ProductCartInfo from "@/app/components/home/ProductCartInfo";
 
 async function getProductData(id) {
   try {
@@ -75,8 +76,6 @@ const SingleProduct = async ({ params, name }) => {
           {/* قیمت و دکمه افزودن به سبد */}
           <section className="col-12 col-lg-4">
             <ProductCartInfo product={product} />
-            <section className="bg-light-subtle rounded-4 cart-total-price p-3">
-          </section>
         </section>
 
         {/* توضیحات */}
