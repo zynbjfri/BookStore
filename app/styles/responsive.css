@@ -42,7 +42,7 @@
 /* =========================================================
      Media Query: max-width 768px
      ========================================================= */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .sidebar {
     position: fixed;
     right: -100%;
@@ -68,11 +68,11 @@
 
   .banner {
     height: 200px;
-    margin-top: 130px;
+    margin-top: 70px;
   }
 
   .header-fixed {
-    height: 130px;
+    height: 70px;
   }
   .product-details-name {
     font-size: 1.1rem;
@@ -91,6 +91,22 @@
     background: rgba(0, 0, 0, 0.5);
     z-index: 1040;
   }
+
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    left: -350px; /* منو خارج از صفحه */
+    width: 350px;
+    height: 100%;
+    background-color: white;
+    transition: left 0.3s ease;
+    z-index: 1050;
+  }
+
+  .mobile-menu.open {
+    left: 0; /* منو داخل صفحه */
+  }
+
   .header-fixed .d-flex.align-items-center.gap-2 {
     justify-content: flex-end;
   }
@@ -267,9 +283,18 @@
   .header-fixed {
     height: 70px;
   }
+
+  .mobile-menu {
+    left: -300px; /* منو خارج از صفحه */
+    width: 300px;
+  }
+
   .search-input {
     padding: 0.5rem 2.5rem 0.5rem 0.75rem;
     font-size: 0.8rem;
+  }
+  .header-cart {
+    border-right: none;
   }
   .content-header-title span {
     font-size: 0.65rem;
@@ -381,6 +406,11 @@
     font-size: 18px;
     flex-shrink: 0;
   }
+
+  .mobile-menu {
+    left: -250px; /* منو خارج از صفحه */
+    width: 250px;
+  }
   .search-wrapper {
     flex-grow: 1;
     max-width: calc(100% - 40px);
@@ -399,7 +429,7 @@
   .search-input {
     width: 100%;
     font-size: 12px;
-    padding: 6px 8px;
+    padding: 6px 28px 6px 8px;
   }
   .search-icon {
     right: 4px;
