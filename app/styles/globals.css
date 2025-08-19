@@ -99,7 +99,7 @@ html {
   color: var(--text-color);
   height: 100vh;
   flex-shrink: 0;
-  border-top-left-radius:4rem;
+  border-top-left-radius: 4rem;
   padding-top: 2rem;
   box-sizing: border-box;
   transition: all 0.3s ease;
@@ -1648,12 +1648,11 @@ header {
   margin-top: 150px;
 }
 
-
 /*product filter and sort*/
 
 .header-text {
   color: #8a4194;
-  
+}
 .product-wrapper {
   background-color: #fff;
   padding: 1rem;
