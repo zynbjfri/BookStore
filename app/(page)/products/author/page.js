@@ -42,7 +42,7 @@ const ProductsByAuthor = () => {
 
   return (
     <ProductPageWrapper>
-      <section className=" content-wrapper">
+      <section >
         <section className="container-xxl">
           <section className="row">
             <section className="col">

@@ -42,11 +42,11 @@ const ProductsByTag = () => {
 
   return (
     <ProductPageWrapper>
-      <section className="content-wrapper">
+        <section >
         <section className="container-xxl">
           <section className="row">
             <section className="col">
-              <section className="books-container">
+              <section className="content-wrapper p-3">
                 <section className="books-header">
                   <h5 className="content-header-title">
                     محصولات با برچسب:{" "}

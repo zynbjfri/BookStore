@@ -14,22 +14,24 @@ const discountedBooks = async () => {
 
   return (
     <ProductPageWrapper>
-      <section className=" content-wrapper">
+      <section>
         <section className="books-container">
-          <section className="books-header">
-            <h2 className="content-header-title">
-              <p>کتاب‌های تخفیف‌دار</p>
-            </h2>
-            <Link href="/" className="viwe">
-              <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
-            </Link>
-          </section>
-          <section className="books-grid">
-            {sorted.map((book) => (
-              <div className="col" key={book._id}>
-                <ProductCard product={book} />
-              </div>
-            ))}
+          <section className="content-wrapper p-3">
+            <section className="books-header">
+              <h2 className="content-header-title">
+                <p>کتاب‌های تخفیف‌دار</p>
+              </h2>
+              <Link href="/" className="viwe">
+                <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
+              </Link>
+            </section>
+            <section className="books-grid">
+              {sorted.map((book) => (
+                <div className="col" key={book._id}>
+                  <ProductCard product={book} />
+                </div>
+              ))}
+            </section>
           </section>
         </section>
       </section>
