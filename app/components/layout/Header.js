@@ -56,7 +56,7 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
-      e.stopPropagation(); // جلوگیری از نشت رویداد
+      e.stopPropagation();
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
@@ -263,7 +263,8 @@ const Header = () => {
                       key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.label);
+                        setSearch(""); // خالی کردن سرچ باکس
+                        setResults([]); // پاک کردن نتایج
                         setShowResults(false);
 
                         if (item.type === "tag") {
