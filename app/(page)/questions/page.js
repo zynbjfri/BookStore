@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Modal, Button, Form, Accordion } from "react-bootstrap";
+import { Modal, Form, Accordion } from "react-bootstrap";
 import { useNotification } from "@/app/context/NotificationContext";
 
 export default function FAQ() {
@@ -9,9 +9,9 @@ export default function FAQ() {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ question: "" });
-  const [showSuccessModal, setShowSuccessModal] = useState(false); // برای پیام موفقیت
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  const { setHasNewQuestion } = useNotification();
+ const { setHasNewQuestion, addNotification } = useNotification();
 
   const [lastQuestionId, setLastQuestionId] = useState(() => {
     if (typeof window !== "undefined") {
@@ -26,12 +26,17 @@ export default function FAQ() {
       const res = await fetch("/api/questions");
       if (!res.ok) throw new Error("خطا در دریافت سوالات");
       const data = await res.json();
-
-      setQuestions(data.slice(0, 10));
-
-      if (data.length > 0) {
-        const newestId = data[0]._id;
-
+  
+      // فقط سوالات فعال و دارای پاسخ
+      const answeredQuestions = data.filter(
+        (q) => q.isActive && q.answer && q.answer.trim() !== ""
+      );
+  
+      setQuestions(answeredQuestions.slice(0, 10));
+  
+      if (answeredQuestions.length > 0) {
+        const newestId = answeredQuestions[0]._id;
+  
         if (!lastQuestionId) {
           setLastQuestionId(newestId);
           localStorage.setItem("lastQuestionId", newestId);
@@ -49,7 +54,7 @@ export default function FAQ() {
     }
     setLoading(false);
   };
-
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -70,15 +75,9 @@ export default function FAQ() {
       setShowModal(false);
       setFormData({ question: "" });
 
-      setHasNewQuestion(true);
-      localStorage.setItem("hasNewQuestion", "true");
-
+      addNotification(`سوال جدید: ${formData.question.trim()}`);
       await fetchQuestions();
-
-      // نمایش مدال موفقیت
       setShowSuccessModal(true);
-
-      // بعد 3 ثانیه خودکار بسته شود
       setTimeout(() => setShowSuccessModal(false), 3000);
     } catch (error) {
       alert(error.message);
