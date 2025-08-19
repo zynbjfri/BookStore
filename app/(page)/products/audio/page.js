@@ -7,8 +7,6 @@ import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 
 const AudioBooks = async () => {
   const data = await getAudioBooks();
-
-  // فیلتر فقط فایل‌های صوتی (mp3 یا wav)
   const filtered = data.filter(
     (item) => item.fileType === "mp3" || item.fileType === "wav"
   );

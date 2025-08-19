@@ -44,7 +44,7 @@ const ProductsByAuthor = () => {
 
   return (
     <ProductPageWrapper>
-      <section >
+      <section>
         <section className="container-xxl">
           <section className="row">
             <section className="col">
@@ -61,9 +61,7 @@ const ProductsByAuthor = () => {
                   </Link>
                 </section>
 
-                {loading ? (
-                  <p>در حال بارگذاری...</p>
-                ) : products.length === 0 ? (
+                {products.length === 0 ? (
                   <p>هیچ محصولی از این نویسنده یافت نشد.</p>
                 ) : (
                   <section className="books-grid">
