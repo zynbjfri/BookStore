@@ -2,7 +2,14 @@
 import Link from "next/link";
 import React from "react";
 import { Nav } from "react-bootstrap";
-import { FaChartPie, FaKey, FaUser, FaEnvelopeOpenText ,FaClipboardList} from "react-icons/fa";
+import {
+  FaChartPie,
+  FaKey,
+  FaUser,
+  FaEnvelopeOpenText,
+  FaClipboardList,
+  FaWallet,
+} from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/app/context/SidebarContext";
@@ -70,7 +77,7 @@ const Sidebar = () => {
           >
             <FaEnvelopeOpenText />
             <span className="menu-label">تیکت ها</span>
-           </Link>
+          </Link>
         </Nav>
         <Nav className="flex-column">
           <Link
@@ -80,15 +87,14 @@ const Sidebar = () => {
             <FaClipboardList />
             <span className="menu-label">لیست سفارشات</span>
           </Link>
-
         </Nav>
         <Nav className="flex-column">
           <Link
-            href="/user/ticket"
-            className={isActive("/user/ticket") ? "active-link" : ""}
+            href="/user/wallet"
+            className={isActive("/user/wallet") ? "active-link" : ""}
           >
-            <FaEnvelopeOpenText />
-            <span className="menu-label">تیکت ها</span>
+            <FaWallet />
+            <span className="menu-label">کیف پول من</span>
           </Link>
         </Nav>
       </aside>

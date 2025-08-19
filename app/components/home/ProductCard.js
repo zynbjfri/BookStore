@@ -1,78 +1,99 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
+import { useCart } from "@/app/context/CartContext";
 
 const ProductCard = ({ product }) => {
+  const { addToCart } = useCart();
+  const [localError, setLocalError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
   const hasDiscount =
     typeof product.discountedPrice === "number" &&
     product.discountedPrice > 0 &&
     product.discountedPrice < product.price;
 
-  const finalPrice = hasDiscount
-    ? product.price - product.discountedPrice
-    : product.price;
+  const finalPrice = hasDiscount ? product.discountedPrice : product.price;
+
+  const handleAddToCart = async (productId) => {
+    setLocalError(null);
+    setLoading(true);
+    try {
+      await addToCart(productId, 1);
+    } catch (err) {
+      setLocalError("افزودن به سبد خرید با خطا مواجه شد");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section className="item">
       <section className="lazyload-item-wrapper">
         <section className="product">
           <Link className="product-link" href={`/products/${product._id}`}>
-            <section className="product-image" style={{ position: "relative" }}>
+            <section className="product-image relative">
               <Image
                 src={product.imageUrl}
-                alt={product.name}
+                alt={product.name || "محصول"}
                 width={200}
                 height={250}
               />
 
               {(product.fileType === "mp3" || product.fileType === "wav") && (
-                <FaHeadphones className="audio-icon" title="محصول صوتی" />
+                <FaHeadphones
+                  className="audio-icon"
+                  title="محصول صوتی"
+                  aria-label="محصول صوتی"
+                />
               )}
             </section>
 
-            <section className="mt-3 ms-3">
+            <section className="mt-3">
               <h6 className="product-name">
                 {product.name.length > 25
                   ? product.name.slice(0, 25) + "..."
                   : product.name}
               </h6>
-              <p className="product-author">
-                <FaUser className="me-1"title="نویسنده" />
+              <p className="product-author flex items-center gap-1">
+                <FaUser title="نویسنده" aria-label="نویسنده" />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
 
-            <section
-              className="product-price-wrapper"
-              style={{ display: "flex", alignItems: "center", gap: "10px" }}
-            >
+            <section className="product-price-wrapper flex items-center gap-2 mt-1">
               {hasDiscount ? (
                 <>
-                  <section className="product-price old-price">
+                  <span className="product-price old-price line-through text-gray-500">
                     {product.price.toLocaleString()} تومان
-                  </section>
-                  <section className="product-price discounted-price">
+                  </span>
+                  <span className="product-price discounted-price font-bold text-red-600">
                     {finalPrice.toLocaleString()} تومان
-                  </section>
+                  </span>
                 </>
               ) : (
-                <section className="product-price">
+                <span className="product-price font-bold">
                   {product.price.toLocaleString()} تومان
-                </section>
+                </span>
               )}
             </section>
           </Link>
 
-          <a
-            href="#"
-            data-bs-toggle="tooltip"
-            data-bs-placement="left"
+          {/* دکمه افزودن به سبد خرید */}
+          <button
+            onClick={() => handleAddToCart(product._id)}
+            disabled={loading}
+            className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
             title="افزودن به سبد خرید"
-            className="add-to-cart-btn"
+            aria-label="افزودن به سبد خرید"
           >
-            <FaCartPlus />
-          </a>
+            {loading ? "در حال افزودن..." : <FaCartPlus />}
+          </button>
+
+          {/* نمایش خطا (اختیاری) */}
+          {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>
     </section>

@@ -5,6 +5,8 @@ import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { FaCartPlus } from "react-icons/fa";
+import { useCart } from "@/app/context/CartContext";
 
 const PrevArrow = ({ onClick }) => (
   <button
@@ -54,6 +56,8 @@ const RelatedProducts = ({ categoryId }) => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { addToCart } = useCart();
+  const [localError, setLocalError] = useState(null);
 
   useEffect(() => {
     if (!categoryId) return;
@@ -78,6 +82,16 @@ const RelatedProducts = ({ categoryId }) => {
 
     fetchRelatedProducts();
   }, [categoryId]);
+
+  // ✅ تابع افزودن به سبد خرید
+  const handleAddToCart = async (productId) => {
+    setLocalError(null);
+    try {
+      await addToCart(productId, 1);
+    } catch (err) {
+      setLocalError("افزودن به سبد خرید با خطا مواجه شد");
+    }
+  };
 
   if (loading) return <p>در حال بارگذاری...</p>;
   if (error) return <p>{error}</p>;
@@ -128,15 +142,31 @@ const RelatedProducts = ({ categoryId }) => {
                         <section>
                           <h6 className="product-name">{product.name}</h6>
                         </section>
-                        <section className="text-author">
-                          <span>{product.author}</span>
+                        <section
+                          className="text-author"
+                          style={{ minHeight: "20px" }}
+                        >
+                          <span>{product.author || "\u00A0"}</span>{" "}
+                          {/* \u00A0 فاصله غیرقابل‌شکست */}
                         </section>
-                        <section className="product-price text-productPrice  mt-2">
+                        <section
+                          className="product-price text-productPrice mt-2"
+                          style={{ minHeight: "20px" }}
+                        >
                           {typeof product.price === "number"
                             ? product.price.toLocaleString() + " تومان"
-                            : "قیمت نامشخص"}
+                            : "\u00A0"}
                         </section>
                       </Link>
+                      <a
+                        onClick={() => handleAddToCart(product._id)}
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="left"
+                        title="افزودن به سبد خرید"
+                        className="add-to-cart-btn mt-2"
+                      >
+                        <FaCartPlus />
+                      </a>
                     </section>
                   </section>
                 ))}

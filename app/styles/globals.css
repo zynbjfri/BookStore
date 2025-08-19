@@ -73,13 +73,10 @@
 body,
 html {
   font-family: Vazirmatn, sans-serif !important;
-  height: 100%;
   margin: 0;
   padding: 0;
 }
-.vh-100 {
-  min-height: 110vh;
-}
+
 :root {
   --primary-bg: #ffffff;
   --sidebar-bg: #1c1528;
@@ -93,37 +90,46 @@ html {
 .sidebar-wrapper {
   background-color: #e5dff4;
   transition: all 0.3s ease;
+  height: 100vh;
+  overflow-x: hidden;
 }
 
 .sidebar {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
-  width: 240px;
   height: 100vh;
   flex-shrink: 0;
-  border-top-left-radius: 2rem;
+  border-top-left-radius:4rem;
   padding-top: 2rem;
   box-sizing: border-box;
-  overflow-y: auto;
   transition: all 0.3s ease;
   z-index: 1001;
   position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .layout-wrapper {
   width: 100%;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .main-content {
   flex-grow: 1;
   overflow-x: hidden;
 }
+.admin-container {
+  min-height: 100vh;
+  padding: 1rem;
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
 
 .sidebar a {
   color: var(--text-color);
   display: flex;
   align-items: center;
-  padding: 6px 24px;
+  padding: 6px 24px 6px 40px;
   text-decoration: none;
   transition: 0.3s;
   border-radius: 0 20px 20px 0;
@@ -192,11 +198,9 @@ html {
 .admin-profile {
   padding: 0.5rem 1rem;
 }
-.sidebar.mini .admin-profile {
-  padding: 0.5rem 0.5rem;
-}
-.sidebar.mini .admin-profile h6 {
+.sidebar.mini .admin-name {
   font-size: 0.7rem;
+  padding: 0.5rem 0.5rem;
 }
 .admin-avatar {
   width: 80px;
@@ -220,8 +224,7 @@ html {
 }
 
 .sidebar.mini .admin-role {
-  padding: 4px 8px;
-  font-size: 0.7rem;
+  display: none;
 }
 .btn-custom-add {
   background-color: #270a4c;
@@ -332,7 +335,8 @@ tr {
   text-align: center;
   vertical-align: middle;
 }
-body.dark-mode {
+
+body.dark-mode .admin-container.dark-mode {
   --primary-bg: #121212;
   --text-color: #e0e0e0;
   --sidebar-bg: #1e1e2f;
@@ -343,64 +347,68 @@ body.dark-mode {
   --card-text: #ffffff;
 }
 
+body.dark-mode .admin-container.dark-mode .card h4,
+.admin-container.dark-mode .card h6,
+.admin-container.dark-mode .admin-card h4,
+.admin-container.dark-mode .admin-card h6 {
+  color: black !important;
+}
+
 /* بدنه صفحه و بک‌گراند کلی */
-body.dark-mode {
+body.dark-mode .admin-container.dark-mode {
   background-color: var(--primary-bg) !important;
   color: var(--text-color);
 }
 
 /* کارت‌ها */
-body.dark-mode .card {
+body.dark-mode .card .admin-container.dark-mode {
   background-color: var(--card-bg);
   color: var(--card-text);
   border: 1px solid #444;
 }
 
 /* سایدبار */
-body.dark-mode .sidebar {
+body.dark-mode .sidebar .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
 }
 
-body.dark-mode .sidebar a {
+body.dark-mode .sidebar .admin-container.dark-mode a {
   color: var(--text-color);
 }
 
-body.dark-mode .sidebar a.active-link {
+body.dark-mode .sidebar .admin-container.dark-mode a.active-link {
   color: var(--active-color);
 }
-body.dark-mode .sidebar-wrapper {
+body.dark-mode .sidebar-wrapper .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
 }
 
-body.dark-mode .custom-table {
+body.dark-mode .custom-table .admin-container.dark-mode {
   background-color: var(--card-bg);
   color: var(--text-color);
   border: 1px solid #444;
 }
 
-body.dark-mode .custom-table th {
+body.dark-mode .custom-table .admin-container.dark-mode th {
   background-color: #2c2c3e;
   color: var(--active-color);
   border-bottom: 1px solid #555;
 }
 
-body.dark-mode .custom-table td {
+body.dark-mode .custom-table .admin-container.dark-mode td {
   border-bottom: 1px solid #333;
 }
 
-body.dark-mode .custom-table tr:hover {
+body.dark-mode .custom-table .admin-container.dark-mode tr:hover {
   background-color: var(--hover-bg);
   color: var(--text-color);
 }
-
-/* هدر */
-
-body.dark-mode .dashboard-header {
+body.dark-mode .dashboard-header .admin-container.dark-mode {
   background-color: var(--sidebar-bg);
   color: var(--text-color);
 }
-body.dark-mode .dashboard-header a {
+body.dark-mode .dashboard-header .admin-container.dark-mode a {
   color: var(--text-color);
 }
 
@@ -423,6 +431,8 @@ input[type="number"]::-webkit-outer-spin-button {
     background-color: var(--sidebar-bg);
     transition: right 0.3s ease;
     z-index: 1001;
+    height: 100vh;
+    overflow-y: auto;
   }
 
   .sidebar.sidebar-open {
@@ -515,6 +525,59 @@ input[type="number"]::-webkit-outer-spin-button {
   height: 350px;
   margin-top: 150px;
 }
+.admin-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem; /* فاصله بین کارت‌ها */
+  margin: 2rem 0;
+}
+
+/* کارت‌ها */
+.admin-card {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  flex: 1 1 250px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.admin-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* تیتر کارت */
+.admin-card-title {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* عدد کارت */
+.admin-card-count {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+.admin-card-title,
+.admin-card-count {
+  display: inline-block;
+  max-width: 100%;
+  font-size: calc(1rem); /* شروع فونت */
+}
 /* کانتینر اصلی */
 .content-wrapper {
   background-color: #fff;
@@ -534,13 +597,16 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .content-header-title {
+<<<<<<< HEAD
   color: #71347b;
+=======
+>>>>>>> origin/main
   font-size: 1.1rem;
   font-weight: 500;
 }
 
 .custom-name-query {
-  font-size: 0.9rem !important;
+  font-size: 0.75rem !important;
   color: black !important;
 }
 
@@ -725,8 +791,8 @@ input[type="number"]::-webkit-outer-spin-button {
   gap: 0.25rem;
 }
 .input-purple:focus {
-  border-color: #7b2cbf !important; /* بنفش */
-  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important; /* افکت بنفش */
+  border-color: #7b2cbf !important;
+  box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.25) !important;
 }
 .search-wrapper {
   position: relative;
@@ -736,7 +802,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .search-input {
   width: 100%;
-  padding: 8px 40px 8px 12px; /* فضای کافی برای آیکون سمت راست */
+  padding: 8px 40px 8px 12px;
   font-size: 16px;
   border-radius: 20px;
   border: 1px solid #ccc;
@@ -745,7 +811,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .search-input:focus {
-  border-color: #7b3fe4; /* رنگ دلخواه برای حالت فوکوس */
+  border-color: #7b3fe4;
   box-shadow: 0 0 5px #7b3fe4aa;
 }
 
@@ -796,11 +862,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-image {
   width: 200px;
   height: 250px;
-  position: relative; /* برای next/image ضروری */
+  position: relative;
   overflow: hidden;
-  border-radius: 8px; /* اختیاری */
-  background-color: #f9f9f9; /* اختیاری */
-  margin: 0 auto; /* این باعث میشه کل کادر وسط صفحه بشه */
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin: 0 auto;
 }
 /* به عکس داخل next/image بگو */
 .product-image :global(img) {
@@ -814,13 +880,13 @@ button:hover .icon-wrapper {
 }
 .link-style {
   text-decoration: none;
-  color: #000; /* text-black */
-  font-size: 0.75rem;
+  color: #000;
+
   transition: color 0.2s ease;
 }
 
 .link-style:hover {
-  color: #9ca3af; /* hover:text-gray-400 */
+  color: #9ca3af;
 }
 .category-button {
   width: 100px;
@@ -863,7 +929,7 @@ button:hover .icon-wrapper {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(239, 214, 238, 0.3); /* طوسی خیلی کمرنگ */
+  background: rgba(239, 214, 238, 0.3);
   border: none;
   font-size: 1.8rem;
   color: #785c81;
@@ -896,8 +962,6 @@ button:hover .icon-wrapper {
 .books-scroll::-webkit-scrollbar {
   display: none;
 }
-
-/* user panel */
 
 .orders-container {
   padding: 20px;
@@ -1000,11 +1064,10 @@ button:hover .icon-wrapper {
 .download-btn:hover {
   background: var(--hover-bg);
 }
-header .padding {
+header {
   padding-top: 0.01px;
 }
 
-/* global.css یا فایل CSS اصلی */
 .header-fixed {
   position: fixed;
   top: 0;
@@ -1012,7 +1075,7 @@ header .padding {
   right: 0;
   width: 100%;
   height: 150px;
-  z-index: 2000; /* بالاتر از سایدبار و بقیه */
+  z-index: 2000;
   background: var(--primary-bg, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -1034,24 +1097,21 @@ header .padding {
   pointer-events: none;
 }
 
-/* برای هدرها */
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
   cursor: pointer;
-  box-shadow: none !important; /* حذف سایه آبی */
+  box-shadow: none !important;
 }
 
-/* وقتی هاور می‌کنی روی هدر */
 .accordion-purple-border .accordion-header:hover {
-  background-color: #d8b8ff; /* بنفش کمرنگ */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #d8b8ff;
+  box-shadow: none !important;
 }
 
-/* وقتی باز هست (expanded) */
 .accordion-purple-border .accordion-button:not(.collapsed) {
-  background-color: #c7a3ff !important; /* رنگ بنفش کمرنگ به جای آبی */
-  color: #4b0082; /* رنگ متن بنفش تیره */
-  box-shadow: none !important; /* حذف سایه آبی */
+  background-color: #c7a3ff !important;
+  color: #4b0082;
+  box-shadow: none !important;
 }
 
 .accordion-purple-border .accordion-button:focus {
@@ -1086,6 +1146,84 @@ header .padding {
   cursor: pointer;
   display: inline-block;
   user-select: none;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-dropdown {
+  width: 220px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 999;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.notification-item-title {
+  flex-grow: 1;
+  max-width: 200px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+
+.notification-item-close {
+  font-size: 8px;
+  padding: 0;
+  text-decoration: none;
+  color: #dc3545;
+  background: none;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+}
+.notification-empty {
+  padding: 0.25rem;
+  text-align: center;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.notification-link {
+  display: block;
+  text-align: center;
+  padding: 0.25rem;
+  margin-top: 0.25rem;
+  background-color: #f8f9fa;
+  font-size: 8px;
+  text-decoration: none;
 }
 
 .notification-dot {
@@ -1129,6 +1267,7 @@ header .padding {
 .notification-popup.new-question .question-icon {
   color: purple;
 }
+
 .hamburger-btn {
   padding: 0;
   cursor: pointer;
@@ -1194,8 +1333,8 @@ header .padding {
 }
 
 .mobile-menu {
-  background: white; /* یا هر رنگی که میخوای */
-  width: max-content; /* فقط به اندازه آیتم‌ها */
+  background: white;
+  width: max-content;
   min-width: 250px;
   position: fixed;
   top: 0px;
@@ -1240,9 +1379,7 @@ header .padding {
   color: #6c757d;
 }
 .footer-column {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  min-width: 150px;
 }
 .footer-text-block {
   min-width: 150px;
@@ -1277,13 +1414,13 @@ header .padding {
 .footer-top {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1.5rem;
+  justify-content: center;
+  gap: 2rem;
 }
 
 .footer-description {
   flex: 1 1 300px;
-  text-align: right;
+  text-align: justify;
 }
 
 .footer-links {
@@ -1316,6 +1453,15 @@ header .padding {
   color: #111827;
 }
 
+<<<<<<< HEAD
+=======
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+>>>>>>> origin/main
 .footer-social-icons {
   display: flex;
   align-items: center;
@@ -1388,9 +1534,161 @@ header .padding {
   height: 100%;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
+<<<<<<< HEAD
 .status-message {
   font-size: 0.875rem; /* همون 14px */
   color: #555; /* خاکستری ملایم */
   text-align: center;
   margin-top: 1rem;
 }
+=======
+
+/*singleProduct*/
+
+.img-product-wrapper {
+  display: flex;
+  align-items: center;
+  margin-right: 7px;
+  border: none !important;
+}
+
+.bg-singleProduct {
+  background-color: #f3f3f7;
+  margin-top: 150px;
+}
+
+.text-description {
+  font-size: 1rem;
+  line-height: 40px;
+  color: #575757;
+  text-align: justify;
+  padding: 12px;
+}
+.product-details-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #222;
+  line-height: 1.6;
+}
+
+.product-image-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.product-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(5deg, #7b7979, hsla(0, 5%, 81%, 0));
+  opacity: 0.4; /* فقط کمی Overlay روی عکس */
+}
+
+.productDetail {
+  line-height: 30px;
+  font-size: 18px;
+}
+
+.text-productDetail {
+  color: #64258e;
+  margin-right: 10px;
+}
+
+.img-relatedProducts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.text-author {
+  color: #595858;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: right;
+  line-height: 20px;
+  margin-bottom: 30px;
+}
+
+.text-productPrice {
+  line-height: 24px;
+  margin-right: 100px;
+}
+
+.few-comments .slick-track {
+  display: flex !important;
+  justify-content: flex-start !important;
+}
+
+.few-comments .slick-slide {
+  max-width: 25% !important;
+}
+
+.slick-slide {
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.slick-track {
+  display: flex !important;
+}
+
+.slick-slide {
+  height: inherit !important;
+}
+
+.slick-slide > div {
+  height: 100%;
+}
+
+.comment-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow-wrap: break-word;
+}
+
+.breadcrumb {
+  font-size: 1rem;
+  margin-top: 5px;
+  margin-right: 30px;
+}
+
+.BtnModalComment {
+  z-index: 2;
+  margin-top: 30px;
+  background-color: #64258e;
+  border: none;
+  padding: 10px 25px;
+  color: white;
+  font-size: 18px;
+  border-radius: 5px;
+  margin-right: 10px;
+}
+
+.showModal {
+  margin-top: 150px;
+}
+
+.header-text {
+  color: #8a4194;
+}
+
+.product-wrapper {
+  background-color: #fff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: row;
+}
+.force-hover {
+  background-color: #f1f5f9 !important;
+  transition: background-color 0.5s ease-in-out;
+}
+>>>>>>> origin/main

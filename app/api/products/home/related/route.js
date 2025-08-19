@@ -6,45 +6,31 @@ import { NextResponse } from "next/server";
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
   const categoryId = searchParams.get("categoryId");
+  const productId = searchParams.get("productId"); // اضافه کردن شناسه محصول جاری
 
   await connectToDatabase();
 
   try {
     let query = {};
 
-    console.log("📌 categoryId from query:", categoryId);
-
-    if (categoryId) {
-      // اطمینان از اینکه categoryId به ObjectId تبدیل میشه
+    if (categoryId && mongoose.Types.ObjectId.isValid(categoryId)) {
       query.category = new mongoose.Types.ObjectId(categoryId);
     }
-    console.log("🛠 Final Query:", query);
 
-    const relatedProducts = await Product.find(query, null, {
-      strictPopulate: false,
-    })
-      .limit(8)
-      .populate("bookId", "author")
-      .select("name price imageUrl bookId");
-
-    console.log("📦 Found Products:", relatedProducts);
-
-    // اگر محصول مرتبطی پیدا نشد، آرایه خالی برگردونیم، نه خطا
-    if (!relatedProducts.length) {
-      return NextResponse.json([]);
+    // حذف محصول جاری از نتایج
+    if (productId && mongoose.Types.ObjectId.isValid(productId)) {
+      query._id = { $ne: new mongoose.Types.ObjectId(productId) };
     }
 
-    // اضافه کردن نام نویسنده به خروجی
-    const productsWithAuthor = relatedProducts.map((p) => ({
-      ...p.toObject(),
-      author: p.bookId?.author || "نامشخص",
-    }));
+    const relatedProducts = await Product.find(query)
+      .limit(8)
+      .select("name price imageUrl author");
 
-    return NextResponse.json(productsWithAuthor);
+    return NextResponse.json(relatedProducts);
   } catch (error) {
     console.error("API Error:", error);
     return NextResponse.json(
-      { error: "خطا در دریافت محصولات مرتبط" },
+      { error: "خطا در دریافت محصولات" },
       { status: 500 }
     );
   }

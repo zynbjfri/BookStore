@@ -4,6 +4,15 @@
 @media (min-width: 992px) {
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+<<<<<<< HEAD
+=======
+  }
+  .admin-row {
+    justify-content: start; /* وسط یا چپ چین */
+  }
+  .admin-card {
+    font-size: 1rem;
+>>>>>>> origin/main
   }
 }
 /* =========================================================
@@ -13,12 +22,26 @@
   .banner {
     height: 200px;
   }
+<<<<<<< HEAD
+=======
+  .admin-row {
+    grid-template-columns: 1fr; /* یک ستون */
+    justify-items: center;
+  }
+>>>>>>> origin/main
 
   .social-section {
     display: none !important;
   }
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+
+  .admin-card {
+    font-size: 1rem;
+  }
+  .footer-links {
+    gap: 1.5rem;
   }
 }
 
@@ -35,7 +58,13 @@
     transition: right 0.3s ease;
     z-index: 1001;
   }
-
+  .admin-row {
+    flex-direction: column;
+    align-items: center;
+  }
+  .admin-card {
+    width: 90%;
+  }
   .sidebar.sidebar-open {
     right: 0;
   }
@@ -51,18 +80,36 @@
   .header-fixed {
     height: 130px;
   }
-
+  .product-details-name {
+    font-size: 1.1rem;
+  }
   .custom-name-query {
     font-size: 0.85rem;
   }
 
+  /* تنظیم هدر */
   .overlay {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.5);
     z-index: 1040;
+  }
+  .header-fixed .d-flex.align-items-center.gap-2 {
+    justify-content: flex-end;
+  }
+
+  footer section.d-flex.justify-content-between.flex-wrap {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .admin-card {
+    flex: 1 1 90%;
+    max-width: 90%;
   }
 
   .header-auth-buttons {
@@ -198,12 +245,22 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
+  .bg-singleProduct {
+    margin-top: 135px !important;
+  }
 }
 
 /* =========================================================
      Media Query: max-width 576px
      ========================================================= */
 @media (max-width: 576px) {
+  .admin-card {
+    flex: 1 1 90%;
+    max-width: 90%;
+  }
+  .product-details-name {
+    font-size: 1rem;
+  }
   .categories-list {
     display: none !important;
   }
@@ -216,14 +273,33 @@
   .header-fixed {
     height: 70px;
   }
+<<<<<<< HEAD
+=======
+  .search-input {
+    padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .content-header-title span {
+    font-size: 0.65rem;
+  }
+  .admin-card {
+    width: 90%;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+  }
+>>>>>>> origin/main
 
   .search-input {
     padding: 0.5rem 2.5rem 0.5rem 0.75rem;
     font-size: 0.8rem;
   }
+<<<<<<< HEAD
   .content-header-title {
     font-size: 0.75rem;
   }
+=======
+
+>>>>>>> origin/main
   .custom-name-query {
     font-size: 0.65rem !important;
   }
@@ -236,6 +312,16 @@
   .content-wrapper {
     padding-top: 100px !important;
   }
+<<<<<<< HEAD
+=======
+  .bg-singleProduct {
+    margin-top: 70px !important;
+  }
+  .view {
+    font-size: 0.65rem;
+  }
+
+>>>>>>> origin/main
   .footer-column-item,
   .footer-social-title {
     font-size: 0.8rem;
@@ -246,12 +332,18 @@
   .admin-header {
     gap: 10px;
   }
+<<<<<<< HEAD
   .admin-header-title {
     font-size: 0.8rem;
+=======
+
+  .admin-header h4 {
+    font-size: 1rem;
+>>>>>>> origin/main
   }
   .btn-custom-add {
-    padding: 4px 12px;
-    font-size: 0.5rem;
+    padding: 6px 18px;
+    font-size: 0.7rem;
   }
   .btn-custom-edit,
   .btn-custom-delete,
@@ -264,28 +356,62 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
+
+  .admin-header {
+    gap: 10px;
+  }
+  .admin-header h4 {
+    font-size: 0.8rem;
+  }
+  .admin-header .btn-custom-add {
+    padding: 4px 12px;
+    font-size: 0.5rem;
+  }
+  .btn-custom-edit,
+  .btn-custom-delete,
+  .btn-custom-file {
+    padding: 2px 4px;
+    font-size: 0.7rem;
+    min-width: 24px;
+    height: 24px;
+  }
 }
 
 /* =========================================================
      Media Query: max-width 386px
      ========================================================= */
 @media (max-width: 386px) {
+  .admin-card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .product-details-name {
+    font-size: 0.9rem;
+  }
+  .content-header-title {
+    font-size: 0.9rem;
+  }
   .hamburger-icon {
     font-size: 8px;
   }
-
   .hamburger-btn {
     padding: 0;
     font-size: 18px;
     flex-shrink: 0;
   }
-
   .search-wrapper {
     flex-grow: 1;
     max-width: calc(100% - 40px);
   }
+<<<<<<< HEAD
   .content-header-title {
     font-size: 0.60rem;
+=======
+  .admin-row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+>>>>>>> origin/main
   }
   .custom-name-query {
     font-size: 0.55rem !important;
@@ -301,19 +427,22 @@
     font-size: 12px;
     padding: 6px 8px;
   }
-
   .search-icon {
     right: 4px;
   }
-
   .search-input::placeholder {
     color: transparent;
   }
-
   .banner {
     height: 100px;
   }
-
+  .admin-header h4 {
+    font-size: 0.8rem;
+  }
+  .btn-custom-add {
+    padding: 4px 12px;
+    font-size: 0.5rem;
+  }
   .btn-custom-edit,
   .btn-custom-delete,
   .btn-custom-file {

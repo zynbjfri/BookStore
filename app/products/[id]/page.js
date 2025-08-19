@@ -1,11 +1,10 @@
-import AddToCartButton from "@/app/components/home/AddToCartButton";
-import Description from "@/app/components/home/Description";
 import ProductDetails from "@/app/components/home/ProductDetails";
-import ProductGallery from "@/app/components/home/ProductGallery";
 import RelatedProducts from "@/app/components/home/RelatedProducts";
 import ProductComments from "@/app/components/home/ProductComment";
 import Breadcrumb from "@/app/components/home/Breadcrumb";
 import React from "react";
+import Image from "next/image";
+import ProductCartInfo from "@/app/components/home/ProductCartInfo";
 
 async function getProductData(id) {
   try {
@@ -16,7 +15,7 @@ async function getProductData(id) {
         cache: "force-cache",
       }
     );
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error("Failed to fetch product");
     return res.json();
   } catch (err) {
     console.error("Error fetching product:", err);
@@ -25,7 +24,7 @@ async function getProductData(id) {
 }
 
 const SingleProduct = async ({ params }) => {
-  const { id } = await params;
+  const { id } = params;
   const data = await getProductData(id);
 
   if (!data || !data.product) {
@@ -43,75 +42,47 @@ const SingleProduct = async ({ params }) => {
   const { product } = data;
 
   return (
-    <main className="bg-singleProduct margin-top">
+    <main className="bg-singleProduct">
       <section className="breadcrumb">
         <Breadcrumb name={product.name} category={product.category} />
       </section>
 
       <section className="mt-4 container-xxl">
-        <section className="row justify-content-between ms-3">
-          {/* گالری تصاویر */}
-          <section className="col-md-3 ms-2">
-            {product.imageUrl && <ProductGallery images={product.imageUrl} />}
+        <section className="row gy-4 align-items-start product-wrapper">
+          {/* تصاویر */}
+          <section className="col-12 col-md-6 col-lg-3 text-center">
+            <Image
+              src={product.imageUrl}
+              width={210}
+              height={320}
+              alt={product.name || "تصویر محصول"}
+              className="img-fluid rounded"
+            />
           </section>
 
           {/* جزئیات محصول */}
-          <section className="col-md-5">
+          <section className="col-12 col-md-6 col-lg-5">
             <ProductDetails
-              name={product.name}
+              name={<span className="product-details-name">{product.name}</span>}
               author={product.author}
               category={product.category}
-              book={product.bookId}
               product={product}
             />
           </section>
 
           {/* قیمت و دکمه افزودن به سبد */}
-          <section className="col-md-3 me-5">
-            <section className="bg-light-subtle rounded-4 cart-total-price p-3">
-              <h3 className="text-center mb-3">الکترونیکی</h3>
-              <section className="border-bottom mb-3"></section>
-
-              <section className="d-flex justify-content-between align-items-center">
-                <p className="text-muted text-cart">قیمت کالا</p>
-                <p className="text-muted">
-                  {typeof product.price === "number"
-                    ? product.price.toLocaleString()
-                    : "نامشخص"}{" "}
-                  <span className="small">تومان</span>
-                </p>
-              </section>
-
-              <section className="d-flex justify-content-between align-items-center">
-                <p className="text-muted text-cart">تخفیف کالا</p>
-                <p className="text-danger fw-bolder">
-                  0 <span className="small">تومان</span>
-                </p>
-              </section>
-
-              <section className="border-bottom mb-3"></section>
-
-              <section className="d-flex justify-content-end align-items-center">
-                <p className="fw-bolder">
-                  {typeof product.price === "number"
-                    ? product.price.toLocaleString()
-                    : "نامشخص"}{" "}
-                  <span className="small">تومان</span>
-                </p>
-              </section>
-
-              {product._id && <AddToCartButton productId={product._id} />}
-            </section>
+          <section className="col-12 col-lg-4">
+            <ProductCartInfo product={product} />
           </section>
         </section>
 
         {/* توضیحات */}
-        {product.description && (
-          <section>
-            <Description
-              description={product.description}
-              name={product.name}
-            />
+        {product.description?.trim().length > 0 && (
+          <section className="mt-5">
+            <h5 className="pt-3 ps-3">
+              معرفی کتاب {product.name || "نامشخص"}
+            </h5>
+            <p className="text-description">{product.description}</p>
           </section>
         )}
 

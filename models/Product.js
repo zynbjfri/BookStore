@@ -15,7 +15,7 @@ const ProductSchema = new mongoose.Schema(
       minlength: [3, "نام نویسنده باید حداقل ۳ حرف باشد"],
       maxlength: [50, "نام نویسنده نباید بیشتر از ۵۰ حرف باشد"],
     },
-    
+
     imageUrl: {
       type: String,
       required: [true, "آدرس تصویر محصول الزامی است"],
@@ -74,10 +74,10 @@ const ProductSchema = new mongoose.Schema(
           "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
       },
     },
-    bookId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Book",
-    },
+    // bookId: {
+    //   type: mongoose.Schema.Types.ObjectId,
+    //   ref: "Book",
+    // },
   },
   { timestamps: true }
 );
