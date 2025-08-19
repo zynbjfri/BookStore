@@ -1,4 +1,3 @@
-
 import ProductDetails from "@/app/components/home/ProductDetails";
 import RelatedProducts from "@/app/components/home/RelatedProducts";
 import ProductComments from "@/app/components/home/ProductComment";
@@ -76,6 +75,7 @@ const SingleProduct = async ({ params, name }) => {
           {/* قیمت و دکمه افزودن به سبد */}
           <section className="col-12 col-lg-4">
             <ProductCartInfo product={product} />
+          </section>
         </section>
 
         {/* توضیحات */}
