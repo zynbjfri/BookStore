@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 // تبدیل تاریخ میلادی به شمسی
 function formatJalali(dateString) {
@@ -19,12 +21,14 @@ function formatJalali(dateString) {
 }
 
 const Employ = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [employHtml, setEmployHtml] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    startLoading()
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
@@ -33,15 +37,15 @@ const Employ = () => {
       .then((data) => {
         setEmployHtml(data.employ || "<p>محتوایی یافت نشد.</p>");
         setUpdatedAt(data.updatedAt || null);
-        setLoading(false);
       })
       .catch((err) => {
         setError(err.message || "خطای ناشناخته");
-        setLoading(false);
+      })
+      .finally(() => {
+        stopLoading()
       });
   }, []);
 
-  if (loading) return <p className="text-center py-5">در حال بارگذاری...</p>;
   if (error) return <p className="text-center py-5 text-red-500">{error}</p>;
 
   return (

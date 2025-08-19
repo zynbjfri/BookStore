@@ -5,18 +5,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 const ProductsByCategory = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const searchParams = useSearchParams();
   const CategoryQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!CategoryQuery.trim()) return;
-
+    startLoading();
     const fetchProducts = async () => {
-      setLoading(true);
       try {
         const res = await fetch(`/api/products/byCategory?q=${CategoryQuery}`);
         const data = await res.json();
@@ -31,7 +33,7 @@ const ProductsByCategory = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
@@ -62,7 +64,8 @@ const ProductsByCategory = () => {
                   <p>
                     محصولات با دسته بندی:{" "}
                     <span className="custom-name-query ">
-                      {cleanCategoryName}</span>
+                      {cleanCategoryName}
+                    </span>
                   </p>
                 </h5>
                 <Link href="/" className="viwe">
@@ -70,9 +73,7 @@ const ProductsByCategory = () => {
                 </Link>
               </section>
 
-              {loading ? (
-                <p>در حال بارگذاری...</p>
-              ) : products.length === 0 ? (
+              { products.length === 0 ? (
                 <p>محصولی با این دسته بندی یافت نشد.</p>
               ) : (
                 <section className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">

@@ -5,17 +5,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 const ProductsByAuthor = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const searchParams = useSearchParams();
   const authorQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    startLoading();
     const fetchProducts = async () => {
       if (!authorQuery.trim()) return;
-      setLoading(true);
       try {
         const res = await fetch(
           `/api/products/byAuthor?q=${encodeURIComponent(authorQuery)}`
@@ -32,7 +35,7 @@ const ProductsByAuthor = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
@@ -49,9 +52,7 @@ const ProductsByAuthor = () => {
                 <h5 className="content-header-title">
                   <p>
                     محصولات نویسنده:{" "}
-                    <span className="custom-name-query ">
-                      {authorQuery}
-                    </span>
+                    <span className="custom-name-query ">{authorQuery}</span>
                   </p>
                 </h5>
                 <Link href="/" className="viwe">
@@ -59,9 +60,7 @@ const ProductsByAuthor = () => {
                 </Link>
               </section>
 
-              {loading ? (
-                <p>در حال بارگذاری...</p>
-              ) : products.length === 0 ? (
+              {products.length === 0 ? (
                 <p>هیچ محصولی از این نویسنده یافت نشد.</p>
               ) : (
                 <section className="books-grid">

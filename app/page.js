@@ -26,13 +26,13 @@ const Home = () => {
         <RecentBooks />
       </section>
       <section className="container-xxl my-4">
-        <AudioBooks />{" "}
+        <AudioBooks />
       </section>
       <section className="container-xxl my-4">
         <DiscountedProducts />
       </section>
       <section className="container-xxl my-4">
-        <ProductAdvantages />{" "}
+        <ProductAdvantages />
       </section>
       <section className="container-xxl my-4">
         <AppDownloadSection />

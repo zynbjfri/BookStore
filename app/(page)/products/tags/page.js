@@ -5,17 +5,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 const ProductsByTag = () => {
+    const { startLoading, stopLoading } = usePageLoader();
+
   const searchParams = useSearchParams();
   const tagQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    startLoading()
     const fetchProducts = async () => {
       if (!tagQuery.trim()) return;
-      setLoading(true);
       try {
         const res = await fetch(
           `/api/products/byTag?q=${encodeURIComponent(tagQuery)}`
@@ -32,7 +35,7 @@ const ProductsByTag = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        setLoading(false);
+        stopLoading()
       }
     };
 
@@ -57,9 +60,7 @@ const ProductsByTag = () => {
                 </Link>
               </section>
 
-              {loading ? (
-                <p>در حال بارگذاری...</p>
-              ) : products.length === 0 ? (
+              { products.length === 0 ? (
                 <p>محصولی با این برچسب یافت نشد.</p>
               ) : (
                 <section className="books-grid">

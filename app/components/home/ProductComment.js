@@ -4,6 +4,7 @@ import moment from "moment-jalaali";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 // فلش قبلی
 const PrevArrow = ({ onClick }) => (
@@ -54,8 +55,9 @@ const NextArrow = ({ onClick }) => (
 );
 
 const ProductComments = ({ productId }) => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [comments, setComments] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({
@@ -70,6 +72,8 @@ const ProductComments = ({ productId }) => {
     if (!productId) return;
 
     const fetchComments = async () => {
+      startLoading();
+
       try {
         const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
         const res = await fetch(`${baseUrl}/api/comments?product=${productId}`);
@@ -84,17 +88,15 @@ const ProductComments = ({ productId }) => {
       } catch (err) {
         setError(err.message);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
     fetchComments();
   }, [productId]);
 
-  if (loading) return <p>در حال بارگذاری نظرات...</p>;
   if (error) return <p>{error}</p>;
 
-  // 🔹 اصلاح شرط فیلتر
   const filteredComments = comments.filter((comment) => {
     const id =
       typeof comment.productName === "object"
@@ -102,8 +104,6 @@ const ProductComments = ({ productId }) => {
         : comment.productName;
     return id?.toString() === productId?.toString();
   });
-
-  // بقیه کد همون قبله...
 
   const settings = {
     dots: false,

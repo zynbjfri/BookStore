@@ -3,10 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Button, Form, Accordion } from "react-bootstrap";
 import { useNotification } from "@/app/context/NotificationContext";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 
 export default function FAQ() {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ question: "" });
   const [showSuccessModal, setShowSuccessModal] = useState(false); // برای پیام موفقیت
@@ -21,7 +24,7 @@ export default function FAQ() {
   });
 
   const fetchQuestions = async () => {
-    setLoading(true);
+    startLoading();
     try {
       const res = await fetch("/api/questions");
       if (!res.ok) throw new Error("خطا در دریافت سوالات");
@@ -46,8 +49,9 @@ export default function FAQ() {
       }
     } catch (error) {
       alert(error.message);
+    }finally{
+      stopLoading()
     }
-    setLoading(false);
   };
 
   const handleSubmit = async (e) => {
@@ -107,7 +111,6 @@ export default function FAQ() {
         </button>
       </div>
 
-      {loading && <p>در حال بارگذاری...</p>}
 
       <Accordion className="accordion-purple-border">
         {questions.map((q, idx) => (

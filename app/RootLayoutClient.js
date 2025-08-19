@@ -13,6 +13,8 @@ import { usePathname } from "next/navigation";
 import { CartProvider } from "./context/CartContext";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import { NotificationProvider } from "@/app/context/NotificationContext";
+import PageLoader from "./components/ui/PageLoader";
+import { PageLoaderProvider } from "./context/PageLoaderProvider";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
@@ -32,11 +34,15 @@ export default function RootLayoutClient({ children }) {
             <SidebarProvider>
               <NotificationProvider>
                 <ScrollToTop />
-                {!hideHeaderFooter && <Header />}
-                <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
-                  {children}
-                </main>
-                {!hideHeaderFooter && <Footer />}
+                <PageLoaderProvider>
+                  <PageLoader>
+                    {!hideHeaderFooter && <Header />}
+                    <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
+                      {children}
+                    </main>
+                    {!hideHeaderFooter && <Footer />}
+                  </PageLoader>
+                </PageLoaderProvider>
               </NotificationProvider>
             </SidebarProvider>
           </CartProvider>
