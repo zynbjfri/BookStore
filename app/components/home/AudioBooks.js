@@ -5,14 +5,18 @@ import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
 import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 import { getCategories } from "@/app/home/lib/getCategories";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 const AudioBooks = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [books, setBooks] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
+    startLoading();
+
     const fetchData = async () => {
       try {
         const categories = await getCategories();
@@ -32,7 +36,7 @@ const AudioBooks = () => {
       } catch (err) {
         setError(err.message);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
@@ -50,7 +54,6 @@ const AudioBooks = () => {
     }
   };
 
-  if (loading) return <div>در حال بارگذاری کتاب‌های صوتی...</div>;
   if (error) return <div>خطا در بارگذاری کتاب‌های صوتی: {error}</div>;
 
   return (

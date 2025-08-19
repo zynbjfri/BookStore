@@ -1,18 +1,21 @@
-
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 import { getDiscountedProducts } from "@/app/home/lib/getDiscountedProducts";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 const DiscountedProducts = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
+    startLoading();
+
     const fetchDiscountedProducts = async () => {
       try {
         const data = await getDiscountedProducts();
@@ -27,7 +30,7 @@ const DiscountedProducts = () => {
       } catch (err) {
         setError(err);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
@@ -45,7 +48,6 @@ const DiscountedProducts = () => {
     }
   };
 
-  if (loading) return <div>در حال بارگذاری محصولات تخفیف‌دار...</div>;
   if (error) return <div>خطا در بارگذاری محصولات تخفیف‌دار</div>;
 
   return (
@@ -59,7 +61,10 @@ const DiscountedProducts = () => {
                   <span>کتاب‌های تخفیف‌دار</span>
                 </h2>
                 <div className="text-center mt-4">
-                  <Link href="/products/discount" className="text-decoration-none">
+                  <Link
+                    href="/products/discount"
+                    className="text-decoration-none"
+                  >
                     <p className="viwe">
                       مشاهده همه <FaArrowLeft />
                     </p>
@@ -77,7 +82,10 @@ const DiscountedProducts = () => {
                 </button>
 
                 {/* لیست محصولات */}
-                <div className="books-scroll d-flex overflow-auto py-2" ref={scrollRef}>
+                <div
+                  className="books-scroll d-flex overflow-auto py-2"
+                  ref={scrollRef}
+                >
                   {products.map((product) => (
                     <div key={product._id} className="product-item">
                       <ProductCard product={product} />

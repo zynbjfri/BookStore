@@ -54,7 +54,6 @@ const Profile = () => {
         setFetchLoading(false);
       }
     };
-    console.log(session);
     fetchData();
   }, []);
   useEffect(() => {

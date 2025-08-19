@@ -9,6 +9,7 @@ import LogoutButton from "../ui/auth/LogoutButton";
 import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -92,6 +93,8 @@ const MenuItem = ({ menu, onItemClick }) => {
 };
 
 const Header = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const [menus, setMenus] = useState([]);
   const [loadingMenus, setLoadingMenus] = useState(false);
   const [search, setSearch] = useState("");
@@ -113,36 +116,32 @@ const Header = () => {
   const isAdminPage = pathname?.startsWith("/admin");
 
   useEffect(() => {
-    const fetchSetting = async () => {
+    const fetchInitialData = async () => {
+      startLoading();
+      setLoadingMenus(true);
+
       try {
-        const res = await fetch("/api/settings");
-        const data = await res.json();
-        setSetting(data);
+        // اجرای همزمان درخواست‌های تنظیمات و منوها
+        const [settingsRes, menusRes] = await Promise.all([
+          fetch("/api/settings").then((res) => res.json()),
+          fetch("/api/menus").then((res) => res.json()),
+        ]);
+
+        setSetting(settingsRes);
+
+        const activeMenus = menusRes.filter((item) => item.isActive);
+        const menuTree = buildMenuTree(activeMenus);
+        setMenus(menuTree);
       } catch (error) {
-        console.error("خطا در دریافت تنظیمات:", error);
+        console.error("خطا در دریافت داده‌ها:", error);
+      } finally {
+        stopLoading();
+        setLoadingMenus(false);
       }
     };
-    fetchSetting();
-  }, []);
 
-  const fetchMenus = async () => {
-    setLoadingMenus(true);
-    try {
-      const res = await fetch("/api/menus");
-      const data = await res.json();
-      const activeMenus = data.filter((item) => item.isActive);
-      const menuTree = buildMenuTree(activeMenus);
-      setMenus(menuTree);
-    } catch (error) {
-      console.error("خطا در دریافت منوها:", error);
-    } finally {
-      setLoadingMenus(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchMenus();
-  }, []);
+    fetchInitialData();
+  },[]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -201,18 +200,28 @@ const Header = () => {
     <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
-        <Link
+        <a
           href="/"
           className="d-flex align-items-center gap-2 d-none d-md-flex"
         >
-          <Image
-            src={setting?.logo || "/LOGO.jpeg"}
-            alt="Logo"
-            width={60}
-            height={60}
-            priority
-          />
-        </Link>
+          {setting?.logo ? (
+            <Image
+              src={setting.logo}
+              alt="Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          ) : (
+            <Image
+              src="/LOGO.jpeg"
+              alt="Default Logo"
+              width={60}
+              height={60}
+              priority
+            />
+          )}
+        </a>
 
         {/* دکمه همبرگری موبایل */}
         <button
@@ -271,7 +280,10 @@ const Header = () => {
                       {item.type === "tag" && (
                         <FaTag className="search-icon-item" />
                       )}
-                      {item.name}
+                      {item.type === "author" && (
+                        <FaUser className="search-icon-item" />
+                      )}
+                      {item.label}
                     </div>
                   ))
                 ) : (
@@ -331,6 +343,7 @@ const Header = () => {
                           width={80}
                           height={50}
                           style={{ objectFit: "cover" }}
+                          priority
                         />
                         <section className="w-100 text-truncate ms-2 d-flex me-2">
                           {item.product.name}

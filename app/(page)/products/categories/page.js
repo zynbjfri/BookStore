@@ -5,19 +5,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
+import { usePageLoader } from "@/app/context/PageLoaderProvider";
+
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 
 const ProductsByCategory = () => {
+  const { startLoading, stopLoading } = usePageLoader();
+
   const searchParams = useSearchParams();
   const CategoryQuery = searchParams.get("q") || "";
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!CategoryQuery.trim()) return;
-
+    startLoading();
     const fetchProducts = async () => {
-      setLoading(true);
       try {
         const res = await fetch(`/api/products/byCategory?q=${CategoryQuery}`);
         const data = await res.json();
@@ -32,7 +34,7 @@ const ProductsByCategory = () => {
         console.error("خطا در دریافت محصولات:", err);
         setProducts([]);
       } finally {
-        setLoading(false);
+        stopLoading();
       }
     };
 
