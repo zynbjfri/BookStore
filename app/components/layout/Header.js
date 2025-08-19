@@ -6,11 +6,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-<<<<<<< HEAD
 import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
-=======
-import { FaBook, FaTag, FaShoppingCart, FaTrash, FaUser } from "react-icons/fa";
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
 
@@ -50,13 +46,8 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-<<<<<<< HEAD
-// کامپوننت آیتم منو
-const MenuItem = ({ menu }) => {
-=======
 // آیتم منو
 const MenuItem = ({ menu, onItemClick }) => {
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
   const hasChildren = menu.children && menu.children.length > 0;
@@ -64,18 +55,16 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
+      e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
-<<<<<<< HEAD
-=======
     } else {
       onItemClick?.();
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
     }
   };
 
   return (
     <div className="group position-relative">
-      <a
+      <Link
         href={menu.url || "#"}
         className="d-flex align-items-center gap-1 px-2 py-1 text-muted text-decoration-none"
         onClick={handleClick}
@@ -83,11 +72,15 @@ const MenuItem = ({ menu, onItemClick }) => {
         <Icon className="icon" />
         {menu.title}
         {hasChildren && <FaIcons.FaChevronDown className="chevron-icon" />}
-      </a>
+      </Link>
       {hasChildren && open && (
         <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
-            <MenuItem key={child._id} menu={child} />
+            <MenuItem
+              key={child._id}
+              menu={child}
+              onItemClick={onItemClick} // ✅ اینجا اضافه شد
+            />
           ))}
         </div>
       )}
@@ -106,21 +99,13 @@ const Header = () => {
   const router = useRouter();
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-<<<<<<< HEAD
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // State for cart dropdown
-  const pathname = usePathname(); // ← مسیر فعلی را بگیرید
-
-  const { cart } = useCart();
-  const totalItems =
-    cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-=======
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
   const pathname = usePathname();
   const menuRef = useRef(null);
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
 
   const { cart, decreaseQuantity } = useCart();
-  const totalItems = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+  const totalItems =
+    cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
   // بررسی مسیر فعلی
   const isAdminPage = pathname?.startsWith("/admin");
@@ -158,12 +143,6 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
-<<<<<<< HEAD
-    const handleClickOutside = () => {
-      setShowResults(false);
-      if (mobileMenuOpen) {
-        setMobileMenuOpen(false);
-=======
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowResults(false);
@@ -171,7 +150,6 @@ const Header = () => {
           setMobileMenuOpen(false);
         }
         setCartDropdownOpen(false);
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
       }
     };
     document.addEventListener("click", handleClickOutside);
@@ -217,11 +195,10 @@ const Header = () => {
   };
 
   return (
-<<<<<<< HEAD
     <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
-        <a
+        <Link
           href="/"
           className="d-flex align-items-center gap-2 d-none d-md-flex"
         >
@@ -232,18 +209,7 @@ const Header = () => {
             height={60}
             priority
           />
-=======
-    <header className="header-fixed bg-white shadow-sm py-3 px-3 px-lg-5">
-      <div className="container-xxl d-flex align-items-center justify-content-between gap-3">
-        {/* لوگو */}
-        <a href="/" className="d-flex align-items-center gap-2 d-none d-md-flex">
-          {setting?.logo ? (
-            <Image src={setting.logo} alt="Logo" width={60} height={60} priority />
-          ) : (
-            <Image src="/LOGO.jpeg" alt="Default Logo" width={60} height={60} priority />
-          )}
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
-        </a>
+        </Link>
 
         {/* دکمه همبرگری موبایل */}
         <button
@@ -254,7 +220,7 @@ const Header = () => {
           }}
           aria-label="Toggle menu"
         >
-          <FaIcons.FaBars size={22} />
+          <FaIcons.FaBars size={24} />
         </button>
 
         {/* سرچ */}
@@ -285,7 +251,7 @@ const Header = () => {
                       key={item._id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.name);
+                        setSearch("");
                         setShowResults(false);
                         if (item.type === "tag") {
                           router.push(
@@ -296,7 +262,6 @@ const Header = () => {
                         }
                       }}
                     >
-<<<<<<< HEAD
                       {item.type === "product" && (
                         <FaBook className="search-icon-item" />
                       )}
@@ -304,12 +269,6 @@ const Header = () => {
                         <FaTag className="search-icon-item" />
                       )}
                       {item.name}
-=======
-                      {item.type === "product" && <FaBook className="search-icon-item" />}
-                      {item.type === "tag" && <FaTag className="search-icon-item" />}
-                      {item.type === "author" && <FaUser className="search-icon-item" />}
-                      {item.label}
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
                     </div>
                   ))
                 ) : (
@@ -320,36 +279,19 @@ const Header = () => {
           </div>
         )}
 
-<<<<<<< HEAD
-        {/* بخش ورود و خروج */}
-        <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
-          <RoleBasedDashboardLink />
-          <LogoutButton />
-          {/* سبد خرید */}
-          {!isAdminPage && (
-            <section className="header-cart CartDropdown d-inline ps-3 position-relative">
-              <button
-                className="btn btn-link position-relative text-dark header-cart-link ms-4"
-                onClick={toggleCartDropdown}
-              >
-                <FaShoppingCart
-                  style={{ fontSize: "25px", color: "#8b42ab" }}
-=======
         {/* ورود، خروج و سبد خرید */}
         <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
           <RoleBasedDashboardLink />
           <LogoutButton />
 
-          {/* فقط در صفحات غیر ادمین سبد خرید نمایش داده شود */}
           {!isAdminPage && (
             <section className="header-cart CartDropdown d-inline ps-3 position-relative">
               <button
-                className="btn btn-link position-relative text-dark header-cart-link ms-3"
+                className="btn btn-link position-relative text-dark header-cart-link ms-5"
                 onClick={toggleCartDropdown}
               >
                 <FaShoppingCart
                   style={{ fontSize: "25px", color: "#8c42abef" }}
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
                 />
                 {totalItems > 0 && (
                   <span
@@ -444,7 +386,9 @@ const Header = () => {
         {loadingMenus ? (
           <span className="text-muted">در حال بارگذاری...</span>
         ) : menus.length > 0 ? (
-          menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+          menus.map((menu) => (
+            <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+          ))
         ) : (
           <span className="text-muted">منویی یافت نشد</span>
         )}
@@ -459,10 +403,13 @@ const Header = () => {
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
-            menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+            menus.map((menu) => (
+              <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+            ))
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}
+
           <div className="d-flex gap-2 align-items-center mt-3">
             <RoleBasedDashboardLink />
             <LogoutButton />
