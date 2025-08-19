@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import "@/app/styles/TextInput.css";
 import { Col } from "react-bootstrap";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 export default function TextInput({
   label,
@@ -14,11 +15,18 @@ export default function TextInput({
   wrapperClassName = "",
   disabled = false,
 }) {
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  const isPasswordField = type === "password";
+  const inputType = isPasswordField && showPassword ? "text" : type;
+
+
   return (
     <Col className={`${wrapperClassName}`}>
       <div className="form-group position-relative mt-3 styled-input">
         <input
-          type={type}
+          type={inputType}
           name={name}
           id={name}
           value={value}
@@ -32,6 +40,17 @@ export default function TextInput({
           disabled={disabled}
         />
         <label htmlFor={name}>{label}</label>
+
+        {/* Eye Icon only for password fields */}
+        {isPasswordField && (
+          <span
+            className="password-toggle-icon"
+            onClick={() => setShowPassword((prev) => !prev)}
+          >
+            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          </span>
+        )}
+
       </div>
       {error && <div className="invalid-feedback d-block">{error}</div>}
     </Col>

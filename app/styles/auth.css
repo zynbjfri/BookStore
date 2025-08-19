@@ -51,6 +51,21 @@ hr {
   bottom: -150px;
 }
 
+.password-toggle-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: var(--sidebar-bg);
+  font-size: 1.2rem;
+  transition: all 0.3s;
+}
+
+.password-toggle-icon:hover {
+  color: var(--active-color);
+}
+
 @media (min-width: 991.98) {
   .auth-right-box {
     max-width: 630px;
@@ -76,7 +91,6 @@ hr {
   hr {
     width: 60%;
   }
-
 }
 .btn-login {
   border-radius: 50rem;
