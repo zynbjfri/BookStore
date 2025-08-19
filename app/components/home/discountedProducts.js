@@ -48,7 +48,10 @@ const DiscountedProducts = () => {
     }
   };
 
-  if (error) return <div>خطا در بارگذاری محصولات تخفیف‌دار</div>;
+
+  if (loading) return <div className="status-message">در حال بارگذاری محصولات تخفیف‌دار...</div>;
+  if (error) return <div className="status-message">خطا در بارگذاری محصولات تخفیف‌دار</div>;
+
 
   return (
     <section className="mb-3">
@@ -57,9 +60,7 @@ const DiscountedProducts = () => {
           <section className="col">
             <section className="content-wrapper p-3 ">
               <section className="content-header">
-                <h2 className="content-header-title">
-                  <span>کتاب‌های تخفیف‌دار</span>
-                </h2>
+                <h2 className="content-header-title">کتاب‌های تخفیف‌دار</h2>
                 <div className="text-center mt-4">
                   <Link
                     href="/products/discount"

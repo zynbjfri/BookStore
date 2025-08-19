@@ -11,27 +11,27 @@ const NewBooks = async () => {
   const sorted = data.sort(
     (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
   );
-
   return (
     <ProductPageWrapper>
-      <section className=" content-wrapper">
+      <section>
         <section className="books-container">
-          <section className="books-header">
-            <h2 className="content-header-title">
-              <p>جدیدترین کتاب‌ها</p>
-            </h2>
-            <Link href="/" className="viwe">
-              <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
-            </Link>
-          </section>
-
-          {/* نمایش گرید ۴ تایی */}
-          <section className="books-grid">
-            {sorted.map((book) => (
-              <div className="col" key={book._id}>
-                <ProductCard product={book} />
-              </div>
-            ))}
+          <section className="content-wrapper p-3">
+            <section className="books-header">
+              <h2 className="content-header-title">
+                <p>جدیدترین کتاب‌ها</p>
+              </h2>
+              <Link href="/" className="viwe">
+                <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
+              </Link>
+            </section>
+            {/* نمایش گرید ۴ تایی */}
+            <section className="books-grid">
+              {sorted.map((book) => (
+                <div className="col" key={book._id}>
+                  <ProductCard product={book} />
+                </div>
+              ))}
+            </section>
           </section>
         </section>
       </section>

@@ -45,6 +45,8 @@ const Rules = () => {
       })
   }, []);
 
+  if (loading) return <p className="status-message">در حال بارگذاری...</p>  ;
+
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (

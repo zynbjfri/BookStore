@@ -15,7 +15,9 @@ const ProductCard = ({ product }) => {
     product.discountedPrice > 0 &&
     product.discountedPrice < product.price;
 
-  const finalPrice = hasDiscount ? product.discountedPrice : product.price;
+  const finalPrice = hasDiscount
+    ? product.price - product.discountedPrice
+    : product.price;
 
   const handleAddToCart = async (productId) => {
     setLocalError(null);
@@ -32,20 +34,24 @@ const ProductCard = ({ product }) => {
   return (
     <section className="item">
       <section className="lazyload-item-wrapper">
-        <section className="product">
-          <Link className="product-link" href={`/products/${product._id}`}>
+        <section className="product flex flex-col items-center ">
+          <Link
+            className="product-link w-full"
+            href={`/products/${product._id}`}
+          >
             <section className="product-image relative">
               <Image
                 src={product.imageUrl}
                 alt={product.name || "محصول"}
                 width={200}
                 height={250}
+                className="object-cover w-full"
                 priority
               />
 
               {(product.fileType === "mp3" || product.fileType === "wav") && (
                 <FaHeadphones
-                  className="audio-icon"
+                  className="audio-icon absolute top-2 right-2"
                   title="محصول صوتی"
                   aria-label="محصول صوتی"
                 />
@@ -58,13 +64,13 @@ const ProductCard = ({ product }) => {
                   ? product.name.slice(0, 25) + "..."
                   : product.name}
               </h6>
-              <p className="product-author flex items-center gap-1">
-                <FaUser title="نویسنده" aria-label="نویسنده" />
+              <p className="product-author flex items-center justify-center gap-1">
+                <FaUser  className=" mx-1" title="نویسنده" aria-label="نویسنده" />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
 
-            <section className="product-price-wrapper flex items-center gap-2 mt-1">
+            <section className="product-price-wrapper flex items-center justify-center gap-2 mt-1">
               {hasDiscount ? (
                 <>
                   <span className="product-price old-price line-through text-gray-500">
@@ -82,18 +88,13 @@ const ProductCard = ({ product }) => {
             </section>
           </Link>
 
-          {/* دکمه افزودن به سبد خرید */}
           <button
             onClick={() => handleAddToCart(product._id)}
             disabled={loading}
-            className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
-            title="افزودن به سبد خرید"
-            aria-label="افزودن به سبد خرید"
+            className="add-to-cart-btn"
           >
             {loading ? "در حال افزودن..." : <FaCartPlus />}
           </button>
-
-          {/* نمایش خطا (اختیاری) */}
           {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>

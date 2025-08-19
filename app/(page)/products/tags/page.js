@@ -45,17 +45,15 @@ const ProductsByTag = () => {
 
   return (
     <ProductPageWrapper>
-      <section className=" content-wrapper">
+        <section >
         <section className="container-xxl">
           <section className="row">
             <section className="col">
-              <section className="books-container">
+              <section className="content-wrapper p-3">
                 <section className="books-header">
                   <h5 className="content-header-title">
-                    <p>
-                      محصولات با برچسب:{" "}
-                      <span className="custom-name-query "> {tagQuery}</span>
-                    </p>
+                    محصولات با برچسب:{" "}
+                    <span className="custom-name-query">{tagQuery}</span>
                   </h5>
                   <Link href="/" className="viwe">
                     <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
@@ -63,9 +61,9 @@ const ProductsByTag = () => {
                 </section>
 
                 {loading ? (
-                  <p>در حال بارگذاری...</p>
+                  <p className="status-message">در حال بارگذاری...</p>
                 ) : products.length === 0 ? (
-                  <p>محصولی با این برچسب یافت نشد.</p>
+                  <p className="status-message">محصولی با این برچسب یافت نشد.</p>
                 ) : (
                   <section className="books-grid">
                     {products.map((product) => (
