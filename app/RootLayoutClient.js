@@ -18,13 +18,11 @@ import { PageLoaderProvider } from "./context/PageLoaderProvider";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
-
+  
   const hideHeaderFooter =
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/user");
-
-  const isAdminRoute = false;
 
   return (
     <html lang="fa" dir="rtl">

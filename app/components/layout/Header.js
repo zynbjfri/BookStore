@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-import { FaBook, FaTag, FaShoppingCart, FaTrash, FaUser } from "react-icons/fa";
+import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
@@ -56,6 +56,7 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
+      e.stopPropagation(); // جلوگیری از نشت رویداد
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
@@ -64,7 +65,7 @@ const MenuItem = ({ menu, onItemClick }) => {
 
   return (
     <div className="group position-relative">
-      <a
+      <Link
         href={menu.url || "#"}
         className="d-flex align-items-center gap-1 px-2 py-1 text-muted text-decoration-none"
         onClick={handleClick}
@@ -72,11 +73,15 @@ const MenuItem = ({ menu, onItemClick }) => {
         <Icon className="icon" />
         {menu.title}
         {hasChildren && <FaIcons.FaChevronDown className="chevron-icon" />}
-      </a>
+      </Link>
       {hasChildren && open && (
         <div className="dropdown-menu position-absolute dropdown-menu-custom">
           {menu.children.map((child) => (
-            <MenuItem key={child._id} menu={child} />
+            <MenuItem
+              key={child._id}
+              menu={child}
+              onItemClick={onItemClick} // ✅ اینجا اضافه شد
+            />
           ))}
         </div>
       )}
@@ -189,8 +194,8 @@ const Header = () => {
   };
 
   return (
-    <header className="header-fixed bg-white shadow-sm py-3 px-3 px-lg-5">
-      <div className="container-xxl d-flex align-items-center justify-content-between gap-3">
+    <header className="header-fixed bg-white shadow-sm py-3 px-5 z-1000">
+      <div className="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
         {/* لوگو */}
         <a
           href="/"
@@ -224,7 +229,7 @@ const Header = () => {
           }}
           aria-label="Toggle menu"
         >
-          <FaIcons.FaBars size={22} />
+          <FaIcons.FaBars size={24} />
         </button>
 
         {/* سرچ */}
@@ -255,7 +260,7 @@ const Header = () => {
                       key={item._id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.name);
+                        setSearch("");
                         setShowResults(false);
                         if (item.type === "tag") {
                           router.push(
@@ -291,14 +296,15 @@ const Header = () => {
           <RoleBasedDashboardLink />
           <LogoutButton />
 
-          {/* فقط در صفحات غیر ادمین سبد خرید نمایش داده شود */}
           {!isAdminPage && (
             <section className="header-cart CartDropdown d-inline ps-3 position-relative">
               <button
                 className="btn btn-link position-relative text-dark header-cart-link ms-5"
                 onClick={toggleCartDropdown}
               >
-                <FaShoppingCart style={{ fontSize: "25px" }} />
+                <FaShoppingCart
+                  style={{ fontSize: "25px", color: "#8c42abef" }}
+                />
                 {totalItems > 0 && (
                   <span
                     style={{ top: "80%" }}
@@ -392,7 +398,9 @@ const Header = () => {
         {loadingMenus ? (
           <span className="text-muted">در حال بارگذاری...</span>
         ) : menus.length > 0 ? (
-          menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+          menus.map((menu) => (
+            <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+          ))
         ) : (
           <span className="text-muted">منویی یافت نشد</span>
         )}
@@ -407,10 +415,13 @@ const Header = () => {
           {loadingMenus ? (
             <span className="text-muted">در حال بارگذاری...</span>
           ) : menus.length > 0 ? (
-            menus.map((menu) => <MenuItem key={menu._id} menu={menu} />)
+            menus.map((menu) => (
+              <MenuItem key={menu._id} menu={menu} onItemClick={() => {}} />
+            ))
           ) : (
             <span className="text-muted">منویی یافت نشد</span>
           )}
+
           <div className="d-flex gap-2 align-items-center mt-3">
             <RoleBasedDashboardLink />
             <LogoutButton />
