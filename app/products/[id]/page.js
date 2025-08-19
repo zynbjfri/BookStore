@@ -1,10 +1,10 @@
-import AddToCartButton from "@/app/components/home/AddToCartButton";
 import ProductDetails from "@/app/components/home/ProductDetails";
 import RelatedProducts from "@/app/components/home/RelatedProducts";
 import ProductComments from "@/app/components/home/ProductComment";
 import Breadcrumb from "@/app/components/home/Breadcrumb";
 import React from "react";
 import Image from "next/image";
+import ProductCartInfo from "@/app/components/home/ProductCartInfo";
 
 async function getProductData(id) {
   try {
@@ -74,6 +74,7 @@ const SingleProduct = async ({ params, name }) => {
 
           {/* قیمت و دکمه افزودن به سبد */}
           <section className="col-12 col-lg-4">
+            <ProductCartInfo product={product} />
             <section className="bg-light-subtle rounded-4 cart-total-price p-3">
               <h5 className="text-center mb-3">الکترونیکی</h5>
               <section className="border-bottom mb-3"></section>
