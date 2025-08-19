@@ -38,6 +38,7 @@ const ProductCard = ({ product }) => {
                 alt={product.name}
                 width={200}
                 height={250}
+                priority
               />
 
               {(product.fileType === "mp3" || product.fileType === "wav") && (

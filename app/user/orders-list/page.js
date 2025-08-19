@@ -28,12 +28,10 @@ const OrdersList = () => {
 
         const orderData = await res.json();
         orderData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        console.log(orderData);
         setOrders(orderData);
       } catch (err) {
         setError(err.message);
         console.log(err);
-        console.log(err.message);
       } finally {
         setLoading(false);
       }

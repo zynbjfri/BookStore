@@ -62,6 +62,7 @@ export default function Layout({ children }) {
               width={630}
               height={157}
               alt="slider-background"
+              
             />
           </div>
         </Col>

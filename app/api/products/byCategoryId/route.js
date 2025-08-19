@@ -9,7 +9,6 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url);
   const categoryId = searchParams.get("id");
 
-  console.log(categoryId)
   if (!categoryId) {
     return NextResponse.json(
       { message: "شناسه دسته بندی الزامی است" },

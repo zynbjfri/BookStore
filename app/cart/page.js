@@ -75,6 +75,7 @@ export default function Cart() {
                                 width={80}
                                 height={130}
                                 alt={item.product?.name}
+                                priority
                               />
                             ) : (
                               <span>تصویر موجود نیست</span>

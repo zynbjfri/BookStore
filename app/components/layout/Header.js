@@ -339,6 +339,7 @@ const Header = () => {
                           width={80}
                           height={50}
                           style={{ objectFit: "cover" }}
+                          priority
                         />
                         <section className="w-100 text-truncate ms-2 d-flex me-2">
                           {item.product.name}

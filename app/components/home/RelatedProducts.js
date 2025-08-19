@@ -17,17 +17,14 @@ const RelatedProducts = ({ categoryId, categoryName }) => {
     if (!categoryId || hasFetched.current) return; // اگر قبلاً fetch شده بود رد کن
 
     hasFetched.current = true;
-    console.log("Running useEffect with categoryId:", categoryId);
 
     startLoading();
 
     const fetchRelatedProducts = async () => {
       try {
         const data = await getRelatedProducts(categoryId);
-        console.log("Fetched related products:", data);
         setRelatedProducts(data);
       } catch (err) {
-        console.error("Error fetching products:", err.message);
         setError(err.message);
       } finally {
         stopLoading();

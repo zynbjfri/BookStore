@@ -17,6 +17,7 @@ const Home = () => {
           alt="Banner"
           fill
           style={{ objectFit: "cover" }}
+          priority
         />
       </section>
       <section className="container-xxl my-4">
