@@ -1,8 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
+import { useState } from "react";
+
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const [localError, setLocalError] = useState(null);
@@ -76,11 +80,21 @@ const ProductCard = ({ product }) => {
             </section>
           </Link>
 
-          <a
+          {/* <a
             onClick={() => handleAddToCart(product._id)}
             data-bs-toggle="tooltip"
             data-bs-placement="left"
             title="افزودن به سبد خرید"
+            className="add-to-cart-btn"
+          >
+            <FaCartPlus />
+          </a> */}
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault(); // جلوگیری از رفتار پیش‌فرض لینک
+              handleAddToCart(product._id);
+            }}
             className="add-to-cart-btn"
           >
             <FaCartPlus />

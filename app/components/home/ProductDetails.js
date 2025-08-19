@@ -14,11 +14,7 @@ const ProductDetails = ({ name, category, product, author }) => {
           <span className="text-productDetail">
             {product?.author || "نامشخص"}
           </span>
-<<<<<<< HEAD
         </p>
-=======
-        </p> 
->>>>>>> 45a6550a4730bb6f60a6ef5c8b1d599d586fa637
         <p>
           دسته بندی :
           <span className="text-productDetail">
