@@ -15,30 +15,21 @@ const AudioBooks = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const categories = await getCategories();
-        const audioCategory = categories.find((cat) => cat.name === "صوتی");
-        if (!audioCategory) throw new Error("دسته صوتی پیدا نشد");
-        const products = await getAudioBooks();
-
-        if (!Array.isArray(products)) {
-          throw new Error("داده‌های محصولات نامعتبر است");
-        }
-        const filtered = products
-          .filter((product) => product.category === audioCategory._id)
+        const data = await getAudioBooks();
+          const audioBooks = data
+          .filter((item) => item.fileType === "mp3" || item.fileType === "wav")
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
-
-        setBooks(filtered);
+        setBooks(audioBooks);
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
-
     fetchData();
   }, []);
-
+  
   const scroll = (direction) => {
     const container = scrollRef.current;
     if (container) {
@@ -69,7 +60,6 @@ const AudioBooks = () => {
                   </Link>
                 </div>
               </section>
-
               <div className="position-relative">
                 <button
                   onClick={() => scroll("left")}
@@ -77,7 +67,6 @@ const AudioBooks = () => {
                 >
                   {">"}
                 </button>
-
                 <div
                   className="books-scroll d-flex overflow-auto py-2"
                   ref={scrollRef}

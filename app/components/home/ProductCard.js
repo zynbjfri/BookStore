@@ -64,7 +64,7 @@ const ProductCard = ({ product }) => {
                   : product.name}
               </h6>
               <p className="product-author flex items-center justify-center gap-1">
-                <FaUser title="نویسنده" aria-label="نویسنده" />
+                <FaUser  className=" mx-1" title="نویسنده" aria-label="نویسنده" />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
