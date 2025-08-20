@@ -21,6 +21,7 @@ export async function GET(request) {
     // گرفتن محصولات
     const products = await Product.find({
       isActive: true,
+      saleStatus: true,
       name: regex,
     })
       .select("_id name")

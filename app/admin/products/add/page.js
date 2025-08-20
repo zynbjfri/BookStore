@@ -70,15 +70,21 @@ const AddProduct = () => {
       return false;
     }
 
-    if (Number(price) <= 0) {
-      setFormError("قیمت محصول باید یک مقدار مثبت باشد");
+    if (price === "" || isNaN(Number(price)) || Number(price) < 0) {
+      setFormError("قیمت محصول نمی‌تواند منفی باشد");
       return false;
+    }
+    if (discountedPrice) {
+      if (Number(price) === 0 && Number(discountedPrice) > 0) {
+        setFormError("برای محصول رایگان، قیمت تخفیفی باید ۰ باشد");
+        return false;
+      }
+      if (Number(discountedPrice) >= Number(price)) {
+        setFormError("قیمت تخفیفی باید کمتر از قیمت اصلی باشد");
+        return false;
+      }
     }
 
-    if (discountedPrice && Number(discountedPrice) >= Number(price)) {
-      setFormError("قیمت تخفیفی باید کمتر از قیمت اصلی باشد");
-      return false;
-    }
     if (!category) {
       setFormError("دسته بندی محصول باید باشد");
       return false;
@@ -224,9 +230,7 @@ const AddProduct = () => {
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>
-            فایل محصول
-          </Form.Label>
+          <Form.Label>فایل محصول</Form.Label>
           <Form.Control
             type="file"
             accept=".zip,.pdf,.mp3,.wav"
@@ -305,9 +309,7 @@ const AddProduct = () => {
         </Form.Group>
 
         <Form.Group className="mb-3">
-          <Form.Label>
-            نوع فایل
-          </Form.Label>
+          <Form.Label>نوع فایل</Form.Label>
           <Form.Select
             value={fileType}
             onChange={(e) => {

@@ -28,7 +28,6 @@ const ProductSchema = new mongoose.Schema(
     description: {
       type: String,
       required: [true, "توضیحات محصول الزامی است"],
-      // minlength: [3, "توضیحات باید حداقل ۳ حرف باشد"],
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -59,7 +58,7 @@ const ProductSchema = new mongoose.Schema(
     },
     price: {
       type: Number,
-      required: [true, "قیمت الزامی است"],
+      default: 0,
       min: [0, "قیمت نمی‌تواند منفی باشد"],
     },
     discountedPrice: {

@@ -65,7 +65,11 @@ const ProductCard = ({ product }) => {
                   : product.name}
               </h6>
               <p className="product-author flex items-center justify-center gap-1">
-                <FaUser  className=" mx-1" title="نویسنده" aria-label="نویسنده" />
+                <FaUser
+                  className=" mx-1"
+                  title="نویسنده"
+                  aria-label="نویسنده"
+                />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
@@ -82,7 +86,9 @@ const ProductCard = ({ product }) => {
                 </>
               ) : (
                 <span className="product-price font-bold">
-                  {product.price.toLocaleString()} تومان
+                  {finalPrice === 0
+                    ? "رایگان"
+                    : `${finalPrice.toLocaleString()} تومان`}
                 </span>
               )}
             </section>

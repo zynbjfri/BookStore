@@ -84,7 +84,7 @@ export async function PUT(request, { params }) {
     if (isNaN(price) || price < 0) {
       return new Response(
         JSON.stringify({
-          message: "قیمت محصول باید عددی مثبت باشد",
+          message: "قیمت محصول نمی‌تواند منفی باشد",
         }),
         { status: 400 }
       );
@@ -98,7 +98,6 @@ export async function PUT(request, { params }) {
         { status: 400 }
       );
     }
-
 
     if (!["pdf", "zip", "mp3", "wav"].includes(fileType)) {
       return new Response(
@@ -193,7 +192,7 @@ export async function PUT(request, { params }) {
         saleStatus,
         fileType,
         isActive,
-        author: author.trim(), 
+        author: author.trim(),
       },
       { new: true }
     );
@@ -266,6 +265,37 @@ export async function PATCH(request, { params }) {
         { status: 400 }
       );
     }
+    if (updates.price !== undefined) {
+      const parsedPrice = parseFloat(updates.price);
+      if (isNaN(parsedPrice) || parsedPrice < 0) {
+        return NextResponse.json(
+          { message: "قیمت محصول نمی‌تواند منفی باشد" },
+          { status: 400 }
+        );
+      }
+      updates.price = parsedPrice;
+    }
+    
+    if (updates.discountedPrice !== undefined) {
+      const parsedDiscount = parseFloat(updates.discountedPrice);
+      if (isNaN(parsedDiscount) || parsedDiscount < 0) {
+        return NextResponse.json(
+          { message: "قیمت تخفیفی نمی‌تواند منفی باشد" },
+          { status: 400 }
+        );
+      }
+      if (
+        updates.price !== undefined &&
+        parsedDiscount > updates.price
+      ) {
+        return NextResponse.json(
+          { message: "قیمت تخفیفی نمی‌تواند بیشتر از قیمت اصلی باشد" },
+          { status: 400 }
+        );
+      }
+      updates.discountedPrice = parsedDiscount;
+    }
+    
 
     const allowedFields = [
       "name",
@@ -278,7 +308,7 @@ export async function PATCH(request, { params }) {
       "saleStatus",
       "isActive",
       "fileUrl",
-      "author", 
+      "author",
     ];
 
     const updateData = {};

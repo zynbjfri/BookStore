@@ -173,7 +173,16 @@ const Header = () => {
       setLoadingSearch(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
-        const data = await res.json();
+        let data = await res.json();
+        
+        const uniqueAuthors = new Map();
+        data = data.filter((item) => {
+          if (item.type === "author") {
+            if (uniqueAuthors.has(item.label)) return false;
+            uniqueAuthors.set(item.label, true);
+          }
+          return true;
+        });
         setResults(data);
         setShowResults(true);
       } catch (err) {
@@ -263,8 +272,8 @@ const Header = () => {
                       key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(""); // خالی کردن سرچ باکس
-                        setResults([]); // پاک کردن نتایج
+                        setSearch("");
+                        setResults([]);
                         setShowResults(false);
 
                         if (item.type === "tag") {

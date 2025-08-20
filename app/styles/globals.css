@@ -411,7 +411,10 @@ body.dark-mode .dashboard-header .admin-container.dark-mode {
 body.dark-mode .dashboard-header .admin-container.dark-mode a {
   color: var(--text-color);
 }
-
+.product-image-style {
+  width: 150px;
+  padding-top: 10px;
+}
 .text-purple {
   color: purple;
 }
@@ -613,7 +616,6 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .content-header-title {
-
   color: #71347b;
   font-size: 1.1rem;
   font-weight: 500;
@@ -781,7 +783,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .add-to-cart-btn {
   display: block;
   align-items: center;
-  width: 100%; 
+  width: 100%;
   justify-content: center;
   background-color: #71347b;
   color: white;
@@ -1406,7 +1408,7 @@ header {
   justify-content: space-between;
   align-items: center;
   margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
+  height: 100%;
 }
 .footer {
   background-color: #fff;
@@ -1475,7 +1477,6 @@ header {
   gap: 0.75rem;
 }
 
-
 .footer-social-icons {
   display: flex;
   align-items: center;
@@ -1511,7 +1512,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem; 
+  gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 0 1.5rem;
 }
@@ -1704,4 +1705,3 @@ header {
   background-color: #f1f5f9 !important;
   transition: background-color 0.5s ease-in-out;
 }
-
