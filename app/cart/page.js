@@ -30,6 +30,7 @@ export default function Cart() {
   const [showClearCartModal, setShowClearCartModal] = useState(false);
   const router = useRouter();
   const [alert, setAlert] = useState({ show: false, message: "", type: "" });
+  const [paymentMethod, setPaymentMethod] = useState("gateway"); // wallet | gateway
 
   useEffect(() => {
     if (cart && cart.discountPrice > 0) {
@@ -163,51 +164,47 @@ export default function Cart() {
     }
   };
 
-  const handleOrderSubmit = async () => {
-    setIsSubmitting(true);
-    try {
-      if (!session || !session.user) {
-        showAlert("لطفاً برای ثبت سفارش وارد حساب کاربری شوید", "danger");
-        setTimeout(() => {
-          router.push("/auth/login");
-        }, 2000);
-        return;
-      }
-
-      const res = await fetch("/api/order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          credentials: "include",
-        },
-        body: JSON.stringify({
-          items: cart.items,
-          totalPrice,
-          totalDiscountedPrice,
-          appliedDiscount,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمده است");
-      }
-
-      showAlert("سفارش شما با موفقیت ثبت شد", "success");
-      await clearCart();
-      setAppliedDiscount(0);
-      setIsDiscountApplied(false);
-      setDiscountCode("");
-      setTimeout(() => {
-        router.push("/order-confirmation");
-      }, 2000);
-    } catch (error) {
-      setError(error.message || "مشکلی در ثبت سفارش پیش آمده است");
-      showAlert(error.message || "مشکلی در ثبت سفارش پیش آمده است", "danger");
-    } finally {
-      setIsSubmitting(false);
+const handleOrderSubmit = async () => {
+  setIsSubmitting(true);
+  try {
+    if (!session || !session.user) {
+      showAlert("لطفاً وارد حساب شوید", "danger");
+      router.push("/auth/login");
+      return;
     }
-  };
+
+    const res = await fetch("/api/order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: cart.items,
+        totalPrice,
+        totalDiscountedPrice,
+        appliedDiscount,
+        paymentMethod, // جدید
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمد");
+
+    // اگر کیف پول بود → پیام موفقیت و انتقال به صفحه سفارش
+    if (paymentMethod === "wallet") {
+      showAlert("سفارش شما با موفقیت از کیف پول پرداخت شد", "success");
+      router.push(`/order-confirmation?orderId=${data.orderId}`);
+      return;
+    }
+
+    // اگر درگاه بود → ریدایرکت به درگاه
+    if (data.paymentUrl) {
+      window.location.href = data.paymentUrl;
+    }
+  } catch (error) {
+    showAlert(error.message, "danger");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <main className="main-body cart-body">
@@ -277,7 +274,7 @@ export default function Cart() {
                         <section className="d-flex align-items-center">
                           <section className="text-nowrap fw-bold text-header-cart">
                             <del className="text-muted">
-                              {(item.product?.price || 0).toLocaleString()}{" "}
+                              {(item.product?.price || 0).toLocaleString()}
                               تومان
                             </del>
                             {hasDiscount && (
@@ -373,6 +370,39 @@ export default function Cart() {
                 )}
               </section>
               <section>
+                <section className="mt-3">
+                  <label className="d-block fw-bold mb-2">روش پرداخت</label>
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="paymentMethod"
+                      id="payWallet"
+                      value="wallet"
+                      checked={paymentMethod === "wallet"}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                    />
+                    <label className="form-check-label" htmlFor="payWallet">
+                      پرداخت با کیف پول (موجودی:{" "}
+                      {session?.user?.balance?.toLocaleString() || 0} تومان)
+                    </label>
+                  </div>
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="paymentMethod"
+                      id="payGateway"
+                      value="gateway"
+                      checked={paymentMethod === "gateway"}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                    />
+                    <label className="form-check-label" htmlFor="payGateway">
+                      پرداخت از طریق درگاه بانکی
+                    </label>
+                  </div>
+                </section>
+
                 <button
                   className="mt-3 bg-cart text-white text-decoration-none text-center border-0 px-3 py-1 rounded-2 d-block"
                   onClick={handleOrderSubmit}

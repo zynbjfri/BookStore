@@ -49,16 +49,16 @@ const OrderSchema = new mongoose.Schema(
     status: {
       type: String,
       required: true,
-      enum: ["در انتظار", "در حال پردازش", "تکمیل شده", "لغو شده"],
-      default: "در انتظار",
+      enum: ["pending", "processing", "completed", "canceled"],
+      default: "pending",
     },
     trackingCode: {
       type: String,
     },
     paymentMethod: {
       type: String,
-      enum: ["درگاه بانکی", "کیف پول"],
-      default: "درگاه بانکی",
+      enum: ["gateway", "wallet"],
+      default: "gateway",
     },
     isDownloadable: {
       type: Boolean,

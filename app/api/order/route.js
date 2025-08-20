@@ -1,62 +1,67 @@
 import connectToDatabase from "@/app/lib/db";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
-import { authOptions } from "../../auth/[...nextauth]/route";
 import Cart from "@/models/Cart";
 import Product from "@/models/Product";
 import Order from "@/models/Order";
+import Payment from "@/models/Payment";
+import Transaction from "@/models/Transaction";
+import User from "@/models/User";
+import { authOptions } from "../auth/[...nextauth]/route";
+import { createPayment } from "@/app/lib/zarinpal";
 
 export async function POST(req) {
   try {
     await connectToDatabase();
     const session = await getServerSession({ req, ...authOptions });
 
-    if (!session?.user) {
+    if (!session?.user)
       return NextResponse.json(
         { error: "برای ثبت سفارش باید وارد شوید" },
         { status: 401 }
       );
-    }
 
-    if (session.user.role === "admin") {
+    if (session.user.role === "admin")
       return NextResponse.json(
         { error: "ادمین‌ها نمی‌توانند سفارش ثبت کنند" },
         { status: 403 }
       );
-    }
 
-    const { items, totalPrice, totalDiscountedPrice, appliedDiscount } =
-      await req.json();
+    const {
+      items,
+      totalPrice,
+      totalDiscountedPrice,
+      appliedDiscount,
+      paymentMethod,
+    } = await req.json();
 
-    if (!items || items.length === 0) {
+    if (!items || items.length === 0)
       return NextResponse.json(
         { error: "سبد خرید شما خالی است" },
         { status: 400 }
       );
-    }
 
     const cart = await Cart.findOne({ user: session.user.id }).populate({
       path: "items.product",
       select: "name price discountedPrice imageUrl fileType",
     });
-    if (!cart || cart.items.length === 0) {
+
+    if (!cart || cart.items.length === 0)
       return NextResponse.json(
         { error: "سبد خرید شما خالی است" },
         { status: 400 }
       );
-    }
 
-    if (cart) {
-      cart.items = cart.items.filter((item) => item.product);
-      await cart.save();
-    }
+    // فیلتر محصولات حذف شده
+    cart.items = cart.items.filter((item) => item.product);
+    await cart.save();
 
+    // اعتبارسنجی محصولات
     const validatedItems = await Promise.all(
       items.map(async (item) => {
         const product = await Product.findById(item.product);
-        if (!product) {
+        if (!product)
           throw new Error(`محصول با شناسه ${item.product} یافت نشد`);
-        }
         return {
           product: product._id,
           name: product.name,
@@ -94,6 +99,7 @@ export async function POST(req) {
       ["pdf", "zip", "mp3", "wav"].includes(item.product?.fileType)
     );
 
+    // ایجاد سفارش
     const newOrder = await Order.create({
       user: session.user.id,
       items: validatedItems,
@@ -101,20 +107,79 @@ export async function POST(req) {
       totalDiscountedPrice: serverTotalDiscountedPrice,
       discountPrice: serverDiscountPrice,
       finalPrice: serverFinalPrice,
-      status: "در انتظار",
-      paymentMethod: "درگاه بانکی",
+      status: paymentMethod === "gateway" ? "pending" : "completed", 
+      paymentMethod: paymentMethod === "gateway" ? "gateway" : "wallet",
       isDownloadable,
     });
 
+    // خالی کردن سبد خرید
     await Cart.updateOne(
       { user: session.user.id },
       { $set: { items: [], discountPrice: 0 } }
     );
 
-    return NextResponse.json({
-      message: "سفارش شما با موفقیت ثبت شد",
-      orderId: newOrder._id,
-    });
+    // --- پرداخت با کیف پول ---
+    if (paymentMethod === "wallet") {
+      const user = await User.findById(session.user.id);
+      if (user.balance < serverFinalPrice)
+        return NextResponse.json(
+          { error: "موجودی کیف پول کافی نیست" },
+          { status: 400 }
+        );
+
+      user.balance -= serverFinalPrice;
+      await user.save();
+
+      const transaction = await Transaction.create({
+        userId: user._id,
+        amount: serverFinalPrice,
+        type: "walletPayment",
+        status: "success",
+        description: `پرداخت سفارش ${newOrder._id} از کیف پول`,
+      });
+
+      await Payment.create({
+        transactionId: `wallet-${newOrder._id}`,
+        user: user._id,
+        amount: serverFinalPrice,
+        method: "wallet",
+        type: "product",
+        status: "paid",
+      });
+
+      // آپدیت وضعیت سفارش
+      newOrder.status = "پرداخت‌شده";
+      await newOrder.save();
+
+      return NextResponse.json({
+        message: "سفارش شما با موفقیت پرداخت شد",
+        orderId: newOrder._id,
+      });
+    }
+
+    // --- پرداخت با درگاه بانکی ---
+    if (paymentMethod === "gateway") {
+      const payment = await createPayment(
+        serverFinalPrice,
+        `پرداخت سفارش ${newOrder._id}`,
+        `${process.env.NEXT_PUBLIC_SITE_URL}/api/payment/callback?orderId=${newOrder._id}`
+      );
+
+      await Payment.create({
+        transactionId: payment.authority,
+        user: session.user.id,
+        amount: serverFinalPrice,
+        method: "zarinpal",
+        type: "product",
+        status: "pending",
+      });
+
+      return NextResponse.json({
+        message: "در حال انتقال به درگاه...",
+        paymentUrl: payment.url,
+        orderId: newOrder._id,
+      });
+    }
   } catch (error) {
     console.error("Error in POST /api/order:", error.message, error.stack);
     return NextResponse.json(

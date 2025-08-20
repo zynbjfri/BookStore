@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/app/context/CartContext";
 
-const CartDropdown = ({ isAdmin, isAdminPage, showAlert, cartDropdownOpen, setCartDropdownOpen }) => {
+const CartDropdown = ({
+  isAdmin,
+  isAdminPage,
+  showAlert,
+  cartDropdownOpen,
+  setCartDropdownOpen,
+}) => {
   const { cart, removeFromCart } = useCart();
   const router = useRouter();
   const totalItems = cart?.items?.length || 0;
@@ -21,8 +27,10 @@ const CartDropdown = ({ isAdmin, isAdminPage, showAlert, cartDropdownOpen, setCa
   };
 
   const totalPrice =
-    cart?.items?.reduce((total, item) => total + (item.product?.price || 0), 0) ||
-    0;
+    cart?.items?.reduce(
+      (total, item) => total + (item.product?.price || 0),
+      0
+    ) || 0;
   const totalDiscountedPrice =
     cart?.items?.reduce(
       (total, item) => total + (item.product?.discountedPrice || 0),
@@ -105,27 +113,26 @@ const CartDropdown = ({ isAdmin, isAdminPage, showAlert, cartDropdownOpen, setCa
                             <span>تصویر موجود نیست</span>
                           )}
                           <span className="ms-2">
-                            {name.length > 10 ? name.slice(0, 10) + "..." : name}
+                            {name.length > 10
+                              ? name.slice(0, 10) + "..."
+                              : name}
                           </span>
                         </div>
                       </td>
                       <td>
-                        {item.product.price ? (
-                          <div className="d-flex flex-column g-1">
-                            <del className="text-muted">
-                              {item.product.price.toLocaleString()} تومان
-                            </del>
-                            {hasDiscount && (
-                              <>
-                                <span className="text-muted small">
-                                  ({discountAmount.toLocaleString()} تومان)
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        ) : (
-                          "0"
-                        )}
+                        <div className="d-flex flex-column g-1">
+                          <del className="text-muted">
+                            {(item.product?.price || 0).toLocaleString()}
+                            تومان
+                          </del>
+                          {hasDiscount && (
+                            <>
+                              <span className="text-muted small">
+                                ({discountAmount.toLocaleString()} تومان)
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </td>
                       <td className="text-center">
                         <FaTrash
