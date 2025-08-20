@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
+import { useSession } from "next-auth/react";
 
 const CartContext = createContext();
 
@@ -8,14 +9,25 @@ export function CartProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [updatingItem, setUpdatingItem] = useState(null);
+  const isUpdating = useRef(false);
+  const { data: session, status } = useSession();
 
   useEffect(() => {
     async function fetchCart() {
+      // اگر کاربر ادمین است، سبد خرید را خالی نگه می‌داریم
+      if (status === "authenticated" && session?.user?.role === "admin") {
+        console.log("Admin user, skipping cart fetch");
+        setCart({ items: [], discountPrice: 0 });
+        setLoading(false);
+        return;
+      }
+
       try {
         setError(null);
-        const res = await fetch("/api/cart");
+        const res = await fetch("/api/cart", { credentials: "include" });
         if (!res.ok) {
-          setError("لطفا وارد حساب کاربری خود شوید");
+          const errorData = await res.json();
+          setError(errorData.error || "لطفا وارد حساب کاربری خود شوید");
           setCart({ items: [], discountPrice: 0 });
           return;
         }
@@ -23,131 +35,187 @@ export function CartProvider({ children }) {
         const data = await res.json();
         setCart(data && data.items ? data : { items: [], discountPrice: 0 });
       } catch (error) {
-        setError(error);
+        setError("خطایی در دریافت سبد خرید رخ داده است");
         setCart({ items: [], discountPrice: 0 });
       } finally {
         setLoading(false);
       }
     }
 
-    fetchCart();
-  }, []);
+    async function mergeCart() {
+      if (status === "authenticated" && session?.user?.role !== "admin") {
+        try {
+          const res = await fetch("/api/cart/merge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          });
+          if (res.ok) {
+            const updatedCart = await res.json();
+            setCart(updatedCart);
+          } else {
+            const errorData = await res.json();
+            setError(errorData.error || "خطایی در ادغام سبد خرید رخ داده است");
+          }
+        } catch (error) {
+          setError("خطایی در ادغام سبد خرید رخ داده است");
+        }
+      }
+    }
 
+    if (status !== "loading") {
+      fetchCart();
+      if (status === "authenticated" && session?.user?.role !== "admin") {
+        mergeCart();
+      }
+    }
+  }, [status, session?.user?.role]);
+
+  // ... بقیه کدها بدون تغییر
   async function updateCart() {
+    if (isUpdating.current) return;
+    isUpdating.current = true;
     try {
-      const res = await fetch("/api/cart");
+      const res = await fetch("/api/cart", { credentials: "include" });
       if (res.ok) {
         const updatedCart = await res.json();
+        if (!updatedCart.items || !updatedCart.items.every((item) => item.product)) {
+          throw new Error("داده‌های سبد خرید ناقص است");
+        }
         setCart(updatedCart);
+      } else {
+        setError("خطا در دریافت اطلاعات سبد خرید از سرور");
       }
     } catch (error) {
-      console.log("خطا در بروز رسانی", error.message);
+      setError(error.message || "خطایی در به‌روزرسانی سبد خرید رخ داده است");
+    } finally {
+      isUpdating.current = false;
     }
   }
 
-  async function addToCart(productId, quantity = 1) {
+  async function addToCart(product) {
+    if (isUpdating.current) return;
+    isUpdating.current = true;
+
     try {
-      setUpdatingItem(productId);
+      setUpdatingItem(product.id);
       setError(null);
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, quantity }),
+
+      // به‌روزرسانی خوش‌بینانه
+      const newItem = {
+        product: {
+          _id: product.id,
+          name: product.name,
+          price: product.price,
+          discountedPrice: product.discountedPrice || 0,
+          imageUrl: product.imageUrl,
+        },
+      };
+
+      setCart((prev) => {
+        const exists = prev.items.find((i) => i.product?._id === product.id);
+        if (exists) {
+          return prev;
+        }
+        return {
+          ...prev,
+          items: [...prev.items, newItem],
+        };
       });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        setError(
-          errorData.message || "مشکلی در اضافه کردن به سبد خرید پیش آمده است"
-        );
-        return;
-      }
-
-      await updateCart();
-    } catch (error) {
-      setError("مشکلی در اضافه کردن به سبد خرید پیش آمده است");
-    } finally {
-      setUpdatingItem(null);
-    }
-  }
-
-  async function decreaseQuantity(productId) {
-    try {
-      const item = cart.items.find((item) => item.product._id === productId);
-      if (!item) {
-        setError("محصول مورد نظر یافت نشد");
-        return;
-      }
-
-      setUpdatingItem(productId);
-
-      if (item.quantity <= 1) {
-        await removeFromCart(productId);
-        return;
-      }
 
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, quantity: -1 }),
+        body: JSON.stringify({ productId: product.id }),
+        credentials: "include",
       });
 
       if (!res.ok) {
         const errorData = await res.json();
-        setError(errorData.message || "مشکلی در کاهش تعداد پیش آمده است");
+        throw new Error(errorData.error || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
       }
 
-      await updateCart();
+      const updatedCart = await res.json();
+      setCart(updatedCart);
     } catch (error) {
-      setError("مشکلی در کاهش تعداد پیش آمده است");
+      setError(error.message || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
+      setCart((prev) => ({
+        ...prev,
+        items: prev.items.filter((item) => item.product?._id !== product.id),
+      }));
     } finally {
       setUpdatingItem(null);
-    }
-  }
-
-  async function increaseQuantity(productId) {
-    try {
-      const item = cart.items.find((item) => item.product._id === productId);
-      if (!item) {
-        setError("محصول مورد نظر یافت نشد");
-        return;
-      }
-
-      setUpdatingItem(productId);
-
-      await addToCart(productId, 1);
-    } catch (error) {
-      setError("مشکلی در افزایش تعداد پیش آمده است");
-    } finally {
-      setUpdatingItem(null);
+      isUpdating.current = false;
     }
   }
 
   async function removeFromCart(productId) {
+    if (isUpdating.current) return;
+    isUpdating.current = true;
+
     try {
       setUpdatingItem(productId);
+      setError(null);
+
+      setCart((prev) => {
+        const newItems = prev.items.filter((item) => item.product?._id !== productId);
+        return {
+          ...prev,
+          items: newItems,
+          discountPrice: newItems.length === 0 ? 0 : prev.discountPrice,
+        };
+      });
+
       const res = await fetch("/api/cart", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId }),
+        credentials: "include",
       });
 
       if (!res.ok) {
         const errorData = await res.json();
-        setError(errorData.message || "مشکلی در حذف محصول پیش آمده است");
-        return;
+        throw new Error(errorData.error || "مشکلی در حذف محصول پیش آمده است");
       }
 
-      await updateCart();
+      const updatedCart = await res.json();
+      setCart(updatedCart);
     } catch (error) {
-      setError("مشکلی در حذف محصول پیش آمده است");
+      setError(error.message || "مشکلی در حذف محصول پیش آمده است");
+      await updateCart();
     } finally {
       setUpdatingItem(null);
+      isUpdating.current = false;
     }
   }
 
-  function clearCart() {
-    setCart({ items: [], discountPrice: 0 });
+  async function clearCart() {
+    if (isUpdating.current) return;
+    isUpdating.current = true;
+
+    try {
+      setCart({ items: [], discountPrice: 0 });
+
+      const res = await fetch("/api/cart", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clearAll: true }),
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "مشکلی در خالی کردن سبد پیش آمده است");
+      }
+
+      const updatedCart = await res.json();
+      setCart(updatedCart);
+    } catch (error) {
+      setError(error.message || "مشکلی در خالی کردن سبد پیش آمده است");
+      await updateCart();
+    } finally {
+      isUpdating.current = false;
+    }
   }
 
   return (
@@ -156,11 +224,10 @@ export function CartProvider({ children }) {
         cart,
         setCart,
         error,
+        setError,
         loading,
         updatingItem,
         addToCart,
-        decreaseQuantity,
-        increaseQuantity,
         removeFromCart,
         clearCart,
       }}

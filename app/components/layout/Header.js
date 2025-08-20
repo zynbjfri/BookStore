@@ -10,6 +10,7 @@ import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import Link from "next/link";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
+import { useSession } from "next-auth/react";
 
 // تابع ساختاردهی منو به صورت درختی
 const buildMenuTree = (items) => {
@@ -56,7 +57,7 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
-      e.stopPropagation(); // جلوگیری از نشت رویداد
+      e.stopPropagation();
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
@@ -87,7 +88,6 @@ const MenuItem = ({ menu, onItemClick }) => {
 
 const Header = () => {
   const { startLoading, stopLoading } = usePageLoader();
-
   const [menus, setMenus] = useState([]);
   const [loadingMenus, setLoadingMenus] = useState(false);
   const [search, setSearch] = useState("");
@@ -102,28 +102,31 @@ const Header = () => {
   const pathname = usePathname();
   const menuRef = useRef(null);
   const searchRef = useRef(null);
+  const cartRef = useRef(null);
+  const { data: session } = useSession();
+  const { cart, removeFromCart, error, setError } = useCart();
+  const [alert, setAlert] = useState({ show: false, message: "", type: "" });
+  const totalItems = cart?.items?.length || 0;
 
-  const { cart, decreaseQuantity } = useCart();
-  const totalItems =
-    cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-
-  // بررسی مسیر فعلی
   const isAdminPage = pathname?.startsWith("/admin");
+  const isAdmin = session?.user?.role === "admin";
+
+  // تابع showAlert
+  const showAlert = (message, type) => {
+    setAlert({ show: true, message, type });
+    setTimeout(() => setAlert({ show: false, message: "", type: "" }), 5000);
+  };
 
   useEffect(() => {
     const fetchInitialData = async () => {
       startLoading();
       setLoadingMenus(true);
-
       try {
-        // اجرای همزمان درخواست‌های تنظیمات و منوها
         const [settingsRes, menusRes] = await Promise.all([
           fetch("/api/settings").then((res) => res.json()),
           fetch("/api/menus").then((res) => res.json()),
         ]);
-
         setSetting(settingsRes);
-
         const activeMenus = menusRes.filter((item) => item.isActive);
         const menuTree = buildMenuTree(activeMenus);
         setMenus(menuTree);
@@ -134,17 +137,17 @@ const Header = () => {
         setLoadingMenus(false);
       }
     };
-
     fetchInitialData();
   }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      // برای سرچ
+      if (cartRef.current && !cartRef.current.contains(e.target)) {
+        setCartDropdownOpen(false);
+      }
       if (searchRef.current && !searchRef.current.contains(e.target)) {
         setShowResults(false);
       }
-      // برای منو
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowResults(false);
         if (mobileMenuOpen) {
@@ -157,19 +160,22 @@ const Header = () => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (isAdmin) {
+      setCartDropdownOpen(false);
+    }
+  }, [isAdmin]);
+
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearch(value);
-
     if (debounceRef.current) clearTimeout(debounceRef.current);
-
     debounceRef.current = setTimeout(async () => {
       if (!value.trim()) {
         setResults([]);
         setShowResults(false);
         return;
       }
-
       setLoadingSearch(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
@@ -195,22 +201,34 @@ const Header = () => {
     setCartDropdownOpen((prev) => !prev);
   };
 
+  useEffect(() => {
+    setCartDropdownOpen(false);
+    setMobileMenuOpen(false);
+    setShowResults(false);
+  }, [pathname]);
+
+  const totalPrice =
+    cart?.items?.reduce((total, item) => total + (item.product?.price || 0), 0) ||
+    0;
+  const totalDiscountedPrice =
+    cart?.items?.reduce(
+      (total, item) => total + (item.product?.discountedPrice || 0),
+      0
+    ) || 0;
+  const payableAmount =
+    cart?.items?.length > 0
+      ? totalPrice - totalDiscountedPrice - (cart?.discountPrice || 0)
+      : 0;
+
   return (
     <header className="header-fixed bg-white shadow-sm py-3 px-3 px-sm-4 z-1000">
       <div className="container-xxl d-flex align-items-center justify-content-between gap-3">
-        {/* لوگو */}
-        <a
+        <Link
           href="/"
           className="d-flex align-items-center gap-2 d-none d-md-flex"
         >
           {setting?.logo ? (
-            <Image
-              src={setting.logo}
-              alt="Logo"
-              width={60}
-              height={60}
-              priority
-            />
+            <Image src={setting.logo} alt="Logo" width={60} height={60} priority />
           ) : (
             <Image
               src="/LOGO.jpeg"
@@ -220,9 +238,8 @@ const Header = () => {
               priority
             />
           )}
-        </a>
+        </Link>
 
-        {/* دکمه همبرگری موبایل */}
         <button
           className="hamburger-btn d-md-none border-0 bg-transparent"
           onClick={(e) => {
@@ -234,7 +251,6 @@ const Header = () => {
           <FaIcons.FaBars size={24} />
         </button>
 
-        {/* سرچ */}
         {!mobileMenuOpen && (
           <div
             className="search-wrapper position-relative"
@@ -252,9 +268,8 @@ const Header = () => {
             <span className="search-icon">
               <FiSearch size={18} />
             </span>
-
             {search.trim() && showResults && (
-              <div className="search-results ">
+              <div className="search-results">
                 {loadingSearch ? (
                   <div className="search-loading">در حال جست‌وجو...</div>
                 ) : results.length > 0 ? (
@@ -265,16 +280,13 @@ const Header = () => {
                       onClick={() => {
                         setSearch(item.label);
                         setShowResults(false);
-
                         if (item.type === "tag") {
                           router.push(
                             `/products/tags?q=${encodeURIComponent(item.label)}`
                           );
                         } else if (item.type === "author") {
                           router.push(
-                            `/products/author?q=${encodeURIComponent(
-                              item.label
-                            )}`
+                            `/products/author?q=${encodeURIComponent(item.label)}`
                           );
                         } else if (item.type === "product") {
                           router.push(`/products/${item._id}`);
@@ -302,99 +314,131 @@ const Header = () => {
         )}
 
         <div className="d-flex gap-2 align-items-center justify-content-end">
-          {/* بخش ورود و خروج */}
           <div className="auth-buttons d-flex gap-2 align-items-center d-none d-sm-flex">
             <RoleBasedDashboardLink />
             <LogoutButton />
           </div>
-          {/* سبد خرید */}
-          {!isAdminPage && (
-            <section className="header-cart CartDropdown d-inline position-relative">
+          {!isAdmin && !isAdminPage && (
+            <section
+              className="header-cart CartDropdown d-inline position-relative"
+              ref={cartRef}
+            >
               <button
                 className="position-relative ps-sm-3 header-cart-link"
                 onClick={toggleCartDropdown}
               >
                 <FaShoppingCart />
                 {totalItems > 0 && (
-                  <span
-                    style={{ top: "80%" }}
-                    className="position-absolute start-0 translate-middle badge rounded-pill bg-cart"
-                  >
-                    {totalItems}
-                  </span>
+                  <span className="total-badge">{totalItems}</span>
                 )}
               </button>
-
               {cartDropdownOpen && (
-                <section className="header-cart-dropdown shadow-lg">
-                  <section className="border-bottom d-flex justify-content-between p-2">
+                <section className="header-cart-dropdown shadow-lg rounded-3">
+                  {(error || alert.show) && (
+                    <div
+                      className={`alert alert-${
+                        alert.type || "danger"
+                      } alert-dismissible fade show m-2`}
+                      role="alert"
+                    >
+                      {alert.show ? alert.message : error}
+                      <button
+                        type="button"
+                        className="btn-close"
+                        onClick={() =>
+                          setAlert({ show: false, message: "", type: "" })
+                        }
+                        aria-label="Close"
+                      ></button>
+                    </div>
+                  )}
+                  <section className="border-bottom d-flex justify-content-between p-2 align-items-center">
                     <span className="text-muted">{totalItems} کالا</span>
+                  </section>
+                  <section className="header-cart-dropdown-body m-2">
+                    <table className="table table-sm align-middle mb-0">
+                      <thead className="text-muted small">
+                        <tr>
+                          <th scope="col">کالا</th>
+                          <th scope="col">قیمت</th>
+                          <th scope="col" className="text-center">
+                            حذف
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {cart?.items?.map((item) => {
+                          if (!item?.product) {
+                            return (
+                              <tr key={item._id || Math.random()}>
+                                <td>در حال بارگذاری...</td>
+                                <td>-</td>
+                                <td className="text-center">
+                                  <FaTrash
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() => {
+                                      removeFromCart(item.product?._id).catch(() => {
+                                        showAlert("خطا در حذف محصول", "danger");
+                                      });
+                                    }}
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          }
+                          const name = item.product.name || "محصول نامشخص";
+                          return (
+                            <tr key={item.product._id}>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  {item.product.imageUrl ? (
+                                    <Image
+                                      src={item.product.imageUrl}
+                                      alt={name}
+                                      width={40}
+                                      height={60}
+                                      className="rounded"
+                                      style={{ objectFit: "cover" }}
+                                    />
+                                  ) : (
+                                    <span>تصویر موجود نیست</span>
+                                  )}
+                                  <span className="ms-2">
+                                    {name.length > 10 ? name.slice(0, 10) + "..." : name}
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                {item.product.price
+                                  ? item.product.price.toLocaleString() + " تومان"
+                                  : "-"}
+                              </td>
+                              <td className="text-center">
+                                <FaTrash
+                                  style={{ cursor: "pointer" }}
+                                  onClick={() => {
+                                    removeFromCart(item.product._id).catch(() => {
+                                      showAlert("خطا در حذف محصول", "danger");
+                                    });
+                                  }}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </section>
+                  <section className="header-cart-dropdown-footer px-3 d-flex justify-content-between align-items-center p-2 fw-bold">
+                    <span>مبلغ قابل پرداخت :</span>
+                    <span>{payableAmount.toLocaleString()} تومان</span>
+                  </section>
+                  <section className="cart-btn d-flex justify-content-end m-3">
                     <Link
-                      className="text-decoration-none text-header-cart"
+                      className="bg-cart text-white text-decoration-none px-3 py-2 rounded-2"
                       href="/cart"
                     >
                       مشاهده سبد خرید
-                    </Link>
-                  </section>
-
-                  <section className="header-cart-dropdown-body m-2">
-                    {cart?.items?.map((item) => (
-                      <section
-                        key={item.product._id}
-                        className="header-cart-dropdown-body-item d-flex justify-content-start align-items-center p-2"
-                      >
-                        <Image
-                          src={item.product.imageUrl}
-                          alt={item.product.name}
-                          width={80}
-                          height={50}
-                          style={{ objectFit: "cover" }}
-                          priority
-                        />
-                        <section className="w-100 text-truncate ms-2 d-flex me-2">
-                          {item.product.name}
-                          <section className="bg-cart ms-2 text-quantity">
-                            {item.quantity}
-                          </section>
-                        </section>
-                        <section className="flex-shrink-1">
-                          <a
-                            className="text-muted text-decoration-none p-1"
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              decreaseQuantity(item.product._id);
-                            }}
-                          >
-                            <FaTrash />
-                          </a>
-                        </section>
-                      </section>
-                    ))}
-                  </section>
-
-                  <section className="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
-                    <section className="d-flex">
-                      <section className="me-2">مبلغ قابل پرداخت :</section>
-                      <section>
-                        {cart.items
-                          .reduce(
-                            (total, item) =>
-                              total + (item.product.price || 0) * item.quantity,
-                            0
-                          )
-                          .toLocaleString()}{" "}
-                        تومان
-                      </section>
-                    </section>
-                  </section>
-
-                  <section className="d-flex justify-content-end m-3">
-                    <Link
-                      className="bg-cart text-white text-decoration-none px-2 py-1 rounded-1"
-                      href="/cart"
-                    >
-                      ثبت سفارش
                     </Link>
                   </section>
                 </section>
@@ -403,8 +447,6 @@ const Header = () => {
           )}
         </div>
       </div>
-
-      {/* منوی اصلی */}
       <nav className="d-none d-md-flex gap-4 justify-content-start text-muted position-relative mt-4">
         {loadingMenus ? (
           <span className="text-muted">در حال بارگذاری...</span>
@@ -416,23 +458,17 @@ const Header = () => {
           <span className="text-muted">منویی یافت نشد</span>
         )}
       </nav>
-
-      {/* منوی موبایل */}
       {mobileMenuOpen && (
         <>
           <div
             className="overlay"
             onClick={() => setMobileMenuOpen(false)}
           ></div>
-
           <nav
-            className={`mobile-menu ${
-              mobileMenuOpen ? "open" : ""
-            } d-md-none pt-5`}
+            className={`mobile-menu ${mobileMenuOpen ? "open" : ""} d-md-none pt-5`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* لوگو */}
-            <a href="/">
+            <Link href="/">
               {setting?.logo ? (
                 <Image
                   src={setting.logo}
@@ -450,8 +486,7 @@ const Header = () => {
                   priority
                 />
               )}
-            </a>
-
+            </Link>
             <div className="mt-5">
               {loadingMenus ? (
                 <span className="text-muted">در حال بارگذاری...</span>
@@ -463,7 +498,6 @@ const Header = () => {
                 <span className="text-muted">منویی یافت نشد</span>
               )}
             </div>
-
             <div className="d-flex gap-2 align-items-center justify-content-center mt-5">
               <RoleBasedDashboardLink />
               <LogoutButton />

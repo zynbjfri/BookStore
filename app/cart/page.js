@@ -1,18 +1,59 @@
 "use client";
-
-import Link from "next/link";
 import { useCart } from "../context/CartContext";
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useEffect } from "react";
 import { FaTrash } from "react-icons/fa";
+import { IoInformationCircleOutline } from "react-icons/io5";
+import { useSession } from "next-auth/react";
 import "./../styles/cart.css";
 
 export default function Cart() {
-  const { cart, removeFromCart, increaseQuantity, decreaseQuantity, error } =
-    useCart();
-  const [loadingItem, setLoadingItem] = useState(null);
+  const {
+    cart,
+    setCart,
+    removeFromCart,
+    error,
+    setError,
+    loading,
+    clearCart,
+    updateCart,
+  } = useCart();
+  const { data: session } = useSession();
+  const [discountCode, setDiscountCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState(0);
+  const [discountError, setDiscountError] = useState("");
+  const [isDiscountApplied, setIsDiscountApplied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [alert, setAlert] = useState({ show: false, message: "", type: "" });
 
-  if (!cart || cart.items.length === 0)
+  useEffect(() => {
+    if (cart && cart.discountPrice > 0) {
+      setAppliedDiscount(cart.discountPrice);
+      setIsDiscountApplied(true);
+    } else {
+      setAppliedDiscount(0);
+      setIsDiscountApplied(false);
+      setDiscountCode("");
+    }
+  }, [cart]);
+
+  const showAlert = (message, type) => {
+    setAlert({ show: true, message, type });
+    setTimeout(() => setAlert({ show: false, message: "", type: "" }), 5000);
+  };
+
+  if (loading) {
+    return (
+      <main className="main-body empty-cart">
+        <section className="container-xxl text-center py-5">
+          <h4 className="m-4">در حال بارگذاری سبد خرید...</h4>
+        </section>
+      </main>
+    );
+  }
+
+  if (!cart || !cart.items || cart.items.length === 0) {
     return (
       <main className="main-body empty-cart">
         <section className="container-xxl text-center py-5">
@@ -26,22 +67,126 @@ export default function Cart() {
         </section>
       </main>
     );
+  }
 
-  // // محاسبه مجموع قیمت کالاها بدون تخفیف
   const totalPrice = cart.items.reduce(
-    (total, item) => total + item.product.price * item.quantity,
+    (total, item) => total + (item.product?.price || 0),
     0
   );
-
-  // مجموع تخفیف کالاها
   const totalDiscountedPrice = cart.items.reduce(
-    (total, item) =>
-      total + (item.product?.discountedPrice || 0) * (item.quantity || 0),
+    (total, item) => total + (item.product?.discountedPrice || 0),
     0
   );
+  const payableAmount = totalPrice - totalDiscountedPrice - appliedDiscount;
 
-  // مبلغ قابل پرداخت بعد از تخفیف
-  const payableAmount = totalPrice - totalDiscountedPrice;
+  const applyDiscount = async () => {
+    if (isDiscountApplied) {
+      setDiscountError("شما قبلاً کد تخفیف را اعمال کرده‌اید");
+      showAlert("شما قبلاً کد تخفیف را اعمال کرده‌اید", "danger");
+      return;
+    }
+
+    setDiscountError("");
+    if (!discountCode.trim()) {
+      setDiscountError("کد تخفیف را وارد کنید");
+      showAlert("کد تخفیف را وارد کنید", "danger");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/discountCodes/home", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          credentials: "include",
+        },
+        body: JSON.stringify({ code: discountCode }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "کد تخفیف نامعتبر است");
+      }
+
+      setCart((prev) => ({
+        ...prev,
+        discountPrice: data.discountPrice,
+      }));
+
+      const cartUpdateRes = await fetch("/api/cart", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          credentials: "include",
+        },
+        body: JSON.stringify({ discountPrice: data.discountPrice }),
+      });
+
+      if (!cartUpdateRes.ok) {
+        throw new Error("خطا در به‌روزرسانی سبد خرید");
+      }
+
+      const updatedCart = await cartUpdateRes.json();
+      if (!updatedCart.items || !updatedCart.items.every((item) => item.product)) {
+        throw new Error("داده‌های سبد خرید ناقص است");
+      }
+
+      setCart(updatedCart);
+      setAppliedDiscount(data.discountPrice);
+      setIsDiscountApplied(true);
+      showAlert("کد تخفیف با موفقیت اعمال شد", "success");
+    } catch (error) {
+      setDiscountError(error.message || "مشکلی در اعمال کد تخفیف پیش آمده است");
+      showAlert(error.message || "مشکلی در اعمال کد تخفیف پیش آمده است", "danger");
+      await updateCart();
+    }
+  };
+
+  const handleOrderSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      if (!session || !session.user) {
+        showAlert("لطفاً برای ثبت سفارش وارد حساب کاربری شوید", "danger");
+        setTimeout(() => {
+          window.location.href = "/login?redirect=/cart";
+        }, 2000);
+        return;
+      }
+
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          credentials: "include",
+        },
+        body: JSON.stringify({
+          items: cart.items,
+          totalPrice,
+          totalDiscountedPrice,
+          appliedDiscount,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمده است");
+      }
+
+      showAlert("سفارش شما با موفقیت ثبت شد", "success");
+      await clearCart();
+      setAppliedDiscount(0);
+      setIsDiscountApplied(false);
+      setDiscountCode("");
+      setTimeout(() => {
+        window.location.href = "/order-confirmation";
+      }, 2000);
+    } catch (error) {
+      setError(error.message || "مشکلی در ثبت سفارش پیش آمده است");
+      showAlert(error.message || "مشکلی در ثبت سفارش پیش آمده است", "danger");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <main id="main-body-one-col" className="main-body cart-body">
@@ -57,24 +202,41 @@ export default function Cart() {
                   <section className="content-header-link"></section>
                 </section>
               </section>
-
               <section className="row mt-4">
                 <section className="col-md-9 mb-3">
                   <section className="content-wrapper bg-white p-3 rounded-2">
-                    {error && <span className="text-danger">{error}</span>}
+                    {(error || alert.show) && (
+                      <div
+                        className={`alert alert-${
+                          alert.type || "danger"
+                        } alert-dismissible fade show`}
+                        role="alert"
+                      >
+                        {alert.show ? alert.message : error}
+                        <button
+                          type="button"
+                          className="btn-close"
+                          onClick={() =>
+                            setAlert({ show: false, message: "", type: "" })
+                          }
+                          aria-label="Close"
+                        ></button>
+                      </div>
+                    )}
                     {cart.items.map((item) => {
+                      const name = item.product?.name || "محصول نامشخص";
                       return (
                         <section
-                          className="cart-item d-md-flex py-3"
+                          className="cart-item d-md-flex py-3 border-bottom"
                           key={item.product?._id || item._id}
                         >
                           <section className="cart-img align-self-start flex-shrink-1">
                             {item.product?.imageUrl ? (
                               <Image
-                                src={item.product?.imageUrl}
+                                src={item.product.imageUrl}
                                 width={80}
                                 height={130}
-                                alt={item.product?.name}
+                                alt={name}
                                 priority
                               />
                             ) : (
@@ -82,73 +244,33 @@ export default function Cart() {
                             )}
                           </section>
                           <section className="align-self-start w-100 mt-3 ms-3">
-                            <p className="fw-bold">
-                              {item.product?.name || "محصول نا مشخص"}
-                            </p>
+                            <p className="fw-bold">{name}</p>
                             <section className="mt-4 d-flex">
-                              <section className="cart-product-number d-inline-block me-4">
-                                <button
-                                  className="cart-number-down"
-                                  type="button"
-                                  disabled={
-                                    item.quantity <= 1 ||
-                                    loadingItem === item.product?._id
-                                  }
-                                  onClick={async () => {
-                                    setLoadingItem(item.product?._id);
-                                    await decreaseQuantity(item.product?._id);
-                                    setLoadingItem(null);
-                                  }}
-                                >
-                                  {loadingItem === item.product?._id
-                                    ? "..."
-                                    : "-"}
-                                </button>
-
-                                <input
-                                  type="number"
-                                  value={item.quantity}
-                                  readOnly
-                                />
-
-                                <button
-                                  className="cart-number-up"
-                                  type="button"
-                                  disabled={loadingItem === item.product?._id}
-                                  onClick={async () => {
-                                    setLoadingItem(item.product?._id);
-                                    await increaseQuantity(item.product?._id);
-                                    setLoadingItem(null);
-                                  }}
-                                >
-                                  {loadingItem === item.product?._id
-                                    ? "..."
-                                    : "+"}
-                                </button>
-                              </section>
                               <section className="mt-2">
-                                <section className="text-nowrap fw-bold text-header-cart ">
-                                  {item.product?.price?.toLocaleString()}
-                                  تومان
+                                <section className="text-nowrap fw-bold text-header-cart">
+                                  {(item.product?.price || 0).toLocaleString()} تومان
                                 </section>
+                                {item.product?.discountedPrice > 0 && (
+                                  <section className="text-danger">
+                                    تخفیف: {item.product.discountedPrice.toLocaleString()} تومان
+                                  </section>
+                                )}
                               </section>
                             </section>
                           </section>
-
                           <section className="align-self-end flex-shrink-1 d-flex">
                             <a
                               className="text-decoration-none ms-4 cart-delete d-flex me-2"
                               onClick={(e) => {
                                 e.preventDefault();
-                                removeFromCart(item.product?._id);
+                                removeFromCart(item.product?._id).catch(() => {
+                                  showAlert("خطا در حذف محصول", "danger");
+                                });
                               }}
                             >
                               <FaTrash
-                                style={{
-                                  fontSize: "15px",
-                                  margin: "0 8px",
-                                }}
-                              />{" "}
+                                style={{ fontSize: "15px", margin: "0 8px" }}
+                              />
                               حذف
                             </a>
                           </section>
@@ -173,22 +295,56 @@ export default function Cart() {
                         {totalDiscountedPrice.toLocaleString()} تومان
                       </p>
                     </section>
-
+                    <section className="d-flex justify-content-between align-items-center">
+                      <p className="text-muted">مبلغ کد تخفیف</p>
+                      <p className="text-danger">
+                        {appliedDiscount.toLocaleString()} تومان
+                      </p>
+                    </section>
                     <section className="border-bottom mb-3"></section>
                     <section className="d-flex justify-content-between align-items-center">
                       <p className="text-muted">جمع سبد خرید</p>
                       <p className="fw-bolder">
-                        {payableAmount.toLocaleString()}
-                        تومان
+                        {payableAmount.toLocaleString()} تومان
                       </p>
                     </section>
-                    <section className="">
-                      <Link
-                        href="/checkout"
-                        className="bg-cart text-white text-decoration-none text-center rounded-2 py-1  d-block"
+                    <section className="mt-3">
+                      <section className="d-flex align-items-center p-2 bg-alert-checkout rounded-2 mb-3 text-white">
+                        <IoInformationCircleOutline
+                          style={{ fontSize: "20px", marginLeft: "8px" }}
+                        />
+                        <section>کد تخفیف خود را در این بخش وارد کنید.</section>
+                      </section>
+                      <section className="input-group input-group-sm mb-3">
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={discountCode}
+                          onChange={(e) => setDiscountCode(e.target.value)}
+                          placeholder="کد تخفیف را وارد کنید"
+                          disabled={isDiscountApplied}
+                        />
+                        <button
+                          className="bg-cart text-white text-decoration-none text-center border-0"
+                          onClick={applyDiscount}
+                          type="button"
+                          disabled={isDiscountApplied}
+                        >
+                          اعمال کد
+                        </button>
+                      </section>
+                      {discountError && (
+                        <p className="text-danger mb-3">{discountError}</p>
+                      )}
+                    </section>
+                    <section>
+                      <button
+                        className="mt-3 bg-cart text-white text-decoration-none text-center border-0 px-3 py-1 rounded-2 d-block"
+                        onClick={handleOrderSubmit}
+                        disabled={isSubmitting}
                       >
-                        تکمیل فرآیند خرید
-                      </Link>
+                        {isSubmitting ? "در حال پردازش..." : "ثبت سفارش"}
+                      </button>
                     </section>
                   </section>
                 </section>

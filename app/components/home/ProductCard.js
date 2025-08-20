@@ -4,9 +4,11 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
+import { useSession } from "next-auth/react";
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
+  const { data: session } = useSession();
   const [localError, setLocalError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,11 +19,22 @@ const ProductCard = ({ product }) => {
 
   const finalPrice = hasDiscount ? product.discountedPrice : product.price;
 
-  const handleAddToCart = async (productId) => {
+  const handleAddToCart = async () => {
+    if (session?.user?.role === "admin") {
+      setLocalError("ادمین‌ها نمی‌توانند به سبد خرید اضافه کنند");
+      return;
+    }
+
     setLocalError(null);
     setLoading(true);
     try {
-      await addToCart(productId, 1);
+      await addToCart({
+        id: product._id,
+        name: product.name,
+        price: product.price,
+        discountedPrice: product.discountedPrice || 0,
+        imageUrl: product.imageUrl,
+      });
     } catch (err) {
       setLocalError("افزودن به سبد خرید با خطا مواجه شد");
     } finally {
@@ -42,7 +55,6 @@ const ProductCard = ({ product }) => {
                 height={250}
                 priority
               />
-
               {(product.fileType === "mp3" || product.fileType === "wav") && (
                 <FaHeadphones
                   className="audio-icon"
@@ -51,7 +63,6 @@ const ProductCard = ({ product }) => {
                 />
               )}
             </section>
-
             <section className="mt-3">
               <h6 className="product-name">
                 {product.name.length > 25
@@ -63,7 +74,6 @@ const ProductCard = ({ product }) => {
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
-
             <section className="product-price-wrapper flex items-center gap-2 mt-1">
               {hasDiscount ? (
                 <>
@@ -81,19 +91,15 @@ const ProductCard = ({ product }) => {
               )}
             </section>
           </Link>
-
-          {/* دکمه افزودن به سبد خرید */}
           <button
-            onClick={() => handleAddToCart(product._id)}
-            disabled={loading}
+            onClick={handleAddToCart}
+            disabled={loading || session?.user?.role === "admin"}
             className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
             title="افزودن به سبد خرید"
             aria-label="افزودن به سبد خرید"
           >
             {loading ? "در حال افزودن..." : <FaCartPlus />}
           </button>
-
-          {/* نمایش خطا (اختیاری) */}
           {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>

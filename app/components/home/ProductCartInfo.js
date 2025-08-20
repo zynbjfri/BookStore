@@ -32,7 +32,17 @@ const ProductCartInfo = ({ product }) => {
         <p className="fw-bolder">{payableAmount.toLocaleString()} تومان</p>
       </section>
 
-      {product?._id && <AddToCartButton productId={product._id} />}
+      {product?._id && (
+        <AddToCartButton
+          productId={product._id}
+          productDetails={{
+            name: product.name,
+            price: product.price,
+            discountedPrice: product.discountedPrice,
+            imageUrl: product.imageUrl,
+          }}
+        />
+      )}
     </section>
   );
 };

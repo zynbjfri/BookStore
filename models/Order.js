@@ -22,6 +22,11 @@ const OrderSchema = new mongoose.Schema(
           type: Number,
           required: true,
         },
+        discountedPrice: {
+          type: Number,
+          default: 0,
+          min: [0, "قیمت تخفیفی نمی‌تواند منفی باشد"],
+        },
       },
     ],
     discountPrice: {
@@ -31,6 +36,11 @@ const OrderSchema = new mongoose.Schema(
     totalPrice: {
       type: Number,
       required: true,
+    },
+    totalDiscountedPrice: {
+      type: Number,
+      default: 0,
+      min: [0, "مجموع تخفیف‌های کالا نمی‌تواند منفی باشد"],
     },
     finalPrice: {
       type: Number,
@@ -58,7 +68,6 @@ const OrderSchema = new mongoose.Schema(
       type: Date,
     },
   },
-
   { timestamps: true }
 );
 

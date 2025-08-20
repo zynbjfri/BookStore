@@ -5,7 +5,13 @@ const CartSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      index: true,
+      default: null, // برای کاربران مهمان null می‌ماند
+    },
+    guestSessionId: {
+      type: String,
+      index: true,
+      default: null, // برای کاربران مهمان
     },
     items: [
       {
@@ -14,15 +20,12 @@ const CartSchema = new mongoose.Schema(
           ref: "Product",
           required: true,
         },
-        quantity: {
-          type: Number,
-          required: true,
-          default: 1,
-          min: 1,
-        },
       },
     ],
-    discountPrice: { type: Number, default: 0 },
+    discountPrice: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );
