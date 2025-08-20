@@ -198,7 +198,6 @@
   background-color: #b068c2;
 }
 
-
 .alert {
   margin-bottom: 1rem;
   font-size: 0.9rem;
@@ -209,4 +208,16 @@
 .header-cart-dropdown-body {
   max-height: 200px;
   overflow-y: auto;
+}
+
+.content-header-link button {
+  background: none;
+  border: none;
+  padding: none;
+  color: #73138e;
+  transition: all 0.3s;
+}
+
+.content-header-link button:hover {
+  color: var(--active-color);
 }

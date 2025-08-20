@@ -6,13 +6,12 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import RoleBasedDashboardLink from "../ui/auth/RoleBasedDashboardLink";
 import LogoutButton from "../ui/auth/LogoutButton";
-import { FaBook, FaTag, FaShoppingCart, FaTrash } from "react-icons/fa";
-import { useCart } from "@/app/context/CartContext";
-import Link from "next/link";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
+import CartDropdown from "../ui/CartDropdown";
 
-// تابع ساختاردهی منو به صورت درختی
+// تابع buildMenuTree 
 const buildMenuTree = (items) => {
   const map = {};
   const roots = [];
@@ -48,7 +47,7 @@ const buildMenuTree = (items) => {
   return roots;
 };
 
-// آیتم منو
+// کامپوننت MenuItem 
 const MenuItem = ({ menu, onItemClick }) => {
   const [open, setOpen] = useState(false);
   const Icon = FaIcons[menu.icon] || FaIcons.FaBook;
@@ -94,20 +93,17 @@ const Header = () => {
   const [results, setResults] = useState([]);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [cartDropdownOpen, setCartDropdownOpen] = useState(false); // state برای CartDropdown
   const debounceRef = useRef(null);
   const router = useRouter();
   const [setting, setSetting] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
   const pathname = usePathname();
   const menuRef = useRef(null);
   const searchRef = useRef(null);
-  const cartRef = useRef(null);
+  const cartRef = useRef(null); // ref برای CartDropdown
   const { data: session } = useSession();
-  const { cart, removeFromCart, error, setError } = useCart();
   const [alert, setAlert] = useState({ show: false, message: "", type: "" });
-  const totalItems = cart?.items?.length || 0;
-
   const isAdminPage = pathname?.startsWith("/admin");
   const isAdmin = session?.user?.role === "admin";
 
@@ -116,6 +112,31 @@ const Header = () => {
     setAlert({ show: true, message, type });
     setTimeout(() => setAlert({ show: false, message: "", type: "" }), 5000);
   };
+
+  // بستن CartDropdown با تغییر مسیر
+  useEffect(() => {
+    setCartDropdownOpen(false);
+  }, [pathname]);
+
+  // مدیریت کلیک بیرون
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowResults(false);
+      }
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowResults(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
+      }
+      if (cartRef.current && !cartRef.current.contains(e.target)) {
+        setCartDropdownOpen(false);
+      }
+    };
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [mobileMenuOpen, cartDropdownOpen]);
 
   useEffect(() => {
     const fetchInitialData = async () => {
@@ -139,32 +160,6 @@ const Header = () => {
     };
     fetchInitialData();
   }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (cartRef.current && !cartRef.current.contains(e.target)) {
-        setCartDropdownOpen(false);
-      }
-      if (searchRef.current && !searchRef.current.contains(e.target)) {
-        setShowResults(false);
-      }
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setShowResults(false);
-        if (mobileMenuOpen) {
-          setMobileMenuOpen(false);
-        }
-        setCartDropdownOpen(false);
-      }
-    };
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    if (isAdmin) {
-      setCartDropdownOpen(false);
-    }
-  }, [isAdmin]);
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -191,34 +186,6 @@ const Header = () => {
       }
     }, 400);
   };
-
-  const toggleCartDropdown = (e) => {
-    e.stopPropagation();
-    if (!cart?.items || cart.items.length === 0) {
-      router.push("/cart");
-      return;
-    }
-    setCartDropdownOpen((prev) => !prev);
-  };
-
-  useEffect(() => {
-    setCartDropdownOpen(false);
-    setMobileMenuOpen(false);
-    setShowResults(false);
-  }, [pathname]);
-
-  const totalPrice =
-    cart?.items?.reduce((total, item) => total + (item.product?.price || 0), 0) ||
-    0;
-  const totalDiscountedPrice =
-    cart?.items?.reduce(
-      (total, item) => total + (item.product?.discountedPrice || 0),
-      0
-    ) || 0;
-  const payableAmount =
-    cart?.items?.length > 0
-      ? totalPrice - totalDiscountedPrice - (cart?.discountPrice || 0)
-      : 0;
 
   return (
     <header className="header-fixed bg-white shadow-sm py-3 px-3 px-sm-4 z-1000">
@@ -294,10 +261,10 @@ const Header = () => {
                       }}
                     >
                       {item.type === "product" && (
-                        <FaBook className="search-icon-item" />
+                        <FaIcons.FaBook className="search-icon-item" />
                       )}
                       {item.type === "tag" && (
-                        <FaTag className="search-icon-item" />
+                        <FaIcons.FaTag className="search-icon-item" />
                       )}
                       {item.type === "author" && (
                         <FaIcons.FaUser className="search-icon-item" />
@@ -318,133 +285,15 @@ const Header = () => {
             <RoleBasedDashboardLink />
             <LogoutButton />
           </div>
-          {!isAdmin && !isAdminPage && (
-            <section
-              className="header-cart CartDropdown d-inline position-relative"
-              ref={cartRef}
-            >
-              <button
-                className="position-relative ps-sm-3 header-cart-link"
-                onClick={toggleCartDropdown}
-              >
-                <FaShoppingCart />
-                {totalItems > 0 && (
-                  <span className="total-badge">{totalItems}</span>
-                )}
-              </button>
-              {cartDropdownOpen && (
-                <section className="header-cart-dropdown shadow-lg rounded-3">
-                  {(error || alert.show) && (
-                    <div
-                      className={`alert alert-${
-                        alert.type || "danger"
-                      } alert-dismissible fade show m-2`}
-                      role="alert"
-                    >
-                      {alert.show ? alert.message : error}
-                      <button
-                        type="button"
-                        className="btn-close"
-                        onClick={() =>
-                          setAlert({ show: false, message: "", type: "" })
-                        }
-                        aria-label="Close"
-                      ></button>
-                    </div>
-                  )}
-                  <section className="border-bottom d-flex justify-content-between p-2 align-items-center">
-                    <span className="text-muted">{totalItems} کالا</span>
-                  </section>
-                  <section className="header-cart-dropdown-body m-2">
-                    <table className="table table-sm align-middle mb-0">
-                      <thead className="text-muted small">
-                        <tr>
-                          <th scope="col">کالا</th>
-                          <th scope="col">قیمت</th>
-                          <th scope="col" className="text-center">
-                            حذف
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {cart?.items?.map((item) => {
-                          if (!item?.product) {
-                            return (
-                              <tr key={item._id || Math.random()}>
-                                <td>در حال بارگذاری...</td>
-                                <td>-</td>
-                                <td className="text-center">
-                                  <FaTrash
-                                    style={{ cursor: "pointer" }}
-                                    onClick={() => {
-                                      removeFromCart(item.product?._id).catch(() => {
-                                        showAlert("خطا در حذف محصول", "danger");
-                                      });
-                                    }}
-                                  />
-                                </td>
-                              </tr>
-                            );
-                          }
-                          const name = item.product.name || "محصول نامشخص";
-                          return (
-                            <tr key={item.product._id}>
-                              <td>
-                                <div className="d-flex align-items-center">
-                                  {item.product.imageUrl ? (
-                                    <Image
-                                      src={item.product.imageUrl}
-                                      alt={name}
-                                      width={40}
-                                      height={60}
-                                      className="rounded"
-                                      style={{ objectFit: "cover" }}
-                                    />
-                                  ) : (
-                                    <span>تصویر موجود نیست</span>
-                                  )}
-                                  <span className="ms-2">
-                                    {name.length > 10 ? name.slice(0, 10) + "..." : name}
-                                  </span>
-                                </div>
-                              </td>
-                              <td>
-                                {item.product.price
-                                  ? item.product.price.toLocaleString() + " تومان"
-                                  : "-"}
-                              </td>
-                              <td className="text-center">
-                                <FaTrash
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => {
-                                    removeFromCart(item.product._id).catch(() => {
-                                      showAlert("خطا در حذف محصول", "danger");
-                                    });
-                                  }}
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </section>
-                  <section className="header-cart-dropdown-footer px-3 d-flex justify-content-between align-items-center p-2 fw-bold">
-                    <span>مبلغ قابل پرداخت :</span>
-                    <span>{payableAmount.toLocaleString()} تومان</span>
-                  </section>
-                  <section className="cart-btn d-flex justify-content-end m-3">
-                    <Link
-                      className="bg-cart text-white text-decoration-none px-3 py-2 rounded-2"
-                      href="/cart"
-                    >
-                      مشاهده سبد خرید
-                    </Link>
-                  </section>
-                </section>
-              )}
-            </section>
-          )}
+          <div ref={cartRef}>
+            <CartDropdown
+              isAdmin={isAdmin}
+              isAdminPage={isAdminPage}
+              showAlert={showAlert}
+              cartDropdownOpen={cartDropdownOpen}
+              setCartDropdownOpen={setCartDropdownOpen}
+            />
+          </div>
         </div>
       </div>
       <nav className="d-none d-md-flex gap-4 justify-content-start text-muted position-relative mt-4">

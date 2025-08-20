@@ -79,7 +79,10 @@ export function CartProvider({ children }) {
       const res = await fetch("/api/cart", { credentials: "include" });
       if (res.ok) {
         const updatedCart = await res.json();
-        if (!updatedCart.items || !updatedCart.items.every((item) => item.product)) {
+        if (
+          !updatedCart.items ||
+          !updatedCart.items.every((item) => item.product)
+        ) {
           throw new Error("داده‌های سبد خرید ناقص است");
         }
         setCart(updatedCart);
@@ -132,7 +135,9 @@ export function CartProvider({ children }) {
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.error || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
+        throw new Error(
+          errorData.error || "مشکلی در اضافه کردن به سبد خرید پیش آمده است"
+        );
       }
 
       const updatedCart = await res.json();
@@ -158,7 +163,9 @@ export function CartProvider({ children }) {
       setError(null);
 
       setCart((prev) => {
-        const newItems = prev.items.filter((item) => item.product?._id !== productId);
+        const newItems = prev.items.filter(
+          (item) => item.product?._id !== productId
+        );
         return {
           ...prev,
           items: newItems,
@@ -205,7 +212,9 @@ export function CartProvider({ children }) {
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.error || "مشکلی در خالی کردن سبد پیش آمده است");
+        throw new Error(
+          errorData.error || "مشکلی در خالی کردن سبد پیش آمده است"
+        );
       }
 
       const updatedCart = await res.json();
