@@ -194,6 +194,11 @@ const Header = () => {
       }
     }, 400);
   };
+  useEffect(() => {
+    if (cart?.items?.length === 0) {
+      setCartDropdownOpen(false);
+    }
+  }, [cart]);
 
   const toggleCartDropdown = (e) => {
     e.stopPropagation();
