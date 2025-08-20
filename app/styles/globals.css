@@ -242,7 +242,7 @@ html {
 .btn-custom-submit:hover {
   background-color: #460c92;
 }
-.btn-custom-edit {
+.btn-custom-edit  {
   background-color: #62499c;
 }
 
@@ -266,7 +266,8 @@ html {
 }
 .btn-custom-edit,
 .btn-custom-delete,
-.btn-custom-file {
+.btn-custom-file 
+{
   color: var(--text-color);
   transition: all 0.3s ease;
   border: none;
@@ -621,7 +622,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .custom-name-query {
-  font-size: 0.75rem !important;
+  font-size: 0.85rem !important;
   color: black !important;
 }
 
@@ -1540,6 +1541,40 @@ header {
   justify-items: center;
   margin: 0 auto;
   max-width: 1200px;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  align-items: center;
+} 
+.pagination-button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #9925eb; /* آبی */
+  color: white;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pagination-button:hover {
+  background-color: #be5be5; /* تیره‌تر هنگام هاور */
+}
+.pagination-button:disabled {
+  background-color: #d1d5db; 
+  color: #6b7280; 
+  cursor: not-allowed;
+}
+
+/* متن شماره صفحه */
+.pagination-info {
+  color: #4b5563;
+  font-size: 0.875rem; 
+  font-weight: 500;
 }
 .card-style {
   border: 1px solid #e5e7eb;

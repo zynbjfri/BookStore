@@ -1,16 +1,33 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
 import { getDiscountedProducts } from "@/app/home/lib/getDiscountedProducts";
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
+import Pagination from "@/app/components/home/Pagination";
 
-const discountedBooks = async () => {
-  const data = await getDiscountedProducts();
+const DiscountedBooks = () => {
+  const [books, setBooks] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
 
-  const sorted = data.sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  );
+  useEffect(() => {
+    const fetchBooks = async () => {
+      const data = await getDiscountedProducts();
+      const sorted = data.sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+      setBooks(sorted);
+    };
+    fetchBooks();
+  }, []);
+
+  const totalPages = Math.ceil(books.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentBooks = books.slice(startIndex, endIndex);
 
   return (
     <ProductPageWrapper>
@@ -25,13 +42,24 @@ const discountedBooks = async () => {
                 <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
               </Link>
             </section>
+
+            {/* گرید کتاب‌ها */}
             <section className="books-grid">
-              {sorted.map((book) => (
+              {currentBooks.map((book) => (
                 <div className="col" key={book._id}>
                   <ProductCard product={book} />
                 </div>
               ))}
             </section>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            )}
           </section>
         </section>
       </section>
@@ -39,4 +67,4 @@ const discountedBooks = async () => {
   );
 };
 
-export default discountedBooks;
+export default DiscountedBooks;

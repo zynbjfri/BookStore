@@ -94,13 +94,13 @@ const ProductCard = ({ product }) => {
             </section>
           </Link>
 
-          <a
+          <button
             onClick={() => handleAddToCart(product._id)}
             disabled={loading}
             className="add-to-cart-btn"
           >
             {loading ? "در حال افزودن..." : <FaCartPlus />}
-          </a>
+          </button>
           {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>
