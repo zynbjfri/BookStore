@@ -101,13 +101,12 @@ const UpdateProduct = () => {
       return false;
     }
 
-    if (Number(price) <= 0) {
-      setFormError("قیمت محصول باید یک مقدار مثبت باشد");
+    if (price === "" || isNaN(Number(price)) || Number(price) < 0) {
+      setFormError("قیمت محصول نمی‌تواند منفی باشد");
       return false;
     }
-
-    if (discountedPrice && Number(discountedPrice) >= Number(price)) {
-      setFormError("قیمت تخفیفی باید کمتر از قیمت اصلی باشد");
+    if (Number(price) === 0 && Number(discountedPrice) > 0) {
+      setFormError("برای محصول رایگان، قیمت تخفیفی باید ۰ باشد");
       return false;
     }
     if (!category) {
@@ -311,7 +310,7 @@ const UpdateProduct = () => {
               alt="تصویر محصول"
               thumbnail
               style={{ width: "150px", marginTop: "10px" }}
-              priority
+              priority={true} 
             />
           )}
         </Form.Group>

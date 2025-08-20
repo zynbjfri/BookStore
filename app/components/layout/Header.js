@@ -56,7 +56,7 @@ const MenuItem = ({ menu, onItemClick }) => {
   const handleClick = (e) => {
     if (hasChildren) {
       e.preventDefault();
-      e.stopPropagation(); // جلوگیری از نشت رویداد
+      e.stopPropagation();
       setOpen((prev) => !prev);
     } else {
       onItemClick?.();
@@ -173,7 +173,16 @@ const Header = () => {
       setLoadingSearch(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
-        const data = await res.json();
+        let data = await res.json();
+        
+        const uniqueAuthors = new Map();
+        data = data.filter((item) => {
+          if (item.type === "author") {
+            if (uniqueAuthors.has(item.label)) return false;
+            uniqueAuthors.set(item.label, true);
+          }
+          return true;
+        });
         setResults(data);
         setShowResults(true);
       } catch (err) {
@@ -185,6 +194,11 @@ const Header = () => {
       }
     }, 400);
   };
+  useEffect(() => {
+    if (cart?.items?.length === 0) {
+      setCartDropdownOpen(false);
+    }
+  }, [cart]);
 
   const toggleCartDropdown = (e) => {
     e.stopPropagation();
@@ -263,7 +277,8 @@ const Header = () => {
                       key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.label);
+                        setSearch("");
+                        setResults([]);
                         setShowResults(false);
 
                         if (item.type === "tag") {
