@@ -181,7 +181,7 @@ const handleOrderSubmit = async () => {
         totalPrice,
         totalDiscountedPrice,
         appliedDiscount,
-        paymentMethod, // جدید
+        paymentMethod, 
       }),
     });
 

@@ -2,70 +2,29 @@ import mongoose from "mongoose";
 
 const PaymentSchema = new mongoose.Schema(
   {
-    transactionId: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    product: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Product",
-      required: function () {
-        return this.type === "product";
-      },
-    },
-    amount: {
-      type: Number,
-      required: true,
-    },
+    transactionId: { type: String, required: true, unique: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    products: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+    amount: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["pending", "paid", "failed"],
+      enum: ["pending", "processing", "completed", "failed", "canceled"],
       default: "pending",
     },
-    method: {
-      type: String,
-      enum: ["wallet", "zarinpal", "payir", "paypal"],
-      required: true,
-    },
+    method: { type: String, enum: ["wallet", "zarinpal"], required: true },
     type: {
       type: String,
-      enum: ["product", "wallet"],
-      default: "product",
+      enum: ["productPayment", "walletPayment"],
+      default: "productPayment",
     },
-    paidAt: {
-      type: Date,
-      default: null,
-    },
-    cardNumberMasked: {
-      type: String,
-      default: "",
-    },
-    ipAddress: {
-      type: String,
-      default: "",
-    },
-    gatewayResponse: {
-      type: mongoose.Schema.Types.Mixed,
-      default: null,
-    },
-    errorMessage: {
-      type: String,
-      default: "",
-    },
-    description: {
-      type: String,
-      default: "",
-    },
+    paidAt: { type: Date },
+    cardNumberMasked: { type: String, default: "" },
+    ipAddress: { type: String, default: "" },
+    gatewayResponse: { type: String, default: "" },
+    errorMessage: { type: String, default: "" },
+    description: { type: String, default: "" },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 export default mongoose.models.Payment ||

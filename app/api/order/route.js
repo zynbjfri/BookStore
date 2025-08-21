@@ -14,7 +14,6 @@ export async function POST(req) {
   try {
     await connectToDatabase();
     const session = await getServerSession({ req, ...authOptions });
-
     if (!session?.user)
       return NextResponse.json(
         { error: "برای ثبت سفارش باید وارد شوید" },
@@ -107,10 +106,13 @@ export async function POST(req) {
       totalDiscountedPrice: serverTotalDiscountedPrice,
       discountPrice: serverDiscountPrice,
       finalPrice: serverFinalPrice,
-      status: paymentMethod === "gateway" ? "pending" : "completed", 
+      status: paymentMethod === "gateway" ? "pending" : "completed",
       paymentMethod: paymentMethod === "gateway" ? "gateway" : "wallet",
+      type: "productPayment",
       isDownloadable,
     });
+
+    const productIds = validatedItems.map((item) => item.product);
 
     // خالی کردن سبد خرید
     await Cart.updateOne(
@@ -130,25 +132,25 @@ export async function POST(req) {
       user.balance -= serverFinalPrice;
       await user.save();
 
-      const transaction = await Transaction.create({
+      await Transaction.create({
         userId: user._id,
         amount: serverFinalPrice,
         type: "walletPayment",
-        status: "success",
+        status: "completed",
         description: `پرداخت سفارش ${newOrder._id} از کیف پول`,
       });
 
       await Payment.create({
         transactionId: `wallet-${newOrder._id}`,
         user: user._id,
+        products: productIds,
         amount: serverFinalPrice,
         method: "wallet",
-        type: "product",
-        status: "paid",
+        type: "productPayment",
+        status: "completed",
       });
 
-      // آپدیت وضعیت سفارش
-      newOrder.status = "پرداخت‌شده";
+      newOrder.status = "completed";
       await newOrder.save();
 
       return NextResponse.json({
@@ -162,17 +164,33 @@ export async function POST(req) {
       const payment = await createPayment(
         serverFinalPrice,
         `پرداخت سفارش ${newOrder._id}`,
-        `${process.env.NEXT_PUBLIC_SITE_URL}/api/payment/callback?orderId=${newOrder._id}`
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/order/verify?orderId=${newOrder._id}`
       );
 
-      await Payment.create({
-        transactionId: payment.authority,
-        user: session.user.id,
-        amount: serverFinalPrice,
-        method: "zarinpal",
-        type: "product",
-        status: "pending",
-      });
+      await Payment.findOneAndUpdate(
+        { transactionId: payment.authority },
+        {
+          user: session.user.id,
+          products: productIds,
+          amount: serverFinalPrice,
+          method: "zarinpal",
+          type: "productPayment",
+          status: "pending",
+        },
+        { upsert: true, new: true }
+      );
+
+      await Transaction.findOneAndUpdate(
+        { trackingCode: payment.authority },
+        {
+          userId: session.user.id,
+          amount: serverFinalPrice,
+          type: "productPayment",
+          status: "pending",
+          description: `پرداخت سفارش ${newOrder._id} در انتظار تایید درگاه`,
+        },
+        { upsert: true, new: true }
+      );
 
       return NextResponse.json({
         message: "در حال انتقال به درگاه...",
@@ -181,7 +199,7 @@ export async function POST(req) {
       });
     }
   } catch (error) {
-    console.error("Error in POST /api/order:", error.message, error.stack);
+    console.error("Error in POST /api/order:", error);
     return NextResponse.json(
       { error: error.message || "خطایی در ثبت سفارش رخ داده است" },
       { status: 500 }

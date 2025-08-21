@@ -2,11 +2,7 @@ import mongoose from "mongoose";
 
 const OrderSchema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     items: [
       {
         product: {
@@ -14,59 +10,34 @@ const OrderSchema = new mongoose.Schema(
           ref: "Product",
           required: true,
         },
-        name: {
-          type: String,
-          required: true,
-        },
-        price: {
-          type: Number,
-          required: true,
-        },
-        discountedPrice: {
-          type: Number,
-          default: 0,
-          min: [0, "قیمت تخفیفی نمی‌تواند منفی باشد"],
-        },
+        name: { type: String, required: true },
+        price: { type: Number, required: true },
+        discountedPrice: { type: Number, default: 0, min: 0 },
       },
     ],
-    discountPrice: {
-      type: Number,
-      default: 0,
-    },
-    totalPrice: {
-      type: Number,
-      required: true,
-    },
-    totalDiscountedPrice: {
-      type: Number,
-      default: 0,
-      min: [0, "مجموع تخفیف‌های کالا نمی‌تواند منفی باشد"],
-    },
-    finalPrice: {
-      type: Number,
-      required: true,
-    },
+    discountPrice: { type: Number, default: 0 },
+    totalPrice: { type: Number, required: true },
+    totalDiscountedPrice: { type: Number, default: 0, min: 0 },
+    finalPrice: { type: Number, required: true },
     status: {
       type: String,
-      required: true,
-      enum: ["pending", "processing", "completed", "canceled"],
+      enum: ["pending", "processing", "completed", "failed", "canceled"],
       default: "pending",
+      required: true,
     },
-    trackingCode: {
-      type: String,
-    },
+    trackingCode: { type: String },
     paymentMethod: {
       type: String,
       enum: ["gateway", "wallet"],
       default: "gateway",
     },
-    isDownloadable: {
-      type: Boolean,
-      default: false,
+    type: {
+      type: String,
+      enum: ["productPayment", "walletPayment"],
+      default: "productPayment",
     },
-    paidAt: {
-      type: Date,
-    },
+    isDownloadable: { type: Boolean, default: false },
+    paidAt: { type: Date },
   },
   { timestamps: true }
 );
