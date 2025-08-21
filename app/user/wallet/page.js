@@ -1,13 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import {
-  Table,
-  Button,
-  Form,
-  Modal,
-  Card,
-  Alert,
-} from "react-bootstrap";
+import { Table, Button, Form, Modal, Card, Alert } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import axios from "axios";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
@@ -27,10 +20,10 @@ const Wallet = () => {
       const res = await axios.get(`/api/wallet`);
       setWallet({
         balance: Number(res.data.balance),
-        transactions: res.data.transactions.map(t => ({
+        transactions: res.data.transactions.map((t) => ({
           ...t,
-          amount: Number(t.amount)
-        }))
+          amount: Number(t.amount),
+        })),
       });
       setFetchLoading(false);
     } catch (err) {
@@ -52,7 +45,11 @@ const Wallet = () => {
 
   const handleAmountChange = (e) => {
     const inputValue = e.target.value.replace(/,/g, "");
-    if (/^\d*$/.test(inputValue) && (!inputValue || (Number(inputValue) >= 0 && Number(inputValue) <= 100000000))) {
+    if (
+      /^\d*$/.test(inputValue) &&
+      (!inputValue ||
+        (Number(inputValue) >= 0 && Number(inputValue) <= 100000000))
+    ) {
       setRawAmount(inputValue);
       setAmount(inputValue ? Number(inputValue).toLocaleString("fa-IR") : "");
     }
@@ -88,6 +85,23 @@ const Wallet = () => {
   }
 
   const balanceInToman = Number(walletBalance) / 10;
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "completed":
+        return { text: "تکمیل شده", className: "status completed" };
+      case "canceled":
+        return { text: "لغو شده", className: "status canceled" };
+      case "pending":
+        return { text: "در انتظار", className: "status pending" };
+      case "processing":
+        return { text: "در حال پردازش", className: "status processing" };
+      case "failed":
+        return { text: "ناموفق", className: "status failed" };
+      default:
+        return { text: status, className: "status pending" };
+    }
+  };
 
   return (
     <>
@@ -140,25 +154,12 @@ const Wallet = () => {
             </tr>
           ) : (
             transactions.map((transaction, index) => {
-              const statusMap = {
-                success: { text: "موفق", className: "bg-success" },
-                failed: { text: "ناموفق", className: "bg-danger" },
-                pending: {
-                  text: "در انتظار",
-                  className: "bg-warning text-dark",
-                },
-              };
-
               const typeMap = {
                 charge: "شارژ کیف پول",
                 walletPayment: "پرداخت از کیف پول",
-                payment: "پرداخت مستقیم",
+                productPayment: "پرداخت مستقیم",
               };
 
-              const statusInfo = statusMap[transaction.status] || {
-                text: transaction.status,
-                className: "bg-secondary",
-              };
 
               const typeText = typeMap[transaction.type] || transaction.type;
 
@@ -186,8 +187,8 @@ const Wallet = () => {
                   </td>
                   <td>{typeText}</td>
                   <td>
-                    <span className={`badge ${statusInfo.className}`}>
-                      {statusInfo.text}
+                    <span className={getStatusClass(transaction.status).className}>
+                      {getStatusClass(transaction.status).text}{" "}
                     </span>
                   </td>
                   <td>{transaction.trackingCode}</td>
