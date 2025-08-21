@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 import moment from "moment-jalaali";
 import ChartSection from "../components/ui/ChartSection";
 import { useDarkMode } from "../context/DarkModeContext";
-import LoadingSpinner from "../components/ui/LoadingSpinner";
 import GeneralError from "../components/ui/GeneralError";
+import GeneralLoading from "../components/ui/GeneralLoading";
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
@@ -60,7 +60,7 @@ const AdminDashboard = () => {
   return (
     <div className={`admin-container ${darkMode ? "dark-mode" : ""}`}>
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : error ? (
         <GeneralError error={error} onRetry={() => window.location.reload()} />
       ) : (

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Container, Row, Form, Alert } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 
 const EditQuestionPage = () => {
@@ -112,7 +112,7 @@ const EditQuestionPage = () => {
             <h4 className="mb-4 text-right">ویرایش سوال متداول</h4>
           </div>
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : error ? (
             <GeneralError message={error} />
           ) : (

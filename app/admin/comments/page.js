@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Container, Row, Table, Button, Alert } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
 import ReplyForm from "@/app/components/ui/ReplyForm";
 import { Star } from "lucide-react";
 import moment from "moment-jalaali";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 moment.loadPersian({ dialect: "persian-modern" });
 
@@ -94,7 +94,7 @@ const Comments = () => {
           {message && <Alert variant="success">{message}</Alert>}
 
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : (
             <Table
               striped

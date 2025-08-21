@@ -1,16 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import {
-  Table,
-  Button,
-  Form,
-  Modal,
-  Card,
-  Alert,
-} from "react-bootstrap";
+import { Table, Button, Form, Modal, Card, Alert } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import axios from "axios";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const Wallet = () => {
   const [showModal, setShowModal] = useState(false);
@@ -27,10 +20,10 @@ const Wallet = () => {
       const res = await axios.get(`/api/wallet`);
       setWallet({
         balance: Number(res.data.balance),
-        transactions: res.data.transactions.map(t => ({
+        transactions: res.data.transactions.map((t) => ({
           ...t,
-          amount: Number(t.amount)
-        }))
+          amount: Number(t.amount),
+        })),
       });
       setFetchLoading(false);
     } catch (err) {
@@ -52,7 +45,11 @@ const Wallet = () => {
 
   const handleAmountChange = (e) => {
     const inputValue = e.target.value.replace(/,/g, "");
-    if (/^\d*$/.test(inputValue) && (!inputValue || (Number(inputValue) >= 0 && Number(inputValue) <= 100000000))) {
+    if (
+      /^\d*$/.test(inputValue) &&
+      (!inputValue ||
+        (Number(inputValue) >= 0 && Number(inputValue) <= 100000000))
+    ) {
       setRawAmount(inputValue);
       setAmount(inputValue ? Number(inputValue).toLocaleString("fa-IR") : "");
     }
@@ -82,7 +79,7 @@ const Wallet = () => {
         <div className="d-flex justify-content-between align-items-center my-4">
           <h4>کیف پول من :</h4>
         </div>
-        <LoadingSpinner />
+        <GeneralLoading />
       </>
     );
   }

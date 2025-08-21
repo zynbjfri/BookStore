@@ -1,6 +1,6 @@
 "use client";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import { useEffect, useState } from "react";
 import { Button, Modal, Table } from "react-bootstrap";
 
@@ -67,7 +67,7 @@ const Payments = () => {
       {success && <div className="alert alert-success">{success}</div>}
       {error && <GeneralError error={error} />}
       {loading && !hasFetchOnce ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table
           striped

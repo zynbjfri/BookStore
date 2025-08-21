@@ -1,12 +1,12 @@
 "use client";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Table } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 import * as FaIcons from "react-icons/fa";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const Menus = () => {
   const [error, setError] = useState("");
@@ -99,7 +99,7 @@ const Menus = () => {
       {success && <div className="alert alert-success">{success}</div>}
       {error && <GeneralError error={error} />}
       {loading && !hasFetchOnce ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table
           striped

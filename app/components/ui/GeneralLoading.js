@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-const LoadingSpinner = () => {
+const GeneralLoading = () => {
   return (
     <div className="vh-100 d-flex flex-column justify-content-start align-items-center pt-5">
       <div className="loading-dots">
@@ -14,4 +14,4 @@ const LoadingSpinner = () => {
   );
 };
 
-export default LoadingSpinner;
+export default GeneralLoading;

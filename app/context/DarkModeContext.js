@@ -10,7 +10,6 @@ export const DarkModeProvider = ({ children }) => {
     const saved = localStorage.getItem("darkMode") === "true";
     setDarkMode(saved);
 
-    // هم body و هم admin-container ها
     document.body.classList.toggle("dark-mode", saved);
     document.querySelectorAll(".admin-container").forEach((el) =>
       el.classList.toggle("dark-mode", saved)

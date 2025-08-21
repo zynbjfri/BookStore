@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import LoadingSpinner from "../LoadingSpinner";
+import GeneralLoading from "../GeneralLoading";
 import "../../../styles/auth.css";
 
 
@@ -12,7 +12,7 @@ export default function RoleBasedDashboardLink({ className }) {
   const role = session?.user?.role;
   if (status==="loading") {
     return (
-      <LoadingSpinner/>
+      <GeneralLoading/>
     );
   }
   if (!session) {

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import { Table, Modal, Button } from "react-bootstrap";
 import Link from "next/link";
@@ -14,6 +13,7 @@ import {
 import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const DiscountCodes = () => {
   const [discounts, setDiscounts] = useState([]);
@@ -94,7 +94,7 @@ const DiscountCodes = () => {
       </div>
       {error && <GeneralError error={error} />}
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table
           striped

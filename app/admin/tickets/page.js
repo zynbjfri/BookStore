@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Alert, Table, Badge, Modal, Button } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 import moment from "moment-jalaali";
 import { FaRegTrashCan } from "react-icons/fa6";
@@ -95,7 +95,7 @@ const Tickets = () => {
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
       {fetchLoading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <div className="overflow-auto">
           <Table

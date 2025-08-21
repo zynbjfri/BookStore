@@ -1,5 +1,5 @@
 "use client";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import React, { useEffect, useState } from "react";
 import { Badge, Button, Form, ListGroup, Modal } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
@@ -159,7 +159,7 @@ const Ticket = () => {
 
       {/* نمایش اسپینر یا لیست تیکت‌ها */}
       {fetchLoading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : tickets.length === 0 ? (
         <div className="m-3 text-muted">هیچ تیکتی ثبت نشده است.</div>
       ) : (

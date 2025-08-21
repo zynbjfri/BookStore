@@ -9,10 +9,9 @@ import {
   AiOutlinePaperClip,
 } from "react-icons/ai";
 import { FaDownload } from "react-icons/fa";
-
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import GeneralError from "@/app/components/ui/GeneralError";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -87,7 +86,7 @@ const Products = () => {
       {error && <GeneralError message={error} onClear={() => setError(null)} />}
 
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : products.length === 0 ? (
         <p className="text-center">هیچ محصولی یافت نشد.</p>
       ) : (
