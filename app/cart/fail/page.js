@@ -3,5 +3,5 @@
 import PaymentResult from "@/app/components/common/PaymentResult";
 
 export default function WalletFailPage() {
-  return <PaymentResult status="fail" redirectTo="/user/wallet" />;
+  return <PaymentResult status="fail" redirectTo="/cart" />;
 }

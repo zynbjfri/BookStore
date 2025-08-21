@@ -36,47 +36,50 @@ export async function GET(req) {
     const paymentResult = await verifyPayment(Authority, order.finalPrice);
 
     if (paymentResult.status === "success") {
+      const trackingCode = paymentResult.ref_id.toString(); // ref_id زرین‌پال به عنوان trackingCode (عدد چندرقمی)
+
       order.status = "completed";
+      order.trackingCode = trackingCode; // ذخیره در Order
       await order.save();
 
       await Transaction.findOneAndUpdate(
-        { trackingCode: Authority },
-        { status: "completed" }
+        { authority: Authority }, // جستجو با authority
+        { status: "completed", trackingCode } // ذخیره trackingCode
       );
 
       await Payment.findOneAndUpdate(
-        { transactionId: Authority },
+        { authority: Authority }, // جستجو با authority
         {
           status: "completed",
           amount: order.finalPrice,
           products: productIds,
+          trackingCode, // ذخیره trackingCode
         },
         { new: true }
       );
 
-      return NextResponse.json({
-        message: "پرداخت موفقیت‌آمیز بود",
-        orderId: order._id,
-      });
+
+      return NextResponse.redirect(
+        `${process.env.NEXTAUTH_URL}/cart/success?ref=${trackingCode}&amount=${order.finalPrice}`
+      );
     } else {
       order.status = "failed";
       await order.save();
 
       await Payment.findOneAndUpdate(
-        { transactionId: Authority },
+        { authority: Authority },
         { status: "failed" },
         { new: true }
       );
 
       await Transaction.findOneAndUpdate(
-        { trackingCode: Authority },
+        { authority: Authority },
         { status: "failed" }
       );
 
-      return NextResponse.json({
-        message: "پرداخت ناموفق بود. لطفاً دوباره تلاش کنید",
-        orderId: order._id,
-      });
+      return NextResponse.redirect(
+        `${process.env.NEXTAUTH_URL}/cart/fail`
+      );
     }
   } catch (error) {
     console.error("Error in GET /api/order/verify:", error);

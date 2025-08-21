@@ -9,6 +9,7 @@ import Transaction from "@/models/Transaction";
 import User from "@/models/User";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { createPayment } from "@/app/lib/zarinpal";
+import generateTrackingCode from "@/app/utils/generateTrackingCode"; // فایل جدید
 
 export async function POST(req) {
   try {
@@ -98,7 +99,7 @@ export async function POST(req) {
       ["pdf", "zip", "mp3", "wav"].includes(item.product?.fileType)
     );
 
-    // ایجاد سفارش
+    // ایجاد سفارش (trackingCode و authority در ادامه تنظیم می‌شوند)
     const newOrder = await Order.create({
       user: session.user.id,
       items: validatedItems,
@@ -108,7 +109,6 @@ export async function POST(req) {
       finalPrice: serverFinalPrice,
       status: paymentMethod === "gateway" ? "pending" : "completed",
       paymentMethod: paymentMethod === "gateway" ? "gateway" : "wallet",
-      type: "productPayment",
       isDownloadable,
     });
 
@@ -132,11 +132,14 @@ export async function POST(req) {
       user.balance -= serverFinalPrice;
       await user.save();
 
+      const trackingCode = await generateTrackingCode(); // تولید کد چندرقمی برای wallet
+
       await Transaction.create({
         userId: user._id,
         amount: serverFinalPrice,
         type: "walletPayment",
         status: "completed",
+        trackingCode, // ذخیره کد چندرقمی
         description: `پرداخت سفارش ${newOrder._id} از کیف پول`,
       });
 
@@ -148,14 +151,17 @@ export async function POST(req) {
         method: "wallet",
         type: "productPayment",
         status: "completed",
+        trackingCode, // ذخیره کد چندرقمی
       });
 
       newOrder.status = "completed";
+      newOrder.trackingCode = trackingCode; // ذخیره در Order
       await newOrder.save();
 
       return NextResponse.json({
         message: "سفارش شما با موفقیت پرداخت شد",
         orderId: newOrder._id,
+        trackingCode, // نمایش به کاربر
       });
     }
 
@@ -170,27 +176,33 @@ export async function POST(req) {
       await Payment.findOneAndUpdate(
         { transactionId: payment.authority },
         {
+          transactionId: payment.authority, // برای zarinpal، transactionId = authority
           user: session.user.id,
           products: productIds,
           amount: serverFinalPrice,
           method: "zarinpal",
           type: "productPayment",
           status: "pending",
+          authority: payment.authority, // ذخیره کد طولانی
         },
         { upsert: true, new: true }
       );
 
       await Transaction.findOneAndUpdate(
-        { trackingCode: payment.authority },
+        { authority: payment.authority }, // جستجو با authority
         {
           userId: session.user.id,
           amount: serverFinalPrice,
           type: "productPayment",
           status: "pending",
+          authority: payment.authority, // ذخیره کد طولانی
           description: `پرداخت سفارش ${newOrder._id} در انتظار تایید درگاه`,
         },
         { upsert: true, new: true }
       );
+
+      newOrder.authority = payment.authority; // ذخیره در Order
+      await newOrder.save();
 
       return NextResponse.json({
         message: "در حال انتقال به درگاه...",

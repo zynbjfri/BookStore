@@ -10,9 +10,7 @@ export async function POST(req) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return new Response(JSON.stringify({ message: "Unauthorized" }), {
-        status: 401,
-      });
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
     // ساخت پرداخت از زرین پال
@@ -26,20 +24,18 @@ export async function POST(req) {
       throw new Error("Authority not received from Zarinpal");
     }
 
-    // ساخت تراکنش و ذخیره authority
+    // ساخت تراکنش و ذخیره authority (trackingCode در verify تنظیم می‌شود)
     const newTransaction = await Transaction.create({
       userId: session.user.id,
       amount,
       type: "charge",
       status: "pending",
-      authority: payment.authority,
+      authority: payment.authority, // ذخیره کد طولانی
     });
 
     return NextResponse.json({ url: payment.url });
   } catch (err) {
     console.error("Charge API Error:", err);
-    return new Response(JSON.stringify({ message: err.message }), {
-      status: 500,
-    });
+    return NextResponse.json({ message: err.message }, { status: 500 });
   }
 }

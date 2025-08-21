@@ -17,6 +17,8 @@ const PaymentSchema = new mongoose.Schema(
       enum: ["productPayment", "walletPayment"],
       default: "productPayment",
     },
+    authority: { type: String },
+    trackingCode: { type: String },
     paidAt: { type: Date },
     cardNumberMasked: { type: String, default: "" },
     ipAddress: { type: String, default: "" },
