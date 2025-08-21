@@ -310,7 +310,6 @@ const UpdateProduct = () => {
               alt="تصویر محصول"
               thumbnail
               style={{ width: "150px", marginTop: "10px" }}
-              priority={true} 
             />
           )}
         </Form.Group>

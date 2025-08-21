@@ -118,10 +118,9 @@ html {
   overflow-x: hidden;
 }
 .admin-container {
-  min-height: 100vh;
   padding: 1rem;
-  background-color: #fff;
-  border-radius: 0.5rem;
+  background: inherit;
+  color: #000;
 }
 
 .sidebar a {
@@ -242,7 +241,7 @@ html {
 .btn-custom-submit:hover {
   background-color: #460c92;
 }
-.btn-custom-edit  {
+.btn-custom-edit {
   background-color: #62499c;
 }
 
@@ -266,8 +265,7 @@ html {
 }
 .btn-custom-edit,
 .btn-custom-delete,
-.btn-custom-file 
-{
+.btn-custom-file {
   color: var(--text-color);
   transition: all 0.3s ease;
   border: none;
@@ -1549,7 +1547,7 @@ header {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   align-items: center;
-} 
+}
 .pagination-button {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
@@ -1565,15 +1563,15 @@ header {
   background-color: #be5be5; /* تیره‌تر هنگام هاور */
 }
 .pagination-button:disabled {
-  background-color: #d1d5db; 
-  color: #6b7280; 
+  background-color: #d1d5db;
+  color: #6b7280;
   cursor: not-allowed;
 }
 
 /* متن شماره صفحه */
 .pagination-info {
   color: #4b5563;
-  font-size: 0.875rem; 
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .card-style {
@@ -1738,4 +1736,114 @@ header {
 .force-hover {
   background-color: #f1f5f9 !important;
   transition: background-color 0.5s ease-in-out;
+}
+
+.loading-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.loading-dots span {
+  width: 12px;
+  height: 12px;
+  background: #c663ff; 
+  border-radius: 50%;
+  display: inline-block;
+  animation: bounce 0.6s infinite alternate;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+  from {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+.loading-text {
+  font-size: 16px;
+  color: #c663ff; 
+  text-align: center;
+}
+.fancy-error-container {
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+}
+
+body.dark-mode .fancy-error-container {
+  background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
+}
+
+.fancy-error-card {
+  background-color: white;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  transition: transform 0.3s ease;
+}
+
+body.dark-mode .fancy-error-card {
+  background-color: #2a2a2a;
+  color: #f0f0f0;
+}
+
+.fancy-error-icon {
+  color: #a735dc;
+}
+
+body.dark-mode .fancy-error-icon {
+  color: #d36bff;
+}
+
+.bounce {
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInScale 0.5s ease forwards;
+}
+
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.retry-btn {
+  background-color: #d863ff;
+  color: white;
+  font-weight: bold;
+  padding: 0.5rem 1.5rem;
+  border-radius: 50px;
+  transition: transform 0.2s ease;
+}
+
+.retry-btn:hover {
+  transform: scale(1.05);
 }

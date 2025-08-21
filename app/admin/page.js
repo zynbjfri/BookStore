@@ -2,6 +2,9 @@
 import React, { useEffect, useState } from "react";
 import moment from "moment-jalaali";
 import ChartSection from "../components/ui/ChartSection";
+import { useDarkMode } from "../context/DarkModeContext";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import GeneralError from "../components/ui/GeneralError";
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
@@ -9,6 +12,8 @@ const AdminDashboard = () => {
   const [books, setBooks] = useState([]);
   const [audiobooks, setAudiobooks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { darkMode } = useDarkMode();
 
   const getMonthlyCounts = (list) => {
     const counts = new Array(12).fill(0);
@@ -23,20 +28,25 @@ const AdminDashboard = () => {
     const fetchData = async () => {
       try {
         const usersRes = await fetch("/api/users");
+        if (!usersRes.ok) throw new Error("خطا در دریافت کاربران");
         const usersData = await usersRes.json();
+        if (!usersData || !Array.isArray(usersData))
+          throw new Error("داده‌های کاربران نامعتبر هستند");
         setUsers(usersData);
-        setNormalUsers(usersData.filter((user) => user.role === "user")); // فقط کاربران عادی
+        setNormalUsers(usersData.filter((user) => user.role === "user"));
 
         const productsRes = await fetch("/api/products");
+        if (!productsRes.ok) throw new Error("خطا در دریافت محصولات");
         const productsData = await productsRes.json();
+        if (!productsData || !Array.isArray(productsData))
+          throw new Error("داده‌های محصولات نامعتبر هستند");
         setBooks(productsData);
         setAudiobooks(
-          productsData.filter(
-            (p) => p.fileType === "mp3" || p.fileType === "wav"
-          )
+          productsData.filter((p) => ["mp3", "wav"].includes(p.fileType))
         );
       } catch (err) {
         console.error(err);
+        setError(err);
       } finally {
         setLoading(false);
       }
@@ -44,34 +54,40 @@ const AdminDashboard = () => {
     fetchData();
   }, []);
 
-  const monthlyUserCounts = getMonthlyCounts(normalUsers); // فقط کاربران عادی
+  const monthlyUserCounts = getMonthlyCounts(normalUsers);
   const monthlyBookCounts = getMonthlyCounts(books);
 
-  if (loading) return <p>در حال بارگذاری اطلاعات...</p>;
-
   return (
-    <div className="admin-container">
-      <h5 className="content-header-title">به پنل ادمین خوش آمدید</h5>
+    <div className={`admin-container ${darkMode ? "dark-mode" : ""}`}>
+      {loading ? (
+        <LoadingSpinner />
+      ) : error ? (
+        <GeneralError error={error} onRetry={() => window.location.reload()} />
+      ) : (
+        <>
+          <h5 className="content-header-title">به پنل ادمین خوش آمدید</h5>
 
-      <div className="admin-row">
-        <div className="admin-card">
-          <h6>📚 مجموع کتاب‌ها</h6>
-          <h4>{books.length}</h4>
-        </div>
-        <div className="admin-card">
-          <h6>🎧 مجموع کتاب‌های صوتی</h6>
-          <h4>{audiobooks.length}</h4>
-        </div>
-        <div className="admin-card">
-          <h6>👤 مجموع کاربران</h6>
-          <h4>{normalUsers.length}</h4>
-        </div>
-      </div>
+          <div className="admin-row">
+            <div className="admin-card">
+              <h6>📚 مجموع کتاب‌ها</h6>
+              <h4>{books.length}</h4>
+            </div>
+            <div className="admin-card">
+              <h6>🎧 مجموع کتاب‌های صوتی</h6>
+              <h4>{audiobooks.length}</h4>
+            </div>
+            <div className="admin-card">
+              <h6>👤 مجموع کاربران</h6>
+              <h4>{normalUsers.length}</h4>
+            </div>
+          </div>
 
-      <ChartSection
-        monthlyUserCounts={monthlyUserCounts}
-        monthlyBookCounts={monthlyBookCounts}
-      />
+          <ChartSection
+            monthlyUserCounts={monthlyUserCounts}
+            monthlyBookCounts={monthlyBookCounts}
+          />
+        </>
+      )}
     </div>
   );
 };

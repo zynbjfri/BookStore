@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   FaPowerOff,
   FaBars,
@@ -16,30 +16,14 @@ import { usePathname } from "next/navigation";
 import { Navbar } from "react-bootstrap";
 import { signOut } from "next-auth/react";
 import NotificationBell from "@/app/components/ui/NotificationBell";
+import { useDarkMode } from "@/app/context/DarkModeContext";
 
 const Header = () => {
-  const [darkMode, setDarkMode] = useState(false);
+  const { darkMode, toggleDarkMode } = useDarkMode();
   const pathname = usePathname();
   const { toggleSidebar, toggleMini, sidebarMini } = useSidebar();
   const isAdmin = pathname.startsWith("/admin");
   const dashboardHref = isAdmin ? "/admin" : "/user";
-
-  // بارگذاری تم
-  useEffect(() => {
-    const savedMode = localStorage.getItem("darkMode");
-    if (savedMode === "true") {
-      document.body.classList.add("dark-mode");
-      setDarkMode(true);
-    }
-  }, []);
-
-  const toggleMode = () => {
-    const newMode = !darkMode;
-    setDarkMode(newMode);
-    localStorage.setItem("darkMode", newMode.toString());
-    if (newMode) document.body.classList.add("dark-mode");
-    else document.body.classList.remove("dark-mode");
-  };
 
   const handleLogout = () => {
     signOut({ callbackUrl: "/" });
@@ -69,7 +53,11 @@ const Header = () => {
           <FaHome size={18} />
         </Link>
 
-        <div onClick={toggleMode} style={{ cursor: "pointer" }} title="تغییر تم">
+        <div
+          onClick={toggleDarkMode}
+          style={{ cursor: "pointer" }}
+          title="تغییر تم"
+        >
           {darkMode ? <FaSun size={15} /> : <FaMoon size={15} />}
         </div>
 

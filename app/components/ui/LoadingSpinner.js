@@ -1,13 +1,14 @@
+"use client";
 import React from "react";
-import { Spinner } from "react-bootstrap";
 
 const LoadingSpinner = () => {
   return (
-    <div>
-      <div className="d-flex justify-content-center my-4">
-        <Spinner animation="border">
-          <span className="visually-hidden">درحال بارگذاری ...</span>
-        </Spinner>
+    <div className="vh-100 d-flex flex-column justify-content-start align-items-center pt-5">
+      <div className="loading-dots">
+        <p className="loading-text">صفحه در حال بارگذاری، لطفا منتظر بمانید</p>
+        <span></span>
+        <span></span>
+        <span></span>
       </div>
     </div>
   );
