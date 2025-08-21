@@ -38,14 +38,21 @@ const OrdersList = () => {
     };
     fetchOrders();
   }, []);
+
   const getStatusClass = (status) => {
     switch (status) {
-      case "تکمیل شده":
-        return "status success";
-      case "لغو شده":
-        return "status danger";
+      case "completed":
+        return { text: "تکمیل شده", className: "status completed" };
+      case "canceled":
+        return { text: "لغو شده", className: "status canceled" };
+      case "pending":
+        return { text: "در انتظار", className: "status pending" };
+      case "processing":
+        return { text: "در حال پردازش", className: "status processing" };
+      case "failed":
+        return { text: "ناموفق", className: "status failed" };
       default:
-        return "status pending";
+        return { text: status, className: "status pending" };
     }
   };
 
@@ -72,11 +79,17 @@ const OrdersList = () => {
                   </div>
                   <div>
                     <FaCalendarAlt /> تاریخ سفارش :{" "}
-                    {new Date(order.createdAt).toLocaleDateString("fa-IR")}
+                    {new Date(order.createdAt).toLocaleString("fa-IR", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </div>
                 </div>
-                <div className={getStatusClass(order.status)}>
-                  {order.status}
+                <div className={getStatusClass(order.status).className}>
+                  {getStatusClass(order.status).text}
                 </div>
               </div>
 
@@ -85,7 +98,8 @@ const OrdersList = () => {
                   مبلغ کل: {order.totalPrice.toLocaleString("fa-IR")} تومان
                 </span>
                 <span className="discount">
-                  تخفیف: {order.discountPrice.toLocaleString("fa-IR")} تومان
+                  تخفیف: {order.totalDiscountedPrice.toLocaleString("fa-IR")}{" "}
+                  تومان
                 </span>
                 <span className="final">
                   مبلغ نهایی: {order.finalPrice.toLocaleString("fa-IR")} تومان

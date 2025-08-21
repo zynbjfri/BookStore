@@ -617,7 +617,6 @@ input[type="number"]::-webkit-outer-spin-button {
   color: black !important;
 }
 
-
 /* اسکرول افقی لیست کتاب‌ها */
 .books-scroll {
   display: flex;
@@ -991,19 +990,45 @@ button:hover .icon-wrapper {
   padding: 5px 10px;
   border-radius: 8px;
   font-size: 13px;
+  font-weight: 500;
 }
-.status.success {
+
+/* وضعیت‌های موفق / تکمیل شده */
+.status.completed {
   background: #e6f9e8;
   color: #2e7d32;
 }
+
+/* وضعیت‌های لغو / با خطا */
 .status.danger {
   background: #fdecea;
   color: #d32f2f;
 }
+
+/* وضعیت در انتظار / در حال پردازش */
 .status.pending {
   background: #fff8e1;
   color: #f9a825;
 }
+
+/* در حال پردازش */
+.status.processing {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+/* ناموفق */
+.status.failed {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* لغو شده */
+.status.canceled {
+  background: #f3e5f5;
+  color: #6a1b9a;
+}
+
 .order-prices {
   display: flex;
   flex-direction: column;
