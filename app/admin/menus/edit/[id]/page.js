@@ -205,8 +205,7 @@ const UpdateMenu = () => {
             value={form.url}
             onChange={handleChange}
             isInvalid={!!errors.url}
-            disabled={submitLoading || form.type === "internal"}
-            readOnly={form.type === "internal"}
+            disabled={submitLoading}
           />
           <Form.Control.Feedback type="invalid">
             {errors.url}

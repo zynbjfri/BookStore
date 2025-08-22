@@ -60,21 +60,21 @@ export async function PUT(req, { params }) {
         slug = `${slug}-${counter++}`;
         exists = await Menu.findOne({ slug, _id: { $ne: id } });
       }
-      const finalSlug = slug;
       updateData.slug = finalSlug;
 
-      // ساخت URL فقط اگر type internal یا page باشه
+      // برای صفحات داخلی یا internal
       if (updateData.type === "internal" || updateData.type === "page") {
+        // اگر URL خالی بود یا مطابق slug قدیمی است
         if (!updateData.url || updateData.url === `/${slug}`) {
-          if (updateData.parent && updateData.parent !== "") {
-            const parentMenu = await Menu.findById(updateData.parent);
-            updateData.url = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
-          } else {
-            updateData.url = `/${slug}`;
-          }
-          updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
+          const parentMenu = updateData.parent ? await Menu.findById(updateData.parent) : null;
+          updateData.url = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
         }
+
+        // اصلاح URL فارسی
+        updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
       }
+
+      
 
       updateData.parent = updateData.parent || null;
 

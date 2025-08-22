@@ -44,13 +44,13 @@ const AddMenu = () => {
     };
     fetchMenu();
   }, []);
-useEffect(() => {
-  if (form.type === "internal" || form.type === "page") {
-    const newSlug = slugify(form.title);
-    setSlugPreview(newSlug);
-    setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
-  }
-}, [form.title, form.type]);
+  useEffect(() => {
+    if (form.type === "internal" || form.type === "page") {
+      const newSlug = slugify(form.title);
+      setSlugPreview(newSlug);
+      setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+    }
+  }, [form.title, form.type]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -180,8 +180,7 @@ useEffect(() => {
             name="url"
             onChange={handleChange}
             isInvalid={!!errors.url}
-            disabled={submitLoading || form.type === "internal"}
-            readOnly={form.type === "internal"} // ⚡ فقط وقتی internal
+            disabled={submitLoading}
           />
           <Form.Control.Feedback type="invalid">
             {errors.url}

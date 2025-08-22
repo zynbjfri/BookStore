@@ -34,20 +34,17 @@ export async function POST(req) {
       exists = await Menu.findOne({ slug });
     }
 
-    // ساخت URL با توجه به والد
-    let finalUrl = url?.trim() || `/${slug}`;
+    let finalUrl = url?.trim(); // URL کاربر
+    if (!finalUrl) finalUrl = `/${slug}`; // اگر کاربر وارد نکرد
 
-    if (type === "internal" || type === "page") {
-      if (!url || url === `/${slug}`) {
-        // فقط وقتی url دست کاربر نیست
-        if (parent && parent !== "") {
-          const parentMenu = await Menu.findById(parent);
-          finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
-        } else {
-          finalUrl = `/${slug}`;
-        }
-        finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
+    if ((type === "internal" || type === "page") && !url) {
+      if (parent) {
+        const parentMenu = await Menu.findById(parent);
+        finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
+      } else {
+        finalUrl = `/${slug}`;
       }
+      finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
     }
     const parentId = parent && parent !== "" ? parent : null;
 
