@@ -31,15 +31,14 @@ export const authOptions = {
           return user;
         }
 
-          // اگر کد OTP داده بود: ورود با کد
-          if (otpCode) {
-            const hashedOtp = hashOtp(otpCode);
-            const Otp = (await import("@/models/Otp")).default;
-            const otp = await Otp.findOne({
-              identifier: user.phoneNumber,
-              code: hashedOtp,
-            });
-
+        // اگر کد OTP داده بود: ورود با کد
+        if (otpCode) {
+          const hashedOtp = hashOtp(otpCode);
+          const Otp = (await import("@/models/Otp")).default;
+          const otp = await Otp.findOne({
+            identifier: user.phoneNumber,
+            code: hashedOtp,
+          });
 
           if (!otp) throw new Error("کد وارد شده صحیح نیست");
           if (otp.expiresAt < new Date()) throw new Error("کد منقضی شده است");
@@ -73,6 +72,7 @@ export const authOptions = {
         token.role = user.role;
         token.isActive = user.isActive;
         token.avatar = user.avatar;
+        token.balance = user.balance;
       }
       if (trigger === "update" && session?.avatar) {
         token.avatar = session.avatar; // آواتار جدید
@@ -88,6 +88,7 @@ export const authOptions = {
         token.lastname = session.user.lastname;
         token.phoneNumber = session.user.phoneNumber;
         token.email = session.user.email;
+        token.balance = session.user.balance;
       }
 
       return token;
@@ -101,6 +102,7 @@ export const authOptions = {
         role: token.role,
         isActive: token.isActive,
         avatar: token.avatar,
+        balance: token.balance,
       };
       return session;
     },

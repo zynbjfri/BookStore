@@ -162,6 +162,8 @@ export async function POST(req) {
         message: "سفارش شما با موفقیت پرداخت شد",
         orderId: newOrder._id,
         trackingCode, // نمایش به کاربر
+        amount: serverFinalPrice,
+          newBalance: user.balance, // موجودی جدید کیف پول
       });
     }
 

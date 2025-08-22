@@ -21,7 +21,6 @@ export default function Cart() {
     clearCart,
     updateCart,
   } = useCart();
-  const { data: session } = useSession();
   const [discountCode, setDiscountCode] = useState("");
   const [appliedDiscount, setAppliedDiscount] = useState(0);
   const [discountError, setDiscountError] = useState("");
@@ -31,6 +30,7 @@ export default function Cart() {
   const router = useRouter();
   const [alert, setAlert] = useState({ show: false, message: "", type: "" });
   const [paymentMethod, setPaymentMethod] = useState("gateway"); // wallet | gateway
+  const { data: session, update } = useSession();
 
   useEffect(() => {
     if (cart && cart.discountPrice > 0) {
@@ -164,47 +164,57 @@ export default function Cart() {
     }
   };
 
-const handleOrderSubmit = async () => {
-  setIsSubmitting(true);
-  try {
-    if (!session || !session.user) {
-      showAlert("لطفاً وارد حساب شوید", "danger");
-      router.push("/auth/login");
-      return;
+  const handleOrderSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      if (!session || !session.user) {
+        showAlert("لطفاً وارد حساب شوید", "danger");
+        router.push("/auth/login");
+        return;
+      }
+
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cart.items,
+          totalPrice,
+          totalDiscountedPrice,
+          appliedDiscount,
+          paymentMethod,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمد");
+
+      if (paymentMethod === "wallet") {
+        // موفقیت کیف پول → هدایت به صفحه موفقیت
+
+        const newBalance = data.newBalance;
+        await update({
+          user: {
+            ...session.user,
+            balance: newBalance,
+          },
+        });
+        router.push(
+          `/cart/success?ref=${data.trackingCode}&amount=${data.amount}`
+        );
+        return;
+      }
+
+      if (paymentMethod === "gateway") {
+        // انتقال به درگاه بانکی
+        window.location.href = data.paymentUrl;
+        return;
+      }
+    } catch (error) {
+      showAlert(error.message, "danger");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const res = await fetch("/api/order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: cart.items,
-        totalPrice,
-        totalDiscountedPrice,
-        appliedDiscount,
-        paymentMethod, 
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمد");
-
-    // اگر کیف پول بود → پیام موفقیت و انتقال به صفحه سفارش
-    if (paymentMethod === "wallet") {
-      showAlert("سفارش شما با موفقیت از کیف پول پرداخت شد", "success");
-      router.push(`/order-confirmation?orderId=${data.orderId}`);
-      return;
-    }
-
-    // اگر درگاه بود → ریدایرکت به درگاه
-    if (data.paymentUrl) {
-      window.location.href = data.paymentUrl;
-    }
-  } catch (error) {
-    showAlert(error.message, "danger");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
   return (
     <main className="main-body cart-body">
@@ -383,7 +393,7 @@ const handleOrderSubmit = async () => {
                       onChange={(e) => setPaymentMethod(e.target.value)}
                     />
                     <label className="form-check-label" htmlFor="payWallet">
-                      پرداخت با کیف پول (موجودی:{" "}
+                      پرداخت با کیف پول (موجودی:
                       {session?.user?.balance?.toLocaleString() || 0} تومان)
                     </label>
                   </div>
