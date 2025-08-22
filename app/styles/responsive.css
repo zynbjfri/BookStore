@@ -58,7 +58,7 @@
   .sidebar.sidebar-open {
     right: 0;
   }
-  .categories-list {
+  .categories-list  {
     display: none !important;
   }
 
@@ -378,6 +378,9 @@
     min-width: 24px;
     height: 24px;
   }
+  .loading-text{
+    display: none !important;
+  }
 }
 
 /* =========================================================
@@ -404,7 +407,7 @@
   }
 
   .mobile-menu {
-    left: -250px; /* منو خارج از صفحه */
+    left: -250px;
     width: 250px;
   }
   .search-wrapper {
@@ -464,6 +467,9 @@
   }
   .books-grid {
     grid-template-columns: repeat(1, 1fr);
+  }
+  .loading-text{
+    display: none !important;
   }
 }
 

@@ -6,7 +6,7 @@ import { Alert, Form, Spinner, Row, Col } from "react-bootstrap";
 import { AiOutlineEdit } from "react-icons/ai";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const initialFormState = {
   email: "",
@@ -172,7 +172,7 @@ const Profile = () => {
     return (
       <>
         <h4 className="my-4">اطلاعات حساب کاربری : </h4>
-        <LoadingSpinner />
+        <GeneralLoading />
       </>
     );
   }

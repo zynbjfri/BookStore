@@ -19,9 +19,9 @@ const SortDropdown = ({ onSortChange }) => {
         onChange={handleChange}
       >
         <option value="">انتخاب کنید</option>
-        <option value="تخفیف دار">تخفیف دار</option>
-        <option value="ارزان‌ترین">ارزان‌ترین</option>
-        <option value="گران‌ترین">گران‌ترین</option>
+        <option value="discount">تخفیف دار</option>
+        <option value="priceAsc">ارزان‌ترین</option>
+        <option value="priceDesc">گران‌ترین</option>
       </select>
     </div>
   );

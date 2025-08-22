@@ -1,5 +1,5 @@
 "use client";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import { productDescriptionRegex, productNameRegex } from "@/app/utils/regex";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -247,7 +247,7 @@ const UpdateProduct = () => {
     return cleanParts.join("-");
   };
 
-  if (loading) return <LoadingSpinner text="در حال بارگذاری اطلاعات..." />;
+  if (loading) return <GeneralLoading/>;
 
   return (
     <>

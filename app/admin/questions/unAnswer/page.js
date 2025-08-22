@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Container, Row, Table, Alert } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import Link from "next/link";
@@ -101,7 +101,7 @@ const UnansweredQuestions = () => {
           {message && <Alert variant="success">{message}</Alert>}
 
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : faqs.length === 0 ? (
             <p className="text-center">
               هیچ سوال غیرفعال یا بدون پاسخ وجود ندارد.

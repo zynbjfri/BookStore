@@ -1,5 +1,5 @@
 "use client";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -103,7 +103,7 @@ export default function TicketDetail() {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <GeneralLoading />;
 
   if (!ticket) return <GeneralError error={errorMessage || "تیکت یافت نشد"} />;
 

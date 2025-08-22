@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Alert, Table, Modal, Button } from "react-bootstrap";
 import { AiOutlineDelete } from "react-icons/ai";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 
 // فرمت تاریخ به شمسی
@@ -125,7 +125,7 @@ const Users = () => {
       {error && <GeneralError error={error} />}
 
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table striped bordered hover responsive className="align-middle custom-table">
           <thead>
