@@ -26,12 +26,5 @@ export async function getDiscountedProducts(filters = {}, sortOrder = "asc") {
       (!filters.author || product.author.includes(filters.author))
   );
 
-  // مرتب‌سازی بر اساس sortOrder
-  if (sortOrder === "priceAsc") {
-    products.sort((a, b) => a.price - b.price);
-  } else if (sortOrder === "priceDesc") {
-    products.sort((a, b) => b.price - a.price);
-  } 
-
   return products;
 }
