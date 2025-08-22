@@ -4,9 +4,11 @@ const MERCHANT_ID = process.env.ZARINPAL_MERCHANT_ID;
 const ZARINPAL_BASE = "https://sandbox.zarinpal.com/pg/v4";
 
 export async function createPayment(amount, description, callback_url) {
+  const amountInRial = amount * 10; // تبدیل تومان به ریال
+
   const res = await axios.post(`${ZARINPAL_BASE}/payment/request.json`, {
     merchant_id: MERCHANT_ID,
-    amount,
+    amountInRial,
     description,
     callback_url,
   });
@@ -22,9 +24,11 @@ export async function createPayment(amount, description, callback_url) {
 }
 
 export async function verifyPayment(authority, amount) {
+  const amountInRial = amount * 10; // تبدیل تومان به ریال
+
   const res = await axios.post(`${ZARINPAL_BASE}/payment/verify.json`, {
     merchant_id: MERCHANT_ID,
-    amount,
+    amountInRial,
     authority,
   });
 

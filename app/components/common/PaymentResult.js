@@ -46,7 +46,9 @@ export default function PaymentResult({
             </p>
           )}
           {isSuccess && amount && (
-            <p className="mb-3">مبلغ: {Number(amount).toLocaleString()} ریال</p>
+            <p className="mb-3">
+              مبلغ: {Number(amount).toLocaleString()} تومان
+            </p>
           )}
         </div>
         <Link href={redirectTo} className={btnClass}>
