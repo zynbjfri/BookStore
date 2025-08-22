@@ -12,63 +12,20 @@ import "@/models/Category";
 export async function GET(request) {
   try {
     await connectToDatabase();
-
-    const { searchParams } = new URL(request.url);
-    const author = searchParams.get("author");
-    const category = searchParams.get("category");
-    const minPrice = searchParams.get("minPrice");
-    const maxPrice = searchParams.get("maxPrice");
-    const sort = searchParams.get("sort");
-
-    // فیلترها
-    const query = {};
-    if (author) query.author = new RegExp(author, "i");
-    if (category) query.category = category;
-    if (minPrice) query.price = { ...query.price, $gte: Number(minPrice) };
-    if (maxPrice) query.price = { ...query.price, $lte: Number(maxPrice) };
-
-    // مرتب‌سازی
-    let sortOption = {};
-    if (sort === "ارزان‌ترین") sortOption.price = 1;
-    if (sort === "گران‌ترین") sortOption.price = -1;
-    if (sort === "تخفیف دار") {
-      query.discountedPrice = { $gt: 0 };
-      sortOption = { discountedPrice: -1 };
-    }
-
-    let products = await Product.find(query)
-      .populate("category")
-      .populate("tags")
-      .sort(sortOption)
-      .lean();
-
-    // محاسبه مبلغ نهایی و تخفیف (بدون درصد تخفیف)
-    products = products.map((p) => {
-      let finalPrice = p.price;
-
-      if (p.discountedPrice && p.discountedPrice > 0) {
-        finalPrice = p.price - p.discountedPrice;
-      }
-
-      return {
-        ...p,
-        finalPrice,
-        discountAmount: p.discountedPrice || 0,
-      };
-    });
-
+    const products = await Product.find({});
     return new Response(JSON.stringify(products), {
       status: 200,
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+      },
     });
   } catch (error) {
-    console.error("❌ خطا در دریافت محصولات:", error);
+    console.error("خطا در دریافت محصولات:", error);
     return new Response(JSON.stringify({ message: "خطا در دریافت محصولات" }), {
       status: 500,
     });
   }
 }
-
 // ایجاد محصول جدید با آپلود فایل و اعتبارسنجی مقادیر
 export async function POST(request) {
   try {
@@ -77,7 +34,7 @@ export async function POST(request) {
     const image = data.get("image");
     const file = data.get("file");
     const description = data.get("description");
-    let price = parseFloat(data.get("price"));
+    const price = parseFloat(data.get("price"));
     const category = data.get("category");
     const fileType = data.get("fileType");
     const saleStatus = data.get("saleStatus") === "true";
@@ -125,14 +82,15 @@ export async function POST(request) {
       );
     }
 
-    if (isNaN(price) || price < 0) {
+    if (isNaN(price) || price <= 0) {
       return new Response(
         JSON.stringify({
-          message: "قیمت محصول نمی‌تواند منفی باشد",
+          message: "قیمت محصول باید عددی مثبت باشد",
         }),
         { status: 400 }
       );
     }
+
     if (!category) {
       return new Response(
         JSON.stringify({
@@ -226,7 +184,7 @@ export async function POST(request) {
     const newProduct = await Product.create({
       name: name.trim(),
       description: description.trim(),
-      price: price || 0,
+      price,
       discountedPrice,
       category,
       imageUrl,

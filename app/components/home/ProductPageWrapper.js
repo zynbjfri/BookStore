@@ -1,84 +1,81 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import Filters from "@/app/components/home/Filters";
-import SortDropdown from "@/app/components/home/SortDropdown";
+import Filters from "./Filters";
+import SortDropdown from "./SortDropdown";
 import { Container, Row, Col } from "react-bootstrap";
 
-const ProductPageWrapper = ({ children }) => {
-  const params = useParams();
-  const slug = params?.slug;
-
+const ProductPageWrapper = ({
+  fetchFunction,
+  onProductsChange,
+  initialFilters = {},
+  showCategory = true,
+  showAuthor = true,
+}) => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState([]);
-
-  const [filters, setFilters] = useState({
-    author: "",
-    category: slug || "",
-    minPrice: "",
-    maxPrice: "",
-  });
-
-  const [sort, setSort] = useState("");
-
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const queryParams = new URLSearchParams();
-      if (filters.author) queryParams.append("author", filters.author);
-      if (filters.category) queryParams.append("category", filters.category);
-      if (filters.minPrice) queryParams.append("minPrice", filters.minPrice);
-      if (filters.maxPrice) queryParams.append("maxPrice", filters.maxPrice);
-      if (sort) queryParams.append("sort", sort);
-
-      const res = await fetch(`/api/products?${queryParams.toString()}`);
-      const data = await res.json();
-      setProducts(data);
-    } catch (error) {
-      console.error("خطا در دریافت محصولات:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchCategories = async () => {
-    try {
-      const res = await fetch("/api/categories");
-      const data = await res.json();
-      setCategories(data);
-    } catch (error) {
-      console.error("خطا در دریافت دسته‌بندی‌ها:", error);
-    }
-  };
+  const [tags, setTags] = useState([]);
+  const [filters, setFilters] = useState(initialFilters);
+  const [sortOrder, setSortOrder] = useState("");
 
   useEffect(() => {
-    fetchCategories();
+    const fetchProducts = async () => {
+      try {
+        if (!fetchFunction) return;
+        let data = await fetchFunction(filters);
+
+        // مرتب‌سازی بر اساس sortOrder
+        let sortedProducts = [...data];
+        switch (sortOrder) {
+          case "saleStatus":
+            sortedProducts.sort((a, b) => b.saleStatus - a.saleStatus);
+            break;
+          case "priceAsc":
+            sortedProducts.sort((a, b) => a.price - b.price);
+            break;
+          case "priceDesc":
+            sortedProducts.sort((a, b) => b.price - a.price);
+            break;
+          default:
+            break;
+        }
+
+        setProducts(sortedProducts);
+        if (onProductsChange) onProductsChange(sortedProducts);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters, sortOrder]);
+
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const res = await fetch("/api/tags");
+        const data = await res.json();
+        setTags(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchTags();
   }, []);
 
-  useEffect(() => {
-    fetchProducts();
-  }, [filters, sort]);
-
-  useEffect(() => {
-    setFilters((prev) => ({ ...prev, category: slug || "" }));
-  }, [slug]);
-
   return (
-    <Container className="pt-5">
-      <section style={{ paddingTop: "110px" }}></section>
+    <Container>
       <Row className="mb-3">
-        <Col md={3}>
-          <Filters categories={categories} onFilterChange={setFilters} />
+        <Col>
+          <Filters
+            tags={tags}
+            onFilterChange={setFilters}
+            showCategory={showCategory}
+            showAuthor={showAuthor}
+          />
 
-          <div className="d-flex justify-content-center mb-3 mt-5 p-5">
-            <SortDropdown onSortChange={setSort} />
+          <div className="d-flex justify-content-center mb-3 mt-3 p-5">
+            <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
           </div>
-        </Col>
-
-        <Col md={9}>
-          {/* اینجا محتوای فرزندت میاد */}
-          {children}
         </Col>
       </Row>
     </Container>
