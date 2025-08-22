@@ -4,6 +4,7 @@ import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
 import mongoose from "mongoose";
 import { slugify } from "@/app/utils/slugify";
+import { reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
 function isInvalidId(id) {
   return !mongoose.Types.ObjectId.isValid(id);
@@ -38,7 +39,7 @@ export async function GET(request, { params }) {
 export async function PUT(req, { params }) {
   try {
     await connectToDatabase();
-    const { id } = params;
+    const { id } =await params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
@@ -51,28 +52,30 @@ export async function PUT(req, { params }) {
     if (body.title || body.type || body.parent) {
       // آپدیت slug اگر عنوان تغییر کرد
       let slug = slugify(body.title || updateData.title);
-
       // بررسی تکراری بودن slug
       let exists = await Menu.findOne({ slug, _id: { $ne: id } });
       let counter = 1;
-      let finalSlug = slug;
 
       while (exists) {
         slug = `${slug}-${counter++}`;
-        exists = await Menu.findOne({ slug: finalSlug, _id: { $ne: id } });
+        exists = await Menu.findOne({ slug, _id: { $ne: id } });
       }
+      const finalSlug = slug;
       updateData.slug = finalSlug;
 
       // ساخت URL با توجه به والد
       if (updateData.type === "internal") {
         if (updateData.parent && updateData.parent !== "") {
           const parentMenu = await Menu.findById(updateData.parent);
-          updateData.url = parentMenu ? `${parentMenu.url}/${finalSlug}` : `/${finalSlug}`;
+          updateData.url = parentMenu
+            ? `${parentMenu.url}/${finalSlug}`
+            : `/${finalSlug}`;
         } else {
           updateData.url = `/${finalSlug}`;
         }
+        updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
       }
-    
+
       // اگر external بود، URL دست کاربر باقی می‌مونه
 
       updateData.parent =

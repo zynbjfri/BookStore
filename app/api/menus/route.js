@@ -3,6 +3,7 @@
 import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
 import { slugify } from "@/app/utils/slugify";
+import { reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
 export async function GET(request) {
   await connectToDatabase();
@@ -35,6 +36,7 @@ export async function POST(req) {
 
     // ساخت URL با توجه به والد
     let finalUrl = url;
+    
     if (type === "internal") {
       if (parent && parent !== "") {
         const parentMenu = await Menu.findById(parent);
@@ -42,6 +44,10 @@ export async function POST(req) {
       } else {
         finalUrl = `/${slug}`;
       }
+
+      finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
+      console.log(finalUrl);
+
     }
     const parentId = parent && parent !== "" ? parent : null;
 

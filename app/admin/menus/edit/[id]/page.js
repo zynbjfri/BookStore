@@ -45,7 +45,7 @@ const UpdateMenu = () => {
         setForm({
           ...initialFormState,
           ...menuData,
-          parent: menuData.parent ?? "",
+          parent: menuData.parent?._id ?? "",
         });
         setMenuTitle(menuData.title);
         setParentMenuOptions(
