@@ -5,7 +5,11 @@ const menuSchema = new mongoose.Schema(
     title: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     url: { type: String, required: true },
-    type: { type: String, enum: ["internal", "external"], required: true },
+    type: {
+      type: String,
+      enum: ["internal", "external", "page"],
+      required: true,
+    },
     order: { type: Number, default: 0 },
     parent: {
       type: mongoose.Schema.Types.ObjectId,
