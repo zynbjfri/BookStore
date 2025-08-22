@@ -8,7 +8,7 @@ export async function createPayment(amount, description, callback_url) {
 
   const res = await axios.post(`${ZARINPAL_BASE}/payment/request.json`, {
     merchant_id: MERCHANT_ID,
-    amountInRial,
+    amount:amountInRial,
     description,
     callback_url,
   });
@@ -28,7 +28,7 @@ export async function verifyPayment(authority, amount) {
 
   const res = await axios.post(`${ZARINPAL_BASE}/payment/verify.json`, {
     merchant_id: MERCHANT_ID,
-    amountInRial,
+    amount:amountInRial,
     authority,
   });
 
