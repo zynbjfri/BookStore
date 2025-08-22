@@ -15,6 +15,7 @@ import ScrollToTop from "./components/ui/ScrollToTop";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import PageLoader from "./components/ui/PageLoader";
 import { PageLoaderProvider } from "./context/PageLoaderProvider";
+import GlobalToast from "./components/ui/GlobalToast";
 
 export default function RootLayoutClient({ children }) {
   const pathname = usePathname();
@@ -39,6 +40,7 @@ export default function RootLayoutClient({ children }) {
                     {children}
                   </main>
                   {!hideHeaderFooter && <Footer />}
+                  <GlobalToast />
                 </PageLoaderProvider>
               </NotificationProvider>
             </SidebarProvider>
