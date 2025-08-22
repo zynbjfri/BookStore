@@ -2,8 +2,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Form, Alert } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import Link from "next/link";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const EditFile = () => {
   const { id, fileId } = useParams();
@@ -55,7 +55,7 @@ const EditFile = () => {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <GeneralLoading />;
 
   return (
     <>

@@ -1,6 +1,6 @@
 "use client";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { Table, Modal, Button } from "react-bootstrap";
@@ -65,7 +65,7 @@ const OrdersList = () => {
       {error && <GeneralError message={error} onClear={() => setError(null)} />}
 
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : orders.length === 0 && !error ? (
         <p className="text-center">هیچ سفارشی یافت نشد.</p>
       ) : (

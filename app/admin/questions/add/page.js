@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Container, Row, Col, Alert, Form } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 
 const AddQuestion = () => {
@@ -96,7 +96,7 @@ const AddQuestion = () => {
           {error && <GeneralError error={error} />}
 
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : (
             <div>
               {globalError && <Alert variant="danger">{globalError}</Alert>}

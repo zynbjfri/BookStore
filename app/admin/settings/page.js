@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Container, Row } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 
 const Settings = () => {
@@ -76,7 +76,7 @@ const Settings = () => {
           </div>
           {error && <GeneralError error={error} />}
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : (
             <>
               {logoPreview && (

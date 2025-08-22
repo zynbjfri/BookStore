@@ -1,11 +1,11 @@
 "use client";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { Table } from "react-bootstrap";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const Categories = () => {
   const [categories, setCategories] = useState([]);
@@ -79,7 +79,7 @@ const Categories = () => {
       {success && <p className="text-success text-center">{success}</p>}
 
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table
           striped

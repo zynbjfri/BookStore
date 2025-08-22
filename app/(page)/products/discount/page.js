@@ -3,26 +3,34 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
+import { Col, Row } from "react-bootstrap";
 import ProductCard from "@/app/components/home/ProductCard";
-import { getDiscountedProducts } from "@/app/home/lib/getDiscountedProducts";
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
 import Pagination from "@/app/components/home/Pagination";
+import { getDiscountedProducts } from "@/app/home/lib/getDiscountedProducts";
 
 const DiscountedBooks = () => {
   const [books, setBooks] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortOrder, setSortOrder] = useState(""); // asc, desc, discount
+  const [filters, setFilters] = useState({}); // minPrice, maxPrice, tag, author
   const itemsPerPage = 9;
 
+  // دریافت کتاب‌های تخفیف‌دار با فیلتر و مرتب‌سازی
   useEffect(() => {
     const fetchBooks = async () => {
-      const data = await getDiscountedProducts();
-      const sorted = data.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
-      setBooks(sorted);
+      try {
+        const data = await getDiscountedProducts(filters, sortOrder);
+        setBooks(data);
+        setCurrentPage(1);
+      } catch (err) {
+        console.error("خطا در دریافت محصولات تخفیف‌دار:", err);
+        setBooks([]);
+      }
     };
+
     fetchBooks();
-  }, []);
+  }, [filters, sortOrder]);
 
   const totalPages = Math.ceil(books.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -30,8 +38,18 @@ const DiscountedBooks = () => {
   const currentBooks = books.slice(startIndex, endIndex);
 
   return (
-    <ProductPageWrapper>
-      <section>
+    <Row>
+      <Col md={3} style={{ paddingTop: "200px" }}>
+        {/* ProductPageWrapper مدیریت فیلتر و مرتب‌سازی را انجام می‌دهد */}
+        <ProductPageWrapper
+          fetchFunction={getDiscountedProducts}
+          onProductsChange={setBooks}
+          initialFilters={filters}
+          showAuthor={true}  
+        />
+      </Col>
+
+      <Col md={9} style={{ paddingTop: "200px" }}>
         <section className="books-container">
           <section className="content-wrapper p-3">
             <section className="books-header">
@@ -43,27 +61,31 @@ const DiscountedBooks = () => {
               </Link>
             </section>
 
-            {/* گرید کتاب‌ها */}
-            <section className="books-grid">
-              {currentBooks.map((book) => (
-                <div className="col" key={book._id}>
-                  <ProductCard product={book} />
-                </div>
-              ))}
-            </section>
+            {books.length === 0 ? (
+              <p>هیچ کتاب تخفیف‌داری یافت نشد.</p>
+            ) : (
+              <>
+                <section className="books-grid">
+                  {currentBooks.map((book) => (
+                    <div className="col" key={book._id}>
+                      <ProductCard product={book} />
+                    </div>
+                  ))}
+                </section>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                  />
+                )}
+              </>
             )}
           </section>
         </section>
-      </section>
-    </ProductPageWrapper>
+      </Col>
+    </Row>
   );
 };
 

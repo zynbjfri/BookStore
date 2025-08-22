@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Container, Row, Alert, Table } from "react-bootstrap";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import GeneralError from "@/app/components/ui/GeneralError";
 import Link from "next/link";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
@@ -98,7 +98,7 @@ const Questions = () => {
           {message && <Alert variant="success">{message}</Alert>}
 
           {loading ? (
-            <LoadingSpinner />
+            <GeneralLoading />
           ) : answeredFaqs.length === 0 ? (
             <p className="text-center">سوالی پاسخ داده نشده است.</p>
           ) : (

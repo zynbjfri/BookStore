@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Table, Button, Form, Modal, Card, Alert } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import axios from "axios";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const Wallet = () => {
   const [showModal, setShowModal] = useState(false);
@@ -76,7 +76,7 @@ const Wallet = () => {
         <div className="d-flex justify-content-between align-items-center my-4">
           <h4>کیف پول من :</h4>
         </div>
-        <LoadingSpinner />
+        <GeneralLoading />
       </>
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 import GeneralError from "@/app/components/ui/GeneralError";
-import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -82,7 +82,7 @@ const Tags = () => {
       )}
 
       {loading ? (
-        <LoadingSpinner />
+        <GeneralLoading />
       ) : (
         <Table
           striped
