@@ -8,11 +8,13 @@ import { Alert, Form, Spinner, Button } from "react-bootstrap";
 const initialFormState = {
   title: "",
   url: "",
+  slug: "",
   type: "internal",
   order: 0,
   parent: "",
-  isActive: false,
+  isActive: true,
   icon: "",
+  urlManuallyEdited: false,
 };
 
 const UpdateMenu = () => {
@@ -64,9 +66,8 @@ const UpdateMenu = () => {
 
     fetchData();
   }, [id]);
-  // اضافه کردن useEffect بعد از useStateها
   useEffect(() => {
-    if (form.type === "internal") {
+    if (form.type === "internal" || form.type === "page") {
       const newSlug = slugify(form.title);
       setSlugPreview(newSlug);
       setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
@@ -106,6 +107,7 @@ const UpdateMenu = () => {
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "url" ? { urlManuallyEdited: true } : {}),
     }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
     if (name === "title") setSlugPreview(slugify(value));
@@ -130,7 +132,7 @@ const UpdateMenu = () => {
           order: Number(form.order),
           parent: form.parent || null,
           isActive: form.isActive,
-          icon:form.icon
+          icon: form.icon,
         }),
       });
 

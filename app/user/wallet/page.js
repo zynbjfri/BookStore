@@ -60,7 +60,7 @@ const Wallet = () => {
     setError(null);
     try {
       const res = await axios.post("/api/wallet/charge", {
-        amount: Number(rawAmount), // ارسال به صورت ریالی
+        amount: Number(rawAmount), // ارسال به صورت تومانی
       });
       window.location.href = res.data.url;
     } catch (err) {
@@ -69,9 +69,6 @@ const Wallet = () => {
     }
   };
 
-  const displayAmountInToman = rawAmount
-    ? (Number(rawAmount) / 10).toLocaleString("fa-IR")
-    : "0";
 
   if (fetchLoading) {
     return (
@@ -84,7 +81,6 @@ const Wallet = () => {
     );
   }
 
-  const balanceInToman = Number(walletBalance) / 10;
 
   const getStatusClass = (status) => {
     switch (status) {
@@ -114,7 +110,7 @@ const Wallet = () => {
           <div>
             <h6>موجودی کیف پول :</h6>
             <h4 className="text-success">
-              {balanceInToman.toLocaleString("fa-IR")} تومان
+              {walletBalance.toLocaleString("fa-IR")} تومان
             </h4>
           </div>
           <button
@@ -163,8 +159,6 @@ const Wallet = () => {
 
               const typeText = typeMap[transaction.type] || transaction.type;
 
-              const amountInToman = Number(transaction.amount) / 10;
-
               return (
                 <tr key={transaction._id} className="text-center">
                   <td>{index + 1}</td>
@@ -180,10 +174,10 @@ const Wallet = () => {
                   </td>
                   <td
                     className={
-                      amountInToman > 0 ? "text-success" : "text-danger"
+                      transaction.amount > 0 ? "text-success" : "text-danger"
                     }
                   >
-                    {amountInToman.toLocaleString("fa-IR")} تومان
+                    {transaction.amount.toLocaleString("fa-IR")} تومان
                   </td>
                   <td>{typeText}</td>
                   <td>
@@ -206,7 +200,7 @@ const Wallet = () => {
         <Modal.Body>
           <Form>
             <Form.Group>
-              <Form.Label>مبلغ (ریال)</Form.Label>
+              <Form.Label>مبلغ (تومان)</Form.Label>
               <Form.Control
                 type="number"
                 value={rawAmount}
@@ -219,8 +213,8 @@ const Wallet = () => {
               />
               <Form.Text className="text-muted">
                 {rawAmount
-                  ? `معادل: ${displayAmountInToman} تومان`
-                  : "لطفاً مبلغ را به ریال وارد کنید"}
+                  ? `معادل: ${amount} تومان`
+                  : "لطفاً مبلغ را به تومان وارد کنید"}
               </Form.Text>
             </Form.Group>
             {error && (

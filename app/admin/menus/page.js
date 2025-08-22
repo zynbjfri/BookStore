@@ -145,6 +145,7 @@ const Menus = () => {
                       href={menu.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      dir="ltr"
                     >
                       {menu.url}
                     </a>

@@ -35,19 +35,19 @@ export async function POST(req) {
     }
 
     // ساخت URL با توجه به والد
-    let finalUrl = url;
-    
-    if (type === "internal") {
-      if (parent && parent !== "") {
-        const parentMenu = await Menu.findById(parent);
-        finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
-      } else {
-        finalUrl = `/${slug}`;
+    let finalUrl = url?.trim() || `/${slug}`;
+
+    if (type === "internal" || type === "page") {
+      if (!url || url === `/${slug}`) {
+        // فقط وقتی url دست کاربر نیست
+        if (parent && parent !== "") {
+          const parentMenu = await Menu.findById(parent);
+          finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
+        } else {
+          finalUrl = `/${slug}`;
+        }
+        finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
       }
-
-      finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
-      console.log(finalUrl);
-
     }
     const parentId = parent && parent !== "" ? parent : null;
 

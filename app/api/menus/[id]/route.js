@@ -39,7 +39,7 @@ export async function GET(request, { params }) {
 export async function PUT(req, { params }) {
   try {
     await connectToDatabase();
-    const { id } =await params;
+    const { id } = params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
@@ -63,23 +63,21 @@ export async function PUT(req, { params }) {
       const finalSlug = slug;
       updateData.slug = finalSlug;
 
-      // ساخت URL با توجه به والد
-      if (updateData.type === "internal") {
-        if (updateData.parent && updateData.parent !== "") {
-          const parentMenu = await Menu.findById(updateData.parent);
-          updateData.url = parentMenu
-            ? `${parentMenu.url}/${finalSlug}`
-            : `/${finalSlug}`;
-        } else {
-          updateData.url = `/${finalSlug}`;
+      // ساخت URL فقط اگر type internal یا page باشه
+      if (updateData.type === "internal" || updateData.type === "page") {
+        if (!updateData.url || updateData.url === `/${slug}`) {
+          if (updateData.parent && updateData.parent !== "") {
+            const parentMenu = await Menu.findById(updateData.parent);
+            updateData.url = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
+          } else {
+            updateData.url = `/${slug}`;
+          }
+          updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
         }
-        updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
       }
 
-      // اگر external بود، URL دست کاربر باقی می‌مونه
+      updateData.parent = updateData.parent || null;
 
-      updateData.parent =
-        body.parent && body.parent !== "" ? body.parent : null;
     }
 
     const menu = await Menu.findByIdAndUpdate(id, updateData, { new: true });

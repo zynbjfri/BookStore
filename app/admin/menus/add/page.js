@@ -44,14 +44,13 @@ const AddMenu = () => {
     };
     fetchMenu();
   }, []);
-  // اضافه کردن useEffect بعد از useStateها
-  useEffect(() => {
-    if (form.type === "internal") {
-      const newSlug = slugify(form.title);
-      setSlugPreview(newSlug);
-      setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
-    }
-  }, [form.title, form.type]);
+useEffect(() => {
+  if (form.type === "internal" || form.type === "page") {
+    const newSlug = slugify(form.title);
+    setSlugPreview(newSlug);
+    setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+  }
+}, [form.title, form.type]);
 
   const validateForm = () => {
     const newErrors = {};
