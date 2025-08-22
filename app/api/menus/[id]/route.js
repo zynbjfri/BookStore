@@ -1,30 +1,32 @@
+// api/menus/[id].js (GET, PUT, DELETE)
+
 import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
 import mongoose from "mongoose";
+import { slugify } from "@/app/utils/slugify";
 
 function isInvalidId(id) {
   return !mongoose.Types.ObjectId.isValid(id);
 }
 
-export async function GET(request, {params}) {
+export async function GET(request, { params }) {
   await connectToDatabase();
   try {
-    const { id } =await params;
+    const { id } = params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
       });
     }
-    const menu = await Menu.findById(id);
 
+    const menu = await Menu.findById(id).populate("parent", "title");
     if (!menu) {
       return new Response(
-        JSON.stringify({ message: " منو مورد نظر پیدا نشد" }),
-        {
-          status: 404,
-        }
+        JSON.stringify({ message: "منو مورد نظر پیدا نشد" }),
+        { status: 404 }
       );
     }
+
     return new Response(JSON.stringify(menu), { status: 200 });
   } catch (err) {
     return new Response(JSON.stringify({ message: err.message }), {
@@ -33,91 +35,73 @@ export async function GET(request, {params}) {
   }
 }
 
-export async function DELETE(request, {params}) {
-  await connectToDatabase();
-  const { id } =await params;
-
+export async function PUT(req, { params }) {
   try {
+    await connectToDatabase();
+    const { id } = params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
       });
     }
-    await Menu.findByIdAndDelete(id);
-    return new Response(null, { status: 204 });
-  } catch (error) {
-    return new Response(JSON.stringify({ message: error.message }), {
+
+    const body = await req.json();
+    const updateData = { ...body };
+
+    if (body.title || body.type || body.parent) {
+      // آپدیت slug اگر عنوان تغییر کرد
+      let slug = slugify(body.title || updateData.title);
+
+      // بررسی تکراری بودن slug
+      let exists = await Menu.findOne({ slug, _id: { $ne: id } });
+      let counter = 1;
+      let finalSlug = slug;
+
+      while (exists) {
+        slug = `${slug}-${counter++}`;
+        exists = await Menu.findOne({ slug: finalSlug, _id: { $ne: id } });
+      }
+      updateData.slug = finalSlug;
+
+      // ساخت URL با توجه به والد
+      if (updateData.type === "internal") {
+        if (updateData.parent && updateData.parent !== "") {
+          const parentMenu = await Menu.findById(updateData.parent);
+          updateData.url = parentMenu ? `${parentMenu.url}/${finalSlug}` : `/${finalSlug}`;
+        } else {
+          updateData.url = `/${finalSlug}`;
+        }
+      }
+    
+      // اگر external بود، URL دست کاربر باقی می‌مونه
+
+      updateData.parent =
+        body.parent && body.parent !== "" ? body.parent : null;
+    }
+
+    const menu = await Menu.findByIdAndUpdate(id, updateData, { new: true });
+    return new Response(JSON.stringify(menu.toObject()), { status: 201 });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), {
       status: 500,
     });
   }
 }
 
-export async function PUT(request, {params}) {
+export async function DELETE(req, { params }) {
   await connectToDatabase();
-  const { id } =await params;
-
   try {
+    const { id } = params;
     if (isInvalidId(id)) {
       return new Response(JSON.stringify({ message: "شناسه نامعتبر است" }), {
         status: 400,
       });
     }
-    const {
-      title,
-      url,
-      type = "internal",
-      order = 0,
-      parent = null,
-      isActive = true,
-      icon = "",
-    } = await request.json();
 
-    // validation
-    if (!title?.trim() || title.trim().length < 3 || title.trim().length > 30) {
-      return new Response(
-        JSON.stringify({ message: "عنوان باید ۳ تا ۳۰ کاراکتر باشد." }),
-        { status: 400 }
-      );
-    }
-
-    if (!url?.trim()) {
-      return new Response(
-        JSON.stringify({ message: "آدرس لینک الزامی است." }),
-        { status: 400 }
-      );
-    }
-    if (icon && typeof icon !== "string") {
-      return new Response(
-        JSON.stringify({ message: "آیکون باید رشته باشد." }),
-        { status: 400 }
-      );
-    }
-
-    const validTypes = ["internal", "external", "page"];
-    if (!validTypes.includes(type)) {
-      return new Response(JSON.stringify({ message: "نوع لینک معتبر نیست." }), {
-        status: 400,
-      });
-    }
-
-    const updatedMenu = await Menu.findByIdAndUpdate(
-      id,
-      {
-        title: title.trim(),
-        url: encodeURI(url.trim()),
-        type,
-        order: Number(order) || 0,
-        parent: parent || null,
-        isActive: Boolean(isActive),
-        icon: icon.trim(), 
-      },
-      {
-        new: true,
-      }
-    );
-    return new Response(JSON.stringify(updatedMenu), { status: 200 });
-  } catch (error) {
-    return new Response(JSON.stringify({ message: error.message }), {
+    await Menu.findByIdAndDelete(id);
+    return new Response(null, { status: 204 });
+  } catch (err) {
+    return new Response(JSON.stringify({ message: err.message }), {
       status: 500,
     });
   }

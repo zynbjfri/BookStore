@@ -1,5 +1,6 @@
 "use client";
 import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
+import { slugify } from "@/app/utils/slugify";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Form, Spinner, Button } from "react-bootstrap";
@@ -25,6 +26,7 @@ const UpdateMenu = () => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [slugPreview, setSlugPreview] = useState("");
 
   const [errors, setErrors] = useState({});
 
@@ -51,6 +53,7 @@ const UpdateMenu = () => {
             .filter((m) => m._id !== id)
             .sort((a, b) => a.order - b.order)
         );
+        setSlugPreview(slugify(menuData.title));
       } catch (err) {
         console.error(err);
         setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
@@ -61,7 +64,14 @@ const UpdateMenu = () => {
 
     fetchData();
   }, [id]);
-
+  // اضافه کردن useEffect بعد از useStateها
+  useEffect(() => {
+    if (form.type === "internal") {
+      const newSlug = slugify(form.title);
+      setSlugPreview(newSlug);
+      setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+    }
+  }, [form.title, form.type]);
   const validateForm = () => {
     const newErrors = {};
     const url = form.url.trim();
@@ -71,14 +81,13 @@ const UpdateMenu = () => {
       newErrors.title = "عنوان باید فقط شامل حروف و بین ۳ تا ۳۰ کاراکتر باشد.";
 
     if (!url) newErrors.url = "آدرس لینک الزامی است.";
-    else if (form.type === "external" && !externalRegex.test(url))
-      newErrors.url = "لینک خارجی باید معتبر و با http شروع شود.";
-    // else if (
-    //   (form.type === "internal" || form.type === "page") &&
-    //   !internalRegex.test(url)
-    // )
-    //   newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
-
+    else if (form.type === "external") {
+      if (!externalRegex.test(url))
+        newErrors.url = "لینک خارجی باید معتبر باشد";
+    } else {
+      if (!internalRegex.test(url))
+        newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+    }
     const validTypes = ["internal", "external", "page"];
     if (!validTypes.includes(form.type))
       newErrors.type = "نوع لینک معتبر نیست.";
@@ -99,6 +108,7 @@ const UpdateMenu = () => {
       [name]: type === "checkbox" ? checked : value,
     }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name === "title") setSlugPreview(slugify(value));
   };
 
   const handleSubmit = async (e) => {
@@ -115,11 +125,13 @@ const UpdateMenu = () => {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
-          url: encodeURI(form.url.trim()), 
+          title: form.title,
+          type: form.type,
           order: Number(form.order),
           parent: form.parent || null,
-        }),        
+          isActive: form.isActive,
+          icon:form.icon
+        }),
       });
 
       if (!res.ok) {
@@ -173,6 +185,11 @@ const UpdateMenu = () => {
             isInvalid={!!errors.title}
             disabled={submitLoading}
           />
+          {slugPreview && (
+            <Form.Text className="text-muted">
+              پیش‌نمایش URL: /{slugPreview}
+            </Form.Text>
+          )}
           <Form.Control.Feedback type="invalid">
             {errors.title}
           </Form.Control.Feedback>
@@ -186,7 +203,8 @@ const UpdateMenu = () => {
             value={form.url}
             onChange={handleChange}
             isInvalid={!!errors.url}
-            disabled={submitLoading}
+            disabled={submitLoading || form.type === "internal"}
+            readOnly={form.type === "internal"}
           />
           <Form.Control.Feedback type="invalid">
             {errors.url}

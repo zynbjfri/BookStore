@@ -16,12 +16,14 @@ const buildMenuTree = (items) => {
   const map = {};
   const roots = [];
 
+  // ساخت Map اولیه
   items.forEach((item) => {
     map[item._id.toString()] = { ...item, children: [] };
   });
 
+  // اتصال بچه‌ها به والدها
   items.forEach((item) => {
-    let parentId = undefined;
+    let parentId;
     if (item.parent) {
       if (typeof item.parent === "string") {
         parentId = item.parent;
@@ -37,6 +39,7 @@ const buildMenuTree = (items) => {
     }
   });
 
+  // مرتب‌سازی بر اساس order
   Object.values(map).forEach((menu) => {
     if (menu.children.length > 0) {
       menu.children.sort((a, b) => a.order - b.order);
@@ -46,6 +49,7 @@ const buildMenuTree = (items) => {
   roots.sort((a, b) => a.order - b.order);
   return roots;
 };
+
 
 // کامپوننت MenuItem 
 const MenuItem = ({ menu, onItemClick }) => {
@@ -138,28 +142,37 @@ const Header = () => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, [mobileMenuOpen, cartDropdownOpen]);
 
-  useEffect(() => {
-    const fetchInitialData = async () => {
-      startLoading();
-      setLoadingMenus(true);
-      try {
-        const [settingsRes, menusRes] = await Promise.all([
-          fetch("/api/settings").then((res) => res.json()),
-          fetch("/api/menus").then((res) => res.json()),
-        ]);
-        setSetting(settingsRes);
-        const activeMenus = menusRes.filter((item) => item.isActive);
-        const menuTree = buildMenuTree(activeMenus);
-        setMenus(menuTree);
-      } catch (error) {
-        console.error("خطا در دریافت داده‌ها:", error);
-      } finally {
-        stopLoading();
-        setLoadingMenus(false);
-      }
-    };
-    fetchInitialData();
-  }, []);
+useEffect(() => {
+  const fetchInitialData = async () => {
+    startLoading();
+    setLoadingMenus(true);
+    try {
+      // دریافت هم‌زمان تنظیمات و منوها
+      const [settingsRes, menusRes] = await Promise.all([
+        fetch("/api/settings").then((res) => res.json()),
+        fetch("/api/menus").then((res) => res.json()),
+      ]);
+
+      setSetting(settingsRes);
+
+      // فقط منوهای فعال
+      const activeMenus = menusRes.filter((item) => item.isActive);
+
+      // ساختار درختی منوها
+      const menuTree = buildMenuTree(activeMenus);
+
+      setMenus(menuTree);
+    } catch (error) {
+      console.error("خطا در دریافت داده‌ها:", error);
+    } finally {
+      stopLoading();
+      setLoadingMenus(false);
+    }
+  };
+
+  fetchInitialData();
+}, []);
+
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -195,11 +208,7 @@ const Header = () => {
       }
     }, 400);
   };
-  useEffect(() => {
-    if (cart?.items?.length === 0) {
-      setCartDropdownOpen(false);
-    }
-  }, [cart]);
+
 
   return (
     <header className="header-fixed bg-white shadow-sm py-3 px-3 px-sm-4 z-1000">

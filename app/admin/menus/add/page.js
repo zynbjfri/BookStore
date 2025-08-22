@@ -1,5 +1,6 @@
 "use client";
 import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
+import { slugify } from "@/app/utils/slugify";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
@@ -22,6 +23,8 @@ const AddMenu = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [parentMenuOptions, setParentMenuOptions] = useState([]);
+  const [slugPreview, setSlugPreview] = useState("");
+
   const router = useRouter();
 
   const [errors, setErrors] = useState({});
@@ -41,6 +44,14 @@ const AddMenu = () => {
     };
     fetchMenu();
   }, []);
+  // اضافه کردن useEffect بعد از useStateها
+  useEffect(() => {
+    if (form.type === "internal") {
+      const newSlug = slugify(form.title);
+      setSlugPreview(newSlug);
+      setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+    }
+  }, [form.title, form.type]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -54,17 +65,13 @@ const AddMenu = () => {
 
     const url = form.url.trim();
 
-    if (!url) {
-      newErrors.url = "آدرس لینک الزامی است.";
-    } else if (form.type === "external") {
-      if (!externalRegex.test(url)) {
-        newErrors.url =
-          "لینک خارجی باید با http:// یا https:// شروع شود و معتبر باشد.";
-      }
+    if (!url) newErrors.url = "آدرس لینک الزامی است.";
+    else if (form.type === "external") {
+      if (!externalRegex.test(url))
+        newErrors.url = "لینک خارجی باید معتبر باشد";
     } else {
-      if (!internalRegex.test(url)) {
+      if (!internalRegex.test(url))
         newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
-      }
     }
 
     const validTypes = ["internal", "external", "page"];
@@ -91,6 +98,7 @@ const AddMenu = () => {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const updatedValue = type === "checkbox" ? checked : value;
+    if (name === "title") setSlugPreview(slugify(value));
 
     setForm((prev) => ({ ...prev, [name]: updatedValue }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -113,16 +121,16 @@ const AddMenu = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) {
-        const { message } = await res.json();
-        setErrorMessage(message || "خطای ناشناخته");
-        return;
-      } else {
+      const data = await res.json(); // ⚡ اضافه کردن این خط
+
+      if (res.ok) {
+        setSuccessMessage(`منو ${data.title} با موفقیت اضافه شد`);
         setForm(initialFormState);
-        setSuccessMessage("منو با موفقیت اضافه شد.");
         setTimeout(() => {
           router.push("/admin/menus");
         }, 1000);
+      } else {
+        setErrorMessage(data.message || "خطای ناشناخته");
       }
     } catch (err) {
       console.error("خطا در ارسال فرم", err);
@@ -133,7 +141,8 @@ const AddMenu = () => {
   };
 
   // بررسی آیکون برای پیش‌نمایش
-  const IconComponent = form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
+  const IconComponent =
+    form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
     <>
@@ -153,6 +162,11 @@ const AddMenu = () => {
             isInvalid={!!errors.title}
             disabled={submitLoading}
           />
+          {slugPreview && (
+            <Form.Text className="text-muted">
+              پیش‌نمایش URL: /{slugPreview}
+            </Form.Text>
+          )}
           <Form.Control.Feedback type="invalid">
             {errors.title}
           </Form.Control.Feedback>
@@ -167,7 +181,8 @@ const AddMenu = () => {
             name="url"
             onChange={handleChange}
             isInvalid={!!errors.url}
-            disabled={submitLoading}
+            disabled={submitLoading || form.type === "internal"}
+            readOnly={form.type === "internal"} // ⚡ فقط وقتی internal
           />
           <Form.Control.Feedback type="invalid">
             {errors.url}

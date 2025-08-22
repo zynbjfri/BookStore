@@ -139,9 +139,16 @@ const Menus = () => {
                       return Icon ? <Icon size={20} /> : <span>—</span>;
                     })()}
                   </td>
-
                   <td className="text-center align-middle">{menu.title}</td>
-                  <td className="text-center align-middle">{menu.url}</td>
+                  <td>
+                    <a
+                      href={menu.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {menu.url}
+                    </a>
+                  </td>
                   <td className="text-center align-middle">
                     {menu.type === "internal"
                       ? "داخلی"

@@ -47,7 +47,7 @@ const ProductCard = ({ product }) => {
   return (
     <section className="item">
       <section className="lazyload-item-wrapper">
-        <section className="product flex flex-col items-center ">
+        <section className="product flex flex-column items-center align-items-center ">
           <Link
             className="product-link w-full"
             href={`/products/${product._id}`}

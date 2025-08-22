@@ -1,5 +1,8 @@
+// api/menus/index.js (GET, POST)
+
 import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
+import { slugify } from "@/app/utils/slugify";
 
 export async function GET(request) {
   await connectToDatabase();
@@ -7,64 +10,60 @@ export async function GET(request) {
   return new Response(JSON.stringify(menus), { status: 200 });
 }
 
-export async function POST(request) {
-  await connectToDatabase();
-
+export async function POST(req) {
   try {
+    await connectToDatabase();
     const {
       title,
       url,
-      type = "internal",
+      type,
       order = 0,
       parent = null,
       isActive = true,
-      icon = "", 
-    } = await request.json();
+      icon,
+    } = await req.json();
 
-    // validation
-    if (!title?.trim() || title.trim().length < 3 || title.trim().length > 30) {
-      return new Response(
-        JSON.stringify({ message: "عنوان باید ۳ تا ۳۰ کاراکتر باشد." }),
-        { status: 400 }
-      );
-    }
+    let slug = slugify(title);
 
-    if (!url?.trim()) {
-      return new Response(
-        JSON.stringify({ message: "آدرس لینک الزامی است." }),
-        { status: 400 }
-      );
-    }
-    if (icon && typeof icon !== "string") {
-      return new Response(
-        JSON.stringify({ message: "آیکون باید رشته باشد." }),
-        { status: 400 }
-      );
-    }
-    const validTypes = ["internal", "external", "page"];
-    if (!validTypes.includes(type)) {
-      return new Response(JSON.stringify({ message: "نوع لینک معتبر نیست." }), {
-        status: 400,
-      });
+    // بررسی تکراری بودن slug
+    let exists = await Menu.findOne({ slug });
+    let counter = 1;
+    while (exists) {
+      slug = `${slug}-${counter++}`;
+      exists = await Menu.findOne({ slug });
     }
 
-    const newMenu = await Menu.create({
-      title: title.trim(),
-      url: url.trim(),
+    // ساخت URL با توجه به والد
+    let finalUrl = url;
+    if (type === "internal") {
+      if (parent && parent !== "") {
+        const parentMenu = await Menu.findById(parent);
+        finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
+      } else {
+        finalUrl = `/${slug}`;
+      }
+    }
+    const parentId = parent && parent !== "" ? parent : null;
+
+    const menu = new Menu({
+      title,
+      slug,
+      url: finalUrl,
       type,
-      order: Number(order) || 0,
-      parent: parent || null,
-      isActive: Boolean(isActive),
-      icon: icon.trim(), 
+      order,
+      parent: parentId,
+      isActive,
+      icon,
     });
-    console.log("Saved menu:", newMenu);
 
-    return new Response(JSON.stringify(newMenu), { status: 201 });
+    console.log(menu);
+    await menu.save();
+
+    return new Response(JSON.stringify(menu.toObject()), { status: 201 });
   } catch (err) {
-    console.error("menus error →", err);
-    return new Response(
-      JSON.stringify({ message: "خطای سرور در افزودن منو" }),
-      { status: 500 }
-    );
+    console.log(err);
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+    });
   }
 }
