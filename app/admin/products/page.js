@@ -2,7 +2,12 @@
 import React, { useEffect, useState } from "react";
 import { Table } from "react-bootstrap";
 import Link from "next/link";
-import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus, AiOutlinePaperClip } from "react-icons/ai";
+import {
+  AiOutlineDelete,
+  AiOutlineEdit,
+  AiOutlinePlus,
+  AiOutlinePaperClip,
+} from "react-icons/ai";
 import { FaDownload } from "react-icons/fa";
 
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
@@ -86,7 +91,13 @@ const Products = () => {
       ) : products.length === 0 ? (
         <p className="text-center">هیچ محصولی یافت نشد.</p>
       ) : (
-        <Table striped bordered hover responsive className="align-middle custom-table">
+        <Table
+          striped
+          bordered
+          hover
+          responsive
+          className="align-middle custom-table"
+        >
           <thead className="custom-header">
             <tr className="text-center">
               <th>#</th>
@@ -109,7 +120,11 @@ const Products = () => {
                 <td>{index + 1}</td>
                 <td>
                   <img
-                    src={product.imageUrl ? `${product.imageUrl}?t=${Date.now()}` : "/placeholder-image.png"}
+                    src={
+                      product.imageUrl
+                        ? `${product.imageUrl}?t=${Date.now()}`
+                        : "/placeholder-image.png"
+                    }
                     alt={product.name}
                     width="50"
                     height="50"
@@ -120,7 +135,11 @@ const Products = () => {
                 <td>{product.author || "نامشخص"}</td>
                 <td>
                   {product.fileUrl ? (
-                    <a href={product.fileUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={product.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <FaDownload />
                     </a>
                   ) : (
@@ -128,12 +147,18 @@ const Products = () => {
                   )}
                 </td>
                 <td>{product.fileType?.toUpperCase() || "-"}</td>
-                <td>{product.price?.toLocaleString("fa-IR")} تومان</td>
                 <td>
-                  {product.discountedPrice > 0
+                  {product.price === 0
+                    ? "رایگان"
+                    : `${product.price?.toLocaleString("fa-IR")} تومان`}
+                </td>
+
+                <td>
+                  {product.discountedPrice
                     ? `${product.discountedPrice.toLocaleString("fa-IR")} تومان`
                     : "-"}
                 </td>
+
                 <td>
                   {product.saleStatus ? (
                     <div className="status-active">آماده فروش</div>

@@ -1,47 +1,43 @@
 /* =========================================================
    Media Query: min-width 992px
    ========================================================= */
-@media (min-width: 992px) {
-  .books-grid {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+   @media (min-width: 992px) {
+    .books-grid {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    .admin-row {
+      justify-content: start; /* وسط یا چپ چین */
+    }
+    .admin-card {
+      font-size: 1rem;
+    }
   }
-  .admin-row {
-    justify-content: start; /* وسط یا چپ چین */
-  }
-  .admin-card {
-    font-size: 1rem;
-  }
-}
-/* =========================================================
-   Media Query: max-width 992px
-   ========================================================= */
-@media (max-width: 992px) {
-  .banner {
-    height: 200px;
-  }
-  .admin-row {
-    grid-template-columns: 1fr; /* یک ستون */
-    justify-items: center;
-  }
-
-  .social-section {
-    display: none !important;
-  }
-  .books-grid {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  }
-
-  .admin-card {
-    font-size: 1rem;
-  }
-  .footer-links {
-    gap: 1.5rem;
-  }
-}
-
-/* =========================================================
-     Media Query: max-width 768px
+  
+  /* =========================================================
+     Media Query: max-width 992px
      ========================================================= */
+  @media (max-width: 992px) {
+    .banner {
+      height: 200px;
+    }
+    .admin-row {
+      grid-template-columns: 1fr; /* یک ستون */
+      justify-items: center;
+    }
+    .social-section {
+      display: none !important;
+    }
+    .books-grid {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    .admin-card {
+      font-size: 1rem;
+    }
+    .footer-links {
+      gap: 1.5rem;
+    }
+  }
+  
 @media (max-width: 767.98px) {
   .sidebar {
     position: fixed;
@@ -470,3 +466,4 @@
     grid-template-columns: repeat(1, 1fr);
   }
 }
+

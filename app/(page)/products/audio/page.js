@@ -1,26 +1,42 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import ProductCard from "@/app/components/home/ProductCard";
-import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 import ProductPageWrapper from "@/app/components/home/ProductPageWrapper";
+import Pagination from "@/app/components/home/Pagination";
+import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 
-const AudioBooks = async () => {
-  const data = await getAudioBooks();
+const AudioBooks = () => {
+  const [books, setBooks] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
 
-  // فیلتر فقط فایل‌های صوتی (mp3 یا wav)
-  const filtered = data.filter(
-    (item) => item.fileType === "mp3" || item.fileType === "wav"
-  );
+  useEffect(() => {
+    const fetchBooks = async () => {
+      const data = await getAudioBooks();
+      const filtered = data.filter(
+        (item) => item.fileType === "mp3" || item.fileType === "wav"
+      );
+      const sorted = filtered.sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+      setBooks(sorted);
+    };
 
-  const sorted = filtered.sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  );
+    fetchBooks();
+  }, []);
+
+  const totalPages = Math.ceil(books.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentBooks = books.slice(startIndex, endIndex);
 
   return (
     <ProductPageWrapper>
-      <section className=" content-wrapper">
-        <section className="books-container">
+      <section className="books-container">
+        <section className="content-wrapper p-3">
           <section className="books-header">
             <h2 className="content-header-title">
               <p>کتاب‌های صوتی</p>
@@ -29,13 +45,28 @@ const AudioBooks = async () => {
               <span>بازگشت به صفحه اصلی</span> <FaArrowRight />
             </Link>
           </section>
-          <section className="books-grid">
-            {sorted.map((book) => (
-              <div className="col" key={book._id}>
-                <ProductCard product={book} />
-              </div>
-            ))}
-          </section>
+
+          {books.length === 0 ? (
+            <p>هیچ کتاب صوتی یافت نشد.</p>
+          ) : (
+            <>
+              <section className="books-grid">
+                {currentBooks.map((book) => (
+                  <div key={book._id} className="col">
+                    <ProductCard product={book} />
+                  </div>
+                ))}
+              </section>
+
+              {totalPages > 1 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              )}
+            </>
+          )}
         </section>
       </section>
     </ProductPageWrapper>

@@ -174,7 +174,16 @@ const Header = () => {
       setLoadingSearch(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
-        const data = await res.json();
+        let data = await res.json();
+        
+        const uniqueAuthors = new Map();
+        data = data.filter((item) => {
+          if (item.type === "author") {
+            if (uniqueAuthors.has(item.label)) return false;
+            uniqueAuthors.set(item.label, true);
+          }
+          return true;
+        });
         setResults(data);
         setShowResults(true);
       } catch (err) {
@@ -186,6 +195,11 @@ const Header = () => {
       }
     }, 400);
   };
+  useEffect(() => {
+    if (cart?.items?.length === 0) {
+      setCartDropdownOpen(false);
+    }
+  }, [cart]);
 
   return (
     <header className="header-fixed bg-white shadow-sm py-3 px-3 px-sm-4 z-1000">
@@ -245,7 +259,8 @@ const Header = () => {
                       key={item.id}
                       className="search-result-item"
                       onClick={() => {
-                        setSearch(item.label);
+                        setSearch("");
+                        setResults([]);
                         setShowResults(false);
                         if (item.type === "tag") {
                           router.push(

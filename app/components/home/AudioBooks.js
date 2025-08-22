@@ -19,30 +19,21 @@ const AudioBooks = () => {
 
     const fetchData = async () => {
       try {
-        const categories = await getCategories();
-        const audioCategory = categories.find((cat) => cat.name === "صوتی");
-        if (!audioCategory) throw new Error("دسته صوتی پیدا نشد");
-        const products = await getAudioBooks();
-
-        if (!Array.isArray(products)) {
-          throw new Error("داده‌های محصولات نامعتبر است");
-        }
-        const filtered = products
-          .filter((product) => product.category === audioCategory._id)
+        const data = await getAudioBooks();
+          const audioBooks = data
+          .filter((item) => item.fileType === "mp3" || item.fileType === "wav")
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
-
-        setBooks(filtered);
+        setBooks(audioBooks);
       } catch (err) {
         setError(err.message);
       } finally {
         stopLoading();
       }
     };
-
     fetchData();
   }, []);
-
+  
   const scroll = (direction) => {
     const container = scrollRef.current;
     if (container) {
@@ -54,7 +45,7 @@ const AudioBooks = () => {
     }
   };
 
-  if (error) return <div>خطا در بارگذاری کتاب‌های صوتی: {error}</div>;
+  if (error) return <div className="status-message">خطا در بارگذاری کتاب‌های صوتی</div>;
 
   return (
     <section className="mb-3">
@@ -63,9 +54,7 @@ const AudioBooks = () => {
           <section className="col">
             <section className="content-wrapper p-3 ">
               <section className="content-header ">
-                <h2 className="content-header-title">
-                  <span>کتاب‌های صوتی</span>
-                </h2>
+                <h2 className="content-header-title">کتاب‌های صوتی</h2>
                 <div className="text-center mt-4">
                   <Link href="/products/audio" className="text-decoration-none">
                     <p className="viwe">
@@ -74,7 +63,6 @@ const AudioBooks = () => {
                   </Link>
                 </div>
               </section>
-
               <div className="position-relative">
                 <button
                   onClick={() => scroll("left")}
@@ -82,7 +70,6 @@ const AudioBooks = () => {
                 >
                   {">"}
                 </button>
-
                 <div
                   className="books-scroll d-flex overflow-auto py-2"
                   ref={scrollRef}

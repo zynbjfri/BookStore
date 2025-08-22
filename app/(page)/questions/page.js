@@ -14,7 +14,7 @@ export default function FAQ() {
   const [formData, setFormData] = useState({ question: "" });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
- const { setHasNewQuestion, addNotification } = useNotification();
+  const { setHasNewQuestion, addNotification } = useNotification();
 
   const [lastQuestionId, setLastQuestionId] = useState(() => {
     if (typeof window !== "undefined") {
@@ -29,17 +29,17 @@ export default function FAQ() {
       const res = await fetch("/api/questions");
       if (!res.ok) throw new Error("خطا در دریافت سوالات");
       const data = await res.json();
-  
+
       // فقط سوالات فعال و دارای پاسخ
       const answeredQuestions = data.filter(
         (q) => q.isActive && q.answer && q.answer.trim() !== ""
       );
-  
+
       setQuestions(answeredQuestions.slice(0, 10));
-  
+
       if (answeredQuestions.length > 0) {
         const newestId = answeredQuestions[0]._id;
-  
+
         if (!lastQuestionId) {
           setLastQuestionId(newestId);
           localStorage.setItem("lastQuestionId", newestId);
@@ -58,10 +58,9 @@ export default function FAQ() {
       stopLoading()
     }
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!formData.question.trim()) {
       alert("عنوان سوال الزامی است");
       return;
@@ -75,10 +74,10 @@ export default function FAQ() {
       });
 
       if (!res.ok) throw new Error("خطا در ثبت سوال");
-
       setShowModal(false);
       setFormData({ question: "" });
-
+      setHasNewQuestion(true);
+      localStorage.setItem("hasNewQuestion", "true");
       addNotification(`سوال جدید: ${formData.question.trim()}`);
       await fetchQuestions();
       setShowSuccessModal(true);
@@ -110,7 +109,7 @@ export default function FAQ() {
         </button>
       </div>
 
-
+      {loading && <p className="status-message">در حال بارگذاری...</p>}
       <Accordion className="accordion-purple-border">
         {questions.map((q, idx) => (
           <Accordion.Item eventKey={idx.toString()} key={q._id}>

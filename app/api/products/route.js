@@ -32,8 +32,8 @@ export async function GET(request) {
     if (sort === "ارزان‌ترین") sortOption.price = 1;
     if (sort === "گران‌ترین") sortOption.price = -1;
     if (sort === "تخفیف دار") {
-      query.discountedPrice = { $gt: 0 }; // فقط محصولاتی که تخفیف دارند
-      sortOption = { discountedPrice: -1 }; // بیشتر تخفیف‌دارها اول
+      query.discountedPrice = { $gt: 0 };
+      sortOption = { discountedPrice: -1 };
     }
 
     let products = await Product.find(query)
@@ -47,13 +47,13 @@ export async function GET(request) {
       let finalPrice = p.price;
 
       if (p.discountedPrice && p.discountedPrice > 0) {
-        finalPrice = p.price - p.discountedPrice; // قیمت بعد از تخفیف
+        finalPrice = p.price - p.discountedPrice;
       }
 
       return {
         ...p,
-        finalPrice, // قیمت پرداختی
-        discountAmount: p.discountedPrice || 0, // مبلغ تخفیف
+        finalPrice,
+        discountAmount: p.discountedPrice || 0,
       };
     });
 
@@ -77,7 +77,7 @@ export async function POST(request) {
     const image = data.get("image");
     const file = data.get("file");
     const description = data.get("description");
-    const price = parseFloat(data.get("price"));
+    let price = parseFloat(data.get("price"));
     const category = data.get("category");
     const fileType = data.get("fileType");
     const saleStatus = data.get("saleStatus") === "true";
@@ -125,15 +125,14 @@ export async function POST(request) {
       );
     }
 
-    if (isNaN(price) || price <= 0) {
+    if (isNaN(price) || price < 0) {
       return new Response(
         JSON.stringify({
-          message: "قیمت محصول باید عددی مثبت باشد",
+          message: "قیمت محصول نمی‌تواند منفی باشد",
         }),
         { status: 400 }
       );
     }
-
     if (!category) {
       return new Response(
         JSON.stringify({
@@ -227,7 +226,7 @@ export async function POST(request) {
     const newProduct = await Product.create({
       name: name.trim(),
       description: description.trim(),
-      price,
+      price: price || 0,
       discountedPrice,
       category,
       imageUrl,

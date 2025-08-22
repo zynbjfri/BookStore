@@ -3,9 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Filters from "@/app/components/home/Filters";
 import SortDropdown from "@/app/components/home/SortDropdown";
-import { Container, Row, Col, Spinner, Card } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 
-const ProductPageWrapper = () => {
+const ProductPageWrapper = ({ children }) => {
   const params = useParams();
   const slug = params?.slug;
 
@@ -74,6 +74,11 @@ const ProductPageWrapper = () => {
           <div className="d-flex justify-content-center mb-3 mt-5 p-5">
             <SortDropdown onSortChange={setSort} />
           </div>
+        </Col>
+
+        <Col md={9}>
+          {/* اینجا محتوای فرزندت میاد */}
+          {children}
         </Col>
       </Row>
     </Container>

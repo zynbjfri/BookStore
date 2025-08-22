@@ -122,7 +122,6 @@ html {
   padding: 1rem;
   background-color: #fff;
   border-radius: 0.5rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .sidebar a {
@@ -243,7 +242,7 @@ html {
 .btn-custom-submit:hover {
   background-color: #460c92;
 }
-.btn-custom-edit {
+.btn-custom-edit  {
   background-color: #62499c;
 }
 
@@ -267,7 +266,8 @@ html {
 }
 .btn-custom-edit,
 .btn-custom-delete,
-.btn-custom-file {
+.btn-custom-file 
+{
   color: var(--text-color);
   transition: all 0.3s ease;
   border: none;
@@ -411,7 +411,10 @@ body.dark-mode .dashboard-header .admin-container.dark-mode {
 body.dark-mode .dashboard-header .admin-container.dark-mode a {
   color: var(--text-color);
 }
-
+.product-image-style {
+  width: 150px;
+  padding-top: 10px;
+}
 .text-purple {
   color: purple;
 }
@@ -608,12 +611,13 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .content-header-title {
+  color: #71347b;
   font-size: 1.1rem;
   font-weight: 500;
 }
 
 .custom-name-query {
-  font-size: 0.75rem !important;
+  font-size: 0.85rem !important;
   color: black !important;
 }
 
@@ -759,8 +763,9 @@ input[type="number"]::-webkit-outer-spin-button {
   text-overflow: ellipsis;
 }
 .add-to-cart-btn {
-  display: flex;
+  display: block;
   align-items: center;
+  width: 100%;
   justify-content: center;
   background-color: #71347b;
   color: white;
@@ -770,6 +775,7 @@ input[type="number"]::-webkit-outer-spin-button {
   transition: background-color 0.3s ease;
   font-size: 1rem;
   text-decoration: none;
+  border: none;
 }
 
 .add-to-cart-btn:hover {
@@ -780,7 +786,9 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 0.7rem;
   margin-left: 3px;
   text-decoration: none;
-  padding-top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 .input-purple:focus {
   border-color: #7b2cbf !important;
@@ -1408,7 +1416,7 @@ header {
   justify-content: space-between;
   align-items: center;
   margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
+  height: 100%;
 }
 .footer {
   background-color: #fff;
@@ -1512,6 +1520,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 0 1.5rem;
 }
@@ -1519,10 +1528,19 @@ header {
   display: inline;
   margin: 0;
 }
+.books-header h5,
 .books-header h2,
-.books-header a {
+.books-header .viwe {
   margin: 0;
+  line-height: 1;
 }
+
+.books-header .content-header-title,
+.books-header .viwe {
+  margin: 0;
+  line-height: 1.2;
+}
+
 /* گرید کتاب‌ها */
 .books-grid {
   display: grid;
@@ -1532,12 +1550,53 @@ header {
   margin: 0 auto;
   max-width: 1200px;
 }
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  align-items: center;
+} 
+.pagination-button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #9925eb; /* آبی */
+  color: white;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pagination-button:hover {
+  background-color: #be5be5; /* تیره‌تر هنگام هاور */
+}
+.pagination-button:disabled {
+  background-color: #d1d5db; 
+  color: #6b7280; 
+  cursor: not-allowed;
+}
+
+/* متن شماره صفحه */
+.pagination-info {
+  color: #4b5563;
+  font-size: 0.875rem; 
+  font-weight: 500;
+}
 .card-style {
   border: 1px solid #e5e7eb;
   border-radius: 0.25rem;
   padding: 1rem;
   height: 100%;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.status-message {
+  font-size: 0.875rem; /* همون 14px */
+  color: #555; /* خاکستری ملایم */
+  text-align: center;
+  margin-top: 1rem;
 }
 
 /*singleProduct*/

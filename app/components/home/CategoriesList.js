@@ -74,8 +74,8 @@ const CategoriesList = () => {
   if (categories.length === 0) return null;
 
   return (
-    <div className="content-wrapper categories-list pt-4 pb-5 px-4 rounded-2 mx-3">
-      <h6 className="text-center" style={{ color: "#71347b" }}>
+    <div className="content-wrapper categories-list py-4 px-4 rounded-2 mx-3">
+    <h6 className="text-center header-style" >
         دسته بندی منتخب
       </h6>
       <div
@@ -86,23 +86,27 @@ const CategoriesList = () => {
           alignItems: "center",
         }}
       >
-        {visibleCategories.map((cat, idx) => {
-          const Icon = iconMap[cat.name] || FaIcons.FaBook;
-          return (
-            <button
-              key={`${cat._id}-${idx}`}
-              onClick={() => handleCategoryClick(cat.name)}
-              className="category-button"
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
-            >
-              <div className="icon-wrapper">
-                <Icon size={48} />
-              </div>
-              <span className="category-label">{cat.name}</span>
-            </button>
-          );
-        })}
+        {visibleCategories.length > 0 ? (
+          visibleCategories.map((cat, idx) => {
+            const Icon = iconMap[cat.name] || FaIcons.FaBook;
+            return (
+              <button
+                key={`${cat._id}-${idx}`}
+                onClick={() => handleCategoryClick(cat.name)}
+                className="category-button"
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+              >
+                <div className="icon-wrapper">
+                  <Icon size={48} />
+                </div>
+                <span className="category-label">{cat.name}</span>
+              </button>
+            );
+          })
+        ) : (
+          <p className="status-message">در حال بارگذاری...</p>
+        )}
       </div>
     </div>
   );
