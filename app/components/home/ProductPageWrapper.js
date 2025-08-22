@@ -25,9 +25,21 @@ const ProductPageWrapper = ({
         // مرتب‌سازی بر اساس sortOrder
         let sortedProducts = [...data];
         switch (sortOrder) {
-          case "saleStatus":
-            sortedProducts.sort((a, b) => b.saleStatus - a.saleStatus);
+          case "discount":
+            sortedProducts = sortedProducts
+              .filter(
+                (p) =>
+                  p.discountedPrice &&
+                  p.discountedPrice > 0 &&
+                  p.discountedPrice < p.price
+              )
+              .sort((a, b) => {
+                const discountA = (a.price - a.discountedPrice) / a.price;
+                const discountB = (b.price - b.discountedPrice) / b.price;
+                return discountB - discountA; // بیشترین تخفیف اول
+              });
             break;
+
           case "priceAsc":
             sortedProducts.sort((a, b) => a.price - b.price);
             break;
@@ -46,7 +58,6 @@ const ProductPageWrapper = ({
     };
 
     fetchProducts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, sortOrder]);
 
   useEffect(() => {

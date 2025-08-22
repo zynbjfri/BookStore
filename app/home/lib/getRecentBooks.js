@@ -35,30 +35,6 @@ export async function getRecentBooks(filters = {}, sortOrder = "asc") {
       return true;
     });
 
-    // مرتب‌سازی
-    switch (sortOrder) {
-      case "priceAsc":
-        filtered.sort((a, b) => a.price - b.price);
-        break;
-      case "priceDesc":
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-      case "discount":
-        // فقط کتاب‌های واقعی تخفیف دار
-        filtered = filtered.filter(
-          (p) => p.discountedPrice && Number(p.discountedPrice) > 0 && Number(p.discountedPrice) < p.price
-        );
-        // مرتب‌سازی بر اساس درصد تخفیف
-        filtered.sort((a, b) => {
-          const discountA = (a.price - a.discountedPrice) / a.price;
-          const discountB = (b.price - b.discountedPrice) / b.price;
-          return discountB - discountA; // بیشترین تخفیف اول
-        });
-        break;
-      default:
-        break;
-    }
-
     return filtered;
   } catch (error) {
     console.error(error);
