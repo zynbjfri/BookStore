@@ -22,7 +22,7 @@ export async function GET(request) {
       saleStatus: true,
       author: regex,
     })
-      .select("_id name author imageUrl price description discountedPrice")
+      .select("_id name author imageUrl price description fileType discountedPrice")
       .lean();
 
     return NextResponse.json(products);

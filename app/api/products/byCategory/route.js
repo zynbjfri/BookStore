@@ -29,7 +29,7 @@ export async function GET(request) {
       saleStatus: true,
       isActive: true,
     })
-      .select("_id name author imageUrl price description discountedPrice")
+      .select("_id name author imageUrl price fileType description discountedPrice")
       .lean();
 
     return NextResponse.json(products);

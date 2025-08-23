@@ -12,7 +12,7 @@ import { getAudioBooks } from "@/app/home/lib/getAudioBooks";
 const AudioBooks = () => {
   const [books, setBooks] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({}); // فیلترها: minPrice, maxPrice, author
+  const [filters, setFilters] = useState({});
   const itemsPerPage = 9;
 
   useEffect(() => {
@@ -36,12 +36,13 @@ const AudioBooks = () => {
   return (
     <Row>
       <Col md={3} style={{ paddingTop: "200px" }}>
+        
         <ProductPageWrapper
           fetchFunction={getAudioBooks}
           onProductsChange={setBooks}
           initialFilters={filters}
-          showAuthor={true} // نمایش نویسنده
-          showCategory={false}
+          showAuthor={true}
+          showCategory={true}
         />
       </Col>
 
