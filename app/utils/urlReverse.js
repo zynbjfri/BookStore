@@ -1,34 +1,83 @@
-// بررسی اینکه متن حاوی حروف فارسی است یا خیر
-export function isPersian(text) {
-  return /[\u0600-\u06FF]/.test(text);
+// export function reverseUrlSegmentsIfPersian(url) {
+//   const isPersian = /[\u0600-\u06FF]/.test(url);
+//   if (isPersian && url !== '/') {
+//     const segments = url.split('/').filter(Boolean);
+//     return '/' + segments.reverse().join('/');
+//   }
+//   return url;
+// }
+
+
+// export function reverseUrlSegmentsIfPersian(url) {
+//   if (url === '/') return url;
+//   const segments = url.split('/').filter(Boolean);
+//   const hasPersian = segments.some(segment => /[\u0600-\u06FF]/.test(segment));
+//   if (hasPersian) {
+//     // فقط بخش‌های فارسی را معکوس کن
+//     const reversedSegments = segments.reverse().map(segment => {
+//       if (/[\u0600-\u06FF]/.test(segment)) {
+//         return segment; // بخش‌های فارسی را نگه دار (یا اگر نیاز است، منطق خاصی اضافه کن)
+//       }
+//       return segment;
+//     });
+//     return '/' + reversedSegments.join('/');
+//   }
+//   return url;
+// }
+
+
+export function joinUrl(parentUrl, childUrl) {
+  const cleanParent = parentUrl.replace(/\/+$/, '');
+  const cleanChild = childUrl.replace(/^\/+/, '');
+  return cleanParent === '' ? `/${cleanChild}` : `${cleanParent}/${cleanChild}`;
 }
 
-// معکوس کردن بخش‌های فارسی در URL بدون تغییر بخش‌های انگلیسی
+
+
 export function reverseUrlSegmentsIfPersian(url) {
-  const trimmed = url.replace(/^\/|\/$/g, ''); // حذف / اضافی ابتدا و انتها
-  const segments = trimmed.split('/');         // تقسیم به بخش‌ها
+  if (url === '/') return url;
 
-  // پیدا کردن شاخص بخش‌های فارسی
-  let result = [];
-  let buffer = [];
+  const segments = url.split('/').filter(Boolean);
 
-  const flushBuffer = () => {
-    if (buffer.length) {
-      result.push(...buffer.reverse());
-      buffer = [];
-    }
-  };
+  let blocks = [];
+  let currentBlock = [];
+  let currentIsPersian = null;
 
-  for (const segment of segments) {
-    if (isPersian(segment)) {
-      buffer.push(segment); // فارسی‌ها رو ذخیره می‌کنیم
+  for (let seg of segments) {
+    const isPersian = /[\u0600-\u06FF]/.test(seg);
+    if (currentIsPersian === null) {
+      // اولین segment
+      currentIsPersian = isPersian;
+      currentBlock.push(seg);
+    } else if (isPersian === currentIsPersian) {
+      // ادامه همون بلاک
+      currentBlock.push(seg);
     } else {
-      flushBuffer();        // قبل از انگلیسی‌ها، فارسی‌های قبلی رو معکوس کن
-      result.push(segment); // انگلیسی‌ها رو همان‌طور اضافه کن
+      // بلاک قبلی تموم شد
+      if (currentIsPersian) {
+        // فارسی → reverse کن
+        blocks.push(currentBlock.reverse());
+      } else {
+        // انگلیسی → دست نزن
+        blocks.push(currentBlock);
+      }
+      // بلاک جدید شروع میشه
+      currentBlock = [seg];
+      currentIsPersian = isPersian;
     }
   }
 
-  flushBuffer(); // باقی‌مانده فارسی‌ها رو اضافه کن
+  // آخرین بلاک رو اضافه کن
+  if (currentBlock.length > 0) {
+    if (currentIsPersian) {
+      blocks.push(currentBlock.reverse());
+    } else {
+      blocks.push(currentBlock);
+    }
+  }
 
-  return '/' + result.join('/');
+  // همه بلاک‌ها رو یکی کن
+  const finalSegments = blocks.flat();
+
+  return '/' + finalSegments.join('/');
 }
