@@ -52,6 +52,7 @@ const ProductsByAuthor = () => {
       try {
         const data = await getProductsByAuthor(authorQuery, filters);
         setProducts(data);
+        
         setCurrentPage(1);
       } catch (err) {
         console.error("خطا در دریافت محصولات:", err);
