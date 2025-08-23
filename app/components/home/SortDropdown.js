@@ -22,6 +22,8 @@ const SortDropdown = ({ onSortChange }) => {
         <option value="discount">تخفیف دار</option>
         <option value="priceAsc">ارزان‌ترین</option>
         <option value="priceDesc">گران‌ترین</option>
+        <option value="newest">جدیدترین</option>
+        <option value="alphabet">حروف الفبا</option>
       </select>
     </div>
   );
