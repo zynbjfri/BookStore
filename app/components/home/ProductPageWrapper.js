@@ -6,6 +6,7 @@ import { Container, Row, Col } from "react-bootstrap";
 
 const ProductPageWrapper = ({
   fetchFunction,
+  onFilterChange, // 👈 اضافه شد
   onProductsChange,
   initialFilters = {},
   showCategory = true,
@@ -79,7 +80,10 @@ const ProductPageWrapper = ({
         <Col>
           <Filters
             tags={tags}
-            onFilterChange={setFilters}
+            onFilterChange={(newFilters) => {
+              setFilters(newFilters);
+              if (onFilterChange) onFilterChange(newFilters); // 👈 اینجا درست شد
+            }}
             showCategory={showCategory}
             showAuthor={showAuthor}
           />

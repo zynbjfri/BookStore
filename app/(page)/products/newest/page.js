@@ -42,7 +42,7 @@ const NewBooks = () => {
           fetchFunction={getRecentBooks}
           onProductsChange={setBooks}
           initialFilters={filters}
-          showCategory={false} // نمایش دسته‌بندی‌ها
+          showCategory={true} // نمایش دسته‌بندی‌ها
           showAuthor={true} // نمایش نویسنده
         />
       </Col>

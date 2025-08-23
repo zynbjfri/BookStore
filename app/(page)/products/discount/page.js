@@ -40,12 +40,12 @@ const DiscountedBooks = () => {
   return (
     <Row>
       <Col md={3} style={{ paddingTop: "200px" }}>
-        {/* ProductPageWrapper مدیریت فیلتر و مرتب‌سازی را انجام می‌دهد */}
         <ProductPageWrapper
           fetchFunction={getDiscountedProducts}
           onProductsChange={setBooks}
           initialFilters={filters}
-          showAuthor={true}  
+          showAuthor={true}
+          showCategory={true}
         />
       </Col>
 

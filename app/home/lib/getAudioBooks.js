@@ -8,11 +8,14 @@ export const getAudioBooks = async (filters = {}, sortOrder = "asc") => {
     if (book.fileType !== "mp3" && book.fileType !== "wav") return false;
     if (filters.minPrice && book.price < Number(filters.minPrice)) return false;
     if (filters.maxPrice && book.price > Number(filters.maxPrice)) return false;
-    if (filters.tag && book.tag !== filters.tag) return false;
-    if (filters.author && (!book.author || !book.author.includes(filters.author)))
+    if (filters.tag && !book.tags?.includes(filters.tag)) return false;
+    if (
+      filters.author &&
+      (!book.author || !book.author.includes(filters.author))
+    )
       return false;
 
     return true;
   });
-  return filtered; 
+  return filtered;
 };

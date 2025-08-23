@@ -13,18 +13,36 @@ export async function getDiscountedProducts(filters = {}, sortOrder = "asc") {
     throw new Error("فرمت داده‌ها نامعتبر است");
   }
 
-  // فیلتر کردن محصولاتی که قیمت تخفیفی معتبر و بزرگ‌تر از صفر دارند
-  products = products.filter(
-    (product) =>
-      product.saleStatus === true &&
-      product.discountedPrice &&
-      product.discountedPrice > 0 &&
-      product.discountedPrice < product.price &&
-      (!filters.minPrice || product.price >= Number(filters.minPrice)) &&
-      (!filters.maxPrice || product.price <= Number(filters.maxPrice)) &&
-      (!filters.tag || product.tag === filters.tag) &&
-      (!filters.author || product.author.includes(filters.author))
-  );
+  // فیلتر کردن محصولات
+  products = products.filter((product) => {
+    // فقط محصولات تخفیف‌دار معتبر
+    if (!product.saleStatus) return false;
+    if (!product.discountedPrice || product.discountedPrice <= 0) return false;
+    if (product.discountedPrice >= product.price) return false;
+
+    // ✅ فیلتر قیمت
+    if (filters.minPrice && product.price < Number(filters.minPrice)) return false;
+    if (filters.maxPrice && product.price > Number(filters.maxPrice)) return false;
+
+    // ✅ فیلتر تگ (پشتیبانی هم از name هم از id)
+    if (filters.tag) {
+      const tagMatch = product.tags?.some(
+        (t) => t === filters.tag || t._id === filters.tag
+      );
+      if (!tagMatch) return false;
+    }
+
+    // ✅ فیلتر نویسنده (پشتیبانی از رشته یا آرایه)
+    if (filters.author) {
+      if (Array.isArray(product.author)) {
+        if (!product.author.some((a) => a.includes(filters.author))) return false;
+      } else {
+        if (!product.author?.includes(filters.author)) return false;
+      }
+    }
+
+    return true;
+  });
 
   return products;
 }
