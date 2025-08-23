@@ -3,7 +3,7 @@
 import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
 import { slugify } from "@/app/utils/slugify";
-import { reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
+import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
 export async function GET(request) {
   await connectToDatabase();
@@ -34,18 +34,23 @@ export async function POST(req) {
       exists = await Menu.findOne({ slug });
     }
 
-    let finalUrl = url?.trim(); // URL کاربر
-    if (!finalUrl) finalUrl = `/${slug}`; // اگر کاربر وارد نکرد
+    let finalUrl = url?.trim();
+    if (!finalUrl) {
+      finalUrl = `/${slug}`;
+    }
 
-    if ((type === "internal" || type === "page") && !url) {
+    if (type === "internal" || type === "page") {
       if (parent) {
         const parentMenu = await Menu.findById(parent);
-        finalUrl = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
-      } else {
-        finalUrl = `/${slug}`;
+        if (parentMenu) {
+          // اگر کاربر دستی url داده بود فقط بخش آخرش رو بذاریم
+          const childPart = url?.trim() || slug;
+          finalUrl = joinUrl(parentMenu.url, childPart);
+        }
       }
       finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
     }
+
     const parentId = parent && parent !== "" ? parent : null;
 
     const menu = new Menu({

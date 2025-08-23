@@ -4,7 +4,7 @@ import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
 import mongoose from "mongoose";
 import { slugify } from "@/app/utils/slugify";
-import { reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
+import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
 function isInvalidId(id) {
   return !mongoose.Types.ObjectId.isValid(id);
@@ -52,29 +52,32 @@ export async function PUT(req, { params }) {
     if (body.title || body.type || body.parent) {
       // آپدیت slug اگر عنوان تغییر کرد
       let slug = slugify(body.title || updateData.title);
+
       // بررسی تکراری بودن slug
       let exists = await Menu.findOne({ slug, _id: { $ne: id } });
       let counter = 1;
-
       while (exists) {
         slug = `${slug}-${counter++}`;
         exists = await Menu.findOne({ slug, _id: { $ne: id } });
       }
-      updateData.slug = finalSlug;
+      updateData.slug = slug;
 
-      // برای صفحات داخلی یا internal
+      // ساختن URL برای internal یا page
       if (updateData.type === "internal" || updateData.type === "page") {
-        // اگر URL خالی بود یا مطابق slug قدیمی است
-        if (!updateData.url || updateData.url === `/${slug}`) {
-          const parentMenu = updateData.parent ? await Menu.findById(updateData.parent) : null;
-          updateData.url = parentMenu ? `${parentMenu.url}/${slug}` : `/${slug}`;
+        let newUrl = body.url?.trim(); // URL دستی کاربر
+
+        if (!newUrl) {
+          // اگر URL داده نشده بود
+          const parentMenu = updateData.parent
+            ? await Menu.findById(updateData.parent)
+            : null;
+          newUrl = parentMenu ? joinUrl(parentMenu.url, slug) : `/${slug}`;
         }
 
-        // اصلاح URL فارسی
-        updateData.url = reverseUrlSegmentsIfPersian(updateData.url);
+        // اصلاح URL برای حالت فارسی
+        updateData.url = reverseUrlSegmentsIfPersian(newUrl);
       }
 
-      
 
       updateData.parent = updateData.parent || null;
 

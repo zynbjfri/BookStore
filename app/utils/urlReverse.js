@@ -32,3 +32,12 @@ export function reverseUrlSegmentsIfPersian(url) {
 
   return '/' + result.join('/');
 }
+
+
+export function joinUrl(parentUrl = "", childPart = "") {
+  const cleanParent = parentUrl.replace(/\/+$/, ""); // حذف / آخر
+  const cleanChild = childPart.replace(/^\/+/, "");  // حذف / اول
+  if (!cleanParent) return `/${cleanChild}`;
+  if (!cleanChild) return cleanParent;
+  return `${cleanParent}/${cleanChild}`;
+}
