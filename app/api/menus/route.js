@@ -14,19 +14,10 @@ export async function GET(request) {
 export async function POST(req) {
   try {
     await connectToDatabase();
-    const {
-      title,
-      url,
-      type,
-      order = 0,
-      parent = null,
-      isActive = true,
-      icon,
-    } = await req.json();
+    const { title, url, type, order = 0, parent, isActive = true, icon, urlManuallyEdited } = await req.json();
+    console.log('Input data:', { title, url, type, order, parent, isActive, icon, urlManuallyEdited });
 
     let slug = slugify(title);
-
-    // بررسی تکراری بودن slug
     let exists = await Menu.findOne({ slug });
     let counter = 1;
     while (exists) {
@@ -34,24 +25,37 @@ export async function POST(req) {
       exists = await Menu.findOne({ slug });
     }
 
-    let finalUrl = url?.trim();
-    if (!finalUrl) {
-      finalUrl = `/${slug}`;
-    }
+    let finalUrl = url?.trim() || '';
+    let parentId = parent === '' || parent === undefined ? null : parent;
 
-    if (type === "internal" || type === "page") {
-      if (parent) {
-        const parentMenu = await Menu.findById(parent);
+    if (finalUrl === '/' && (type === 'internal' || type === 'page')) {
+      finalUrl = '/';
+      parentId = null;
+    } else {
+      let childSegment = slug;
+      if (finalUrl && (type === 'internal' || type === 'page') && urlManuallyEdited) {
+        childSegment = finalUrl.split('/').filter(Boolean).pop() || slug;
+      }
+      finalUrl = `/${childSegment}`;
+
+      if (parentId) {
+        const parentMenu = await Menu.findById(parentId);
         if (parentMenu) {
-          // اگر کاربر دستی url داده بود فقط بخش آخرش رو بذاریم
-          const childPart = url?.trim() || slug;
-          finalUrl = joinUrl(parentMenu.url, childPart);
+          const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+          console.log('logicalParentUrl:', logicalParentUrl);
+          finalUrl = joinUrl(logicalParentUrl, childSegment);
+          console.log('after joinUrl:', finalUrl);
+        } else {
+          console.log('Parent menu not found for ID:', parentId);
+          parentId = null;
         }
       }
-      finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
-    }
 
-    const parentId = parent && parent !== "" ? parent : null;
+      if (type !== 'external') {
+        finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
+      }
+      console.log('finalUrl:', finalUrl);
+    }
 
     const menu = new Menu({
       title,
@@ -64,14 +68,10 @@ export async function POST(req) {
       icon,
     });
 
-    console.log(menu);
     await menu.save();
-
     return new Response(JSON.stringify(menu.toObject()), { status: 201 });
   } catch (err) {
-    console.log(err);
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-    });
+    console.error('Error in POST /api/menus:', err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
 }

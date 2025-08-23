@@ -4,6 +4,7 @@ import { slugify } from "@/app/utils/slugify";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Form, Spinner, Button } from "react-bootstrap";
+import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
 const initialFormState = {
   title: "",
@@ -48,6 +49,7 @@ const UpdateMenu = () => {
           ...initialFormState,
           ...menuData,
           parent: menuData.parent?._id ?? "",
+          urlManuallyEdited: menuData.url !== `/${menuData.slug}`,
         });
         setMenuTitle(menuData.title);
         setParentMenuOptions(
@@ -55,7 +57,15 @@ const UpdateMenu = () => {
             .filter((m) => m._id !== id)
             .sort((a, b) => a.order - b.order)
         );
-        setSlugPreview(slugify(menuData.title));
+        let previewUrl = menuData.url;
+        if (menuData.parent?._id) {
+          const parentMenu = parentData.find((m) => m._id === menuData.parent._id);
+          if (parentMenu) {
+            const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+            previewUrl = joinUrl(logicalParentUrl, menuData.slug);
+          }
+        }
+        setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
       } catch (err) {
         console.error(err);
         setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
@@ -66,13 +76,24 @@ const UpdateMenu = () => {
 
     fetchData();
   }, [id]);
+
   useEffect(() => {
-    if (form.type === "internal" || form.type === "page") {
+    if ((form.type === "internal" || form.type === "page") && !form.urlManuallyEdited) {
+      if (form.url === "/" || form.title === "") return;
       const newSlug = slugify(form.title);
-      setSlugPreview(newSlug);
+      let previewUrl = `/${newSlug}`;
+      if (form.parent) {
+        const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
+        if (parentMenu) {
+          const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+          previewUrl = joinUrl(logicalParentUrl, newSlug);
+        }
+      }
       setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+      setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
     }
-  }, [form.title, form.type]);
+  }, [form.title, form.type, form.urlManuallyEdited, form.parent, parentMenuOptions]);
+
   const validateForm = () => {
     const newErrors = {};
     const url = form.url.trim();
@@ -83,37 +104,41 @@ const UpdateMenu = () => {
 
     if (!url) newErrors.url = "آدرس لینک الزامی است.";
     else if (form.type === "external") {
-      if (!externalRegex.test(url))
-        newErrors.url = "لینک خارجی باید معتبر باشد";
+      if (!externalRegex.test(url)) newErrors.url = "لینک خارجی باید معتبر باشد";
     } else {
-      if (!internalRegex.test(url))
-        newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+      if (!internalRegex.test(url)) newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
     }
     const validTypes = ["internal", "external", "page"];
-    if (!validTypes.includes(form.type))
-      newErrors.type = "نوع لینک معتبر نیست.";
+    if (!validTypes.includes(form.type)) newErrors.type = "نوع لینک معتبر نیست.";
 
-    if (
-      form.order !== "" &&
-      (isNaN(Number(form.order)) || Number(form.order) < 0)
-    )
+    if (form.order !== "" && (isNaN(Number(form.order)) || Number(form.order) < 0))
       newErrors.order = "ترتیب نمایش باید عددی بزرگ‌تر مساوی صفر باشد.";
 
     return newErrors;
   };
 
-  const handleChange = (e) => {
+const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: name === "parent" && value === "" ? null : (type === "checkbox" ? checked : value),
       ...(name === "url" ? { urlManuallyEdited: true } : {}),
     }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (name === "title") setSlugPreview(slugify(value));
+    if (name === "title") {
+      const newSlug = slugify(value);
+      let previewUrl = `/${newSlug}`;
+      if (form.parent) {
+        const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
+        if (parentMenu) {
+          const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+          previewUrl = joinUrl(logicalParentUrl, newSlug);
+        }
+      }
+      setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
+    }
   };
-
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateForm();
     if (Object.keys(validationErrors).length > 0) {
@@ -122,6 +147,7 @@ const UpdateMenu = () => {
     }
 
     setSubmitLoading(true);
+
     try {
       const res = await fetch(`/api/menus/${id}`, {
         method: "PUT",
@@ -130,9 +156,11 @@ const UpdateMenu = () => {
           title: form.title,
           type: form.type,
           order: Number(form.order),
-          parent: form.parent || null,
+          parent: form.url === "/" ? null : (form.parent === "" ? null : form.parent),
           isActive: form.isActive,
           icon: form.icon,
+          url: form.url,
+          slug: slugify(form.title),
         }),
       });
 
@@ -150,7 +178,6 @@ const UpdateMenu = () => {
       setSubmitLoading(false);
     }
   };
-
   if (fetchLoading)
     return (
       <div className="text-center py-5">
@@ -162,7 +189,6 @@ const UpdateMenu = () => {
     <>
       <div className="d-flex justify-content-between align-items-center">
         <h2 className="my-4">ویرایش منو :{menuTitle}</h2>
-
         <div className="mb-3">
           <Button
             variant="secondary"
@@ -192,9 +218,7 @@ const UpdateMenu = () => {
               پیش‌نمایش URL: /{slugPreview}
             </Form.Text>
           )}
-          <Form.Control.Feedback type="invalid">
-            {errors.title}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{errors.title}</Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -207,9 +231,7 @@ const UpdateMenu = () => {
             isInvalid={!!errors.url}
             disabled={submitLoading}
           />
-          <Form.Control.Feedback type="invalid">
-            {errors.url}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{errors.url}</Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -225,9 +247,7 @@ const UpdateMenu = () => {
             <option value="external">خارجی</option>
             <option value="page">داینامیک</option>
           </Form.Select>
-          <Form.Control.Feedback type="invalid">
-            {errors.type}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{errors.type}</Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -240,9 +260,7 @@ const UpdateMenu = () => {
             isInvalid={!!errors.order}
             disabled={submitLoading}
           />
-          <Form.Control.Feedback type="invalid">
-            {errors.order}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{errors.order}</Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
