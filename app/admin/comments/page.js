@@ -6,6 +6,7 @@ import ReplyForm from "@/app/components/ui/ReplyForm";
 import { Star } from "lucide-react";
 import moment from "moment-jalaali";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 moment.loadPersian({ dialect: "persian-modern" });
 
@@ -15,6 +16,10 @@ const Comments = () => {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
   const [replyingTo, setReplyingTo] = useState(null);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     const fetchComments = async () => {
@@ -70,7 +75,7 @@ const Comments = () => {
   const renderStars = (count) => {
     const stars = Math.max(0, Math.min(5, Number(count)));
     return (
-      <div className="flex">
+      <div className="d-flex justify-content-center">
         {[...Array(5)].map((_, i) => (
           <Star
             key={i}
@@ -83,119 +88,128 @@ const Comments = () => {
     );
   };
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentComments = comments.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(comments.length / itemsPerPage);
+
   return (
-    <Container fluid>
-      <Row>
-        <main className="p-4">
-          <div className="admin-header">
-            <h4 className="my-4">مدیریت نظرات</h4>
-          </div>
-          {error && <GeneralError error={error} />}
-          {message && <Alert variant="success">{message}</Alert>}
+    <main className="p-4">
+      <div className="admin-header">
+        <h4 className="my-4">مدیریت نظرات</h4>
+      </div>
+      {error && <GeneralError error={error} />}
+      {message && <Alert variant="success">{message}</Alert>}
 
-          {loading ? (
-            <GeneralLoading />
-          ) : (
-            <Table
-              striped
-              bordered
-              hover
-              responsive
-              className="mt-3 text-center align-middle"
-            >
-              <thead>
-                <tr>
-                  <th>شناسه</th>
-                  <th>نام کاربر</th>
-                  <th>متن نظر</th>
-                  <th>امتیاز</th>
-                  <th>محصول</th>
-                  <th>وضعیت</th>
-                  <th>تاریخ</th>
-                  <th>عملیات</th>
+      {loading ? (
+        <GeneralLoading />
+      ) : (
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="mt-3 text-center align-middle"
+          >
+            <thead>
+              <tr>
+                <th>شناسه</th>
+                <th>نام کاربر</th>
+                <th>متن نظر</th>
+                <th>امتیاز</th>
+                <th>محصول</th>
+                <th>وضعیت</th>
+                <th>تاریخ</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentComments.map((comment, index) => (
+                <tr key={comment._id}>
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>
+                    {`${comment.user?.firstname || ""} ${
+                      comment.user?.lastname || ""
+                    }`.trim() || "نام نامشخص"}
+                  </td>
+                  <td>
+                    {comment.commentText}
+                    {comment.reply?.text && (
+                      <div className="text-sm text-primary mt-2">
+                        پاسخ ادمین: {comment.reply.text}
+                      </div>
+                    )}
+                  </td>
+                  <td>{renderStars(comment.rating)}</td>
+                  <td>{comment.productName?.name || "نام محصول نامشخص"}</td>
+                  <td>{comment.approved ? "تایید شده" : "در انتظار تایید"}</td>
+                  <td>{moment(comment.createdAt).format("jYYYY/jMM/jDD")}</td>
+                  <td className="d-flex flex-column gap-1">
+                    <Button
+                      size="sm"
+                      variant="success"
+                      onClick={() => handleAction(comment._id, "approve")}
+                    >
+                      تایید
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => handleAction(comment._id, "reject")}
+                    >
+                      رد
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        setReplyingTo(
+                          replyingTo === comment._id ? null : comment._id
+                        )
+                      }
+                    >
+                      پاسخ
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline-danger"
+                      onClick={() => handleDelete(comment._id)}
+                    >
+                      حذف
+                    </Button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {comments.map((comment, index) => (
-                  <tr key={comment._id}>
-                    <td>{index + 1}</td>
-                    <td>
-                      {`${comment.user?.firstname || ""} ${
-                        comment.user?.lastname || ""
-                      }`.trim() || "نام نامشخص"}
-                    </td>
-                    <td>
-                      {comment.commentText}
-                      {comment.reply?.text && (
-                        <div className="text-sm text-primary mt-2">
-                          پاسخ ادمین: {comment.reply.text}
-                        </div>
-                      )}
-                    </td>
-                    <td>{renderStars(comment.rating)}</td>
-                    <td>{comment.productName?.name || "نام محصول نامشخص"}</td>
+              ))}
 
-                    <td>
-                      {comment.approved ? "تایید شده" : "در انتظار تایید"}
-                    </td>
-                    <td>{moment(comment.createdAt).format("jYYYY/jMM/jDD")}</td>
-                    <td className="d-flex flex-column gap-1">
-                      <Button
-                        size="sm"
-                        variant="success"
-                        onClick={() => handleAction(comment._id, "approve")}
-                      >
-                        تایید
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => handleAction(comment._id, "reject")}
-                      >
-                        رد
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          setReplyingTo(
-                            replyingTo === comment._id ? null : comment._id
-                          )
-                        }
-                      >
-                        پاسخ
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline-danger"
-                        onClick={() => handleDelete(comment._id)}
-                      >
-                        حذف
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-                {replyingTo && (
-                  <tr>
-                    <td colSpan="8">
-                      <ReplyForm
-                        commentId={replyingTo}
-                        onClose={() => setReplyingTo(null)}
-                        onReplied={(text) =>
-                          handleAction(replyingTo, "reply", {
-                            replyText: text,
-                          })
-                        }
-                      />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </Table>
-          )}
-        </main>
-      </Row>
-    </Container>
+              {replyingTo && (
+                <tr>
+                  <td colSpan="8">
+                    <ReplyForm
+                      commentId={replyingTo}
+                      onClose={() => setReplyingTo(null)}
+                      onReplied={(text) =>
+                        handleAction(replyingTo, "reply", {
+                          replyText: text,
+                        })
+                      }
+                    />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
+      )}
+    </main>
   );
 };
 

@@ -6,6 +6,7 @@ import GeneralError from "@/app/components/ui/GeneralError";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import Link from "next/link";
 import { FaRegTrashCan } from "react-icons/fa6";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const UnansweredQuestions = () => {
   const [faqs, setFaqs] = useState([]);
@@ -13,11 +14,14 @@ const UnansweredQuestions = () => {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
 
-  // state مدال حذف
+  // مدال حذف
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [faqToDelete, setFaqToDelete] = useState(null);
 
-  // گرفتن سوالات
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
@@ -40,7 +44,6 @@ const UnansweredQuestions = () => {
     fetchFaqs();
   }, []);
 
-  // تغییر وضعیت فعال/غیرفعال
   const toggleStatus = async (id) => {
     const faqToToggle = faqs.find((faq) => faq._id === id);
     if (!faqToToggle) return;
@@ -62,7 +65,6 @@ const UnansweredQuestions = () => {
     }
   };
 
-  // مدیریت مدال حذف
   const openDeleteModal = (faq) => {
     setFaqToDelete(faq);
     setShowDeleteModal(true);
@@ -89,6 +91,12 @@ const UnansweredQuestions = () => {
     }
   };
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentFaqs = faqs.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(faqs.length / itemsPerPage);
+
   return (
     <Container fluid className="max-w-6xl mx-auto p-4 space-y-6">
       <Row>
@@ -102,55 +110,64 @@ const UnansweredQuestions = () => {
 
           {loading ? (
             <GeneralLoading />
-          ) : faqs.length === 0 ? (
+          ) : currentFaqs.length === 0 ? (
             <p className="text-center">
               هیچ سوال غیرفعال یا بدون پاسخ وجود ندارد.
             </p>
           ) : (
-            <Table striped bordered hover responsive className="text-center align-middle">
-              <thead className="bg-gray-200">
-                <tr>
-                  <th>ترتیب</th>
-                  <th>عنوان سوال</th>
-                  <th>پاسخ سوال</th>
-                  <th>وضعیت</th>
-                  <th>عملیات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {faqs.map((faq , index) => (
-                  <tr key={faq._id} className="border-t">
-                    <td>{index + 1}</td>
-                    <td>{faq.question}</td>
-                    <td>{faq.answer || <em>بدون پاسخ</em>}</td>
-                    <td>
-                      <button
-                        onClick={() => toggleStatus(faq._id)}
-                        className="text-sm border-0"
-                      >
-                        {faq.isActive ? "✅" : "❌"}
-                      </button>
-                    </td>
-                    <td>
-                      <div className="d-flex justify-content-center gap-3">
-                        <Link
-                          href={`/admin/questions/${faq._id}`}
-                          className="btn-custom-file rounded px-1"
-                        >
-                          پاسخ
-                        </Link>
-                        <button
-                          onClick={() => openDeleteModal(faq)}
-                          className="btn-custom-delete rounded"
-                        >
-                          <FaRegTrashCan /> حذف
-                        </button>
-                      </div>
-                    </td>
+            <>
+              <Table striped bordered hover responsive className="text-center align-middle">
+                <thead className="bg-gray-200">
+                  <tr>
+                    <th>ترتیب</th>
+                    <th>عنوان سوال</th>
+                    <th>پاسخ سوال</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
                   </tr>
-                ))}
-              </tbody>
-            </Table>
+                </thead>
+                <tbody>
+                  {currentFaqs.map((faq , index) => (
+                    <tr key={faq._id} className="border-t">
+                      <td>{indexOfFirstItem + index + 1}</td>
+                      <td>{faq.question}</td>
+                      <td>{faq.answer || <em>بدون پاسخ</em>}</td>
+                      <td>
+                        <button
+                          onClick={() => toggleStatus(faq._id)}
+                          className="text-sm border-0"
+                        >
+                          {faq.isActive ? "✅" : "❌"}
+                        </button>
+                      </td>
+                      <td>
+                        <div className="d-flex justify-content-center gap-3">
+                          <Link
+                            href={`/admin/questions/${faq._id}`}
+                            className="btn-custom-file rounded px-1"
+                          >
+                            پاسخ
+                          </Link>
+                          <button
+                            onClick={() => openDeleteModal(faq)}
+                            className="btn-custom-delete rounded"
+                          >
+                            <FaRegTrashCan /> حذف
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+
+              {/* Pagination */}
+              <TablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            </>
           )}
 
           <Link href="/admin/questions" className="btn-custom-add mt-4">
@@ -159,7 +176,6 @@ const UnansweredQuestions = () => {
         </main>
       </Row>
 
-      {/* مدال حذف */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={closeDeleteModal}

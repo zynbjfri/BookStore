@@ -8,7 +8,7 @@ import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { CiEdit } from "react-icons/ci";
 
-const Questions = () => {
+const AnswerQuestions = () => {
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -176,4 +176,4 @@ const Questions = () => {
   );
 };
 
-export default Questions;
+export default AnswerQuestions;

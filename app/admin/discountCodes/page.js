@@ -14,11 +14,16 @@ import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const DiscountCodes = () => {
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // مودال جزئیات
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -78,16 +83,17 @@ const DiscountCodes = () => {
     setShowDetailsModal(false);
   };
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentDiscounts = discounts.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(discounts.length / itemsPerPage);
+
   return (
     <>
       <div className="admin-header">
-        <h4 className="my-4 d-flex align-items-center gap-2">
-          مدیریت کدهای تخفیف
-        </h4>
-        <Link
-          href="discountCodes/add"
-          className="btn-custom-add mb-3 px-2 py-1 rounded"
-        >
+        <h4>مدیریت کدهای تخفیف</h4>
+        <Link href="discountCodes/add" className="btn-custom-add ">
           <AiOutlinePercentage />
           افزودن کد تخفیف
         </Link>
@@ -96,80 +102,89 @@ const DiscountCodes = () => {
       {loading ? (
         <GeneralLoading />
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead className="custom-header">
-            <tr className="text-center">
-              <th>#</th>
-              <th>کد تخفیف</th>
-              <th>مقدار</th>
-              <th>نوع</th>
-              <th>تاریخ انقضا</th>
-              <th>وضعیت</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {discounts.map((discount, index) => (
-              <tr key={discount._id} className="text-center">
-                <td>{index + 1}</td>
-                <td>{discount.code}</td>
-                <td>
-                  {discount.discountType === "percent"
-                    ? `${discount.discountAmount}%`
-                    : `${discount.discountAmount.toLocaleString()} تومان`}
-                </td>
-                <td>
-                  {discount.discountType === "percent" ? "درصدی" : "نقدی"}
-                </td>
-                <td>
-                  {discount.expiryDate
-                    ? new DateObject({
-                        date: discount.expiryDate,
-                        calendar: persian,
-                        locale: persian_fa,
-                      }).format("YYYY/MM/DD")
-                    : "-"}
-                </td>
-                <td>
-                  {discount.status ? (
-                    <div className="status-active">فعال</div>
-                  ) : (
-                    <div className="status-inactive">غیرفعال</div>
-                  )}
-                </td>
-                <td>
-                  <div className="btn-group-inline">
-                    <button
-                      onClick={() => handleShowDetails(discount)}
-                      className="btn-custom-file"
-                    >
-                      <AiOutlineEye />
-                    </button>
-
-                    <Link
-                      href={`/admin/discountCodes/edit/${discount._id}`}
-                      className="btn-custom-edit"
-                    >
-                      <AiOutlineEdit />
-                    </Link>
-                    <button
-                      onClick={() => confirmDelete(discount._id)}
-                      className="btn-custom-delete"
-                    >
-                      <AiOutlineDelete />
-                    </button>
-                  </div>
-                </td>
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>#</th>
+                <th>کد تخفیف</th>
+                <th>مقدار</th>
+                <th>نوع</th>
+                <th>تاریخ انقضا</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {currentDiscounts.map((discount, index) => (
+                <tr key={discount._id} className="text-center">
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>{discount.code}</td>
+                  <td>
+                    {discount.discountType === "percent"
+                      ? `${discount.discountAmount}%`
+                      : `${discount.discountAmount.toLocaleString()} تومان`}
+                  </td>
+                  <td>
+                    {discount.discountType === "percent" ? "درصدی" : "نقدی"}
+                  </td>
+                  <td>
+                    {discount.expiryDate
+                      ? new DateObject({
+                          date: discount.expiryDate,
+                          calendar: persian,
+                          locale: persian_fa,
+                        }).format("YYYY/MM/DD")
+                      : "-"}
+                  </td>
+                  <td>
+                    {discount.status ? (
+                      <div className="status-active">فعال</div>
+                    ) : (
+                      <div className="status-inactive">غیرفعال</div>
+                    )}
+                  </td>
+                  <td>
+                    <div className="btn-group-inline">
+                      <button
+                        onClick={() => handleShowDetails(discount)}
+                        className="btn-custom-file"
+                      >
+                        <AiOutlineEye />
+                      </button>
+
+                      <Link
+                        href={`/admin/discountCodes/edit/${discount._id}`}
+                        className="btn-custom-edit"
+                      >
+                        <AiOutlineEdit />
+                      </Link>
+                      <button
+                        onClick={() => confirmDelete(discount._id)}
+                        className="btn-custom-delete"
+                      >
+                        <AiOutlineDelete />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
       {/* مودال جزئیات */}

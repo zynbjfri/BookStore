@@ -1,20 +1,24 @@
 "use client";
-import GeneralError from "@/app/components/ui/GeneralError";
-import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
-import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { Table } from "react-bootstrap";
+import Link from "next/link";
 import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
+import GeneralError from "@/app/components/ui/GeneralError";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const Categories = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState("");
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // دریافت دسته‌بندی‌ها
   useEffect(() => {
@@ -66,10 +70,16 @@ const Categories = () => {
     }
   }, [success]);
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentCategories = categories.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(categories.length / itemsPerPage);
+
   return (
     <>
       <div className="admin-header">
-        <h4 className="my-4">مدیریت دسته‌بندی‌ها</h4>
+        <h4 >مدیریت دسته‌بندی‌ها</h4>
         <Link href="categories/add" className="btn-custom-add">
           <AiOutlinePlus /> افزودن
         </Link>
@@ -81,56 +91,65 @@ const Categories = () => {
       {loading ? (
         <GeneralLoading />
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead className="custom-header">
-            <tr className="text-center">
-              <th>شناسه</th>
-              <th>نام</th>
-              <th>وضعیت</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((category, index) => (
-              <tr key={category._id} className="text-center">
-                <td>{index + 1}</td>
-                <td>{category.name}</td>
-                <td>
-                  {category.isActive ? (
-                    <div className="status-active">فعال</div>
-                  ) : (
-                    <div className="status-inactive">غیرفعال</div>
-                  )}
-                </td>
-                <td>
-                  <div className="btn-group-inline">
-                    <Link
-                      href={`/admin/categories/edit/${category._id}`}
-                      className="btn-custom-edit"
-                    >
-                      <AiOutlineEdit /> ویرایش
-                    </Link>
-                    <button
-                      onClick={() => confirmDelete(category._id)}
-                      className="btn-custom-delete"
-                    >
-                      <AiOutlineDelete /> حذف
-                    </button>
-                  </div>
-                </td>
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>شناسه</th>
+                <th>نام</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {currentCategories.map((category, index) => (
+                <tr key={category._id} className="text-center">
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>{category.name}</td>
+                  <td>
+                    {category.isActive ? (
+                      <div className="status-active">فعال</div>
+                    ) : (
+                      <div className="status-inactive">غیرفعال</div>
+                    )}
+                  </td>
+                  <td>
+                    <div className="btn-group-inline">
+                      <Link
+                        href={`/admin/categories/edit/${category._id}`}
+                        className="btn-custom-edit"
+                      >
+                        <AiOutlineEdit /> ویرایش
+                      </Link>
+                      <button
+                        onClick={() => confirmDelete(category._id)}
+                        className="btn-custom-delete"
+                      >
+                        <AiOutlineDelete /> حذف
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
-      {/* استفاده از مدال حذف عمومی */}
+      {/* Confirm Delete Modal */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}

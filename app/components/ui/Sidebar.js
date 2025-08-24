@@ -159,7 +159,7 @@ const Sidebar = () => {
             <span className="menu-label">مدیریت تیکت ها</span>
           </Link>
           <Link
-            href="/admin/questions"
+            href="/admin/questions/answer"
             className={isActive("/admin/questions") ? "active-link" : ""}
           >
             <FaQuestion />
