@@ -53,7 +53,9 @@ const UpdateMenu = () => {
           const stack = [menuId];
           while (stack.length > 0) {
             const currentId = stack.pop();
-            const childMenus = menus.filter((m) => String(m.parent?._id) === String(currentId));
+            const childMenus = menus.filter(
+              (m) => String(m.parent?._id) === String(currentId)
+            );
             for (const child of childMenus) {
               children.add(child._id);
               stack.push(child._id);
@@ -78,7 +80,9 @@ const UpdateMenu = () => {
         setMenuTitle(menuData.title);
         setPreviousParent(menuData.parent?._id ?? null);
         setParentMenuOptions(filteredParentOptions);
-        setSlugPreview(reverseUrlSegmentsIfPersian(menuData.url).replace(/^\//, ""));
+        setSlugPreview(
+          reverseUrlSegmentsIfPersian(menuData.url).replace(/^\//, "")
+        );
       } catch (err) {
         console.error(err);
         setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
@@ -112,9 +116,7 @@ const UpdateMenu = () => {
         reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
       );
     } else {
-      setSlugPreview(
-        reverseUrlSegmentsIfPersian(form.url).replace(/^\//, "")
-      );
+      setSlugPreview(reverseUrlSegmentsIfPersian(form.url).replace(/^\//, ""));
     }
   }, [
     form.title,
@@ -173,9 +175,13 @@ const UpdateMenu = () => {
           const childSegment = slugify(newForm.title);
           let previewUrl = `/${childSegment}`;
           if (newForm.parent) {
-            const parentMenu = parentMenuOptions.find((m) => m._id === newForm.parent);
+            const parentMenu = parentMenuOptions.find(
+              (m) => m._id === newForm.parent
+            );
             if (parentMenu) {
-              const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+              const logicalParentUrl = reverseUrlSegmentsIfPersian(
+                parentMenu.url
+              );
               previewUrl = joinUrl(logicalParentUrl, childSegment);
             }
           }
@@ -232,7 +238,8 @@ const UpdateMenu = () => {
           title: form.title,
           type: form.type,
           order: Number(form.order),
-          parent: form.url === "/" ? null : form.parent === "" ? null : form.parent,
+          parent:
+            form.url === "/" ? null : form.parent === "" ? null : form.parent,
           isActive: form.isActive,
           icon: form.icon,
           url: form.url,
@@ -251,7 +258,8 @@ const UpdateMenu = () => {
         } else if (errorMsg === "منوی والد پیدا نشد") {
           errorMsg = "منوی والد انتخاب‌شده وجود ندارد.";
         } else if (errorMsg === "انتخاب این والد باعث ایجاد حلقه می‌شود") {
-          errorMsg = "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
+          errorMsg =
+            "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
         }
         throw new Error(errorMsg);
       }
@@ -260,7 +268,9 @@ const UpdateMenu = () => {
       setTimeout(() => router.push("/admin/menus"), 1500);
     } catch (err) {
       console.error(err);
-      setErrorMessage(err.message || "خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.");
+      setErrorMessage(
+        err.message || "خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید."
+      );
     } finally {
       setSubmitLoading(false);
     }
@@ -316,7 +326,7 @@ const UpdateMenu = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>لینک</Form.Label>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div className="d-flex justify-content-center gap-1">
             <Form.Control
               type="text"
               name="url"
@@ -324,6 +334,7 @@ const UpdateMenu = () => {
               onChange={handleChange}
               isInvalid={!!errors.url}
               disabled={submitLoading}
+              dir="ltr"
             />
             {form.urlManuallyEdited && (
               <Button

@@ -187,7 +187,8 @@ const AddMenu = () => {
         } else if (errorMsg === "منوی والد پیدا نشد") {
           errorMsg = "منوی والد انتخاب‌شده وجود ندارد.";
         } else if (errorMsg === "انتخاب این والد باعث ایجاد حلقه می‌شود") {
-          errorMsg = "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
+          errorMsg =
+            "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
         }
         setErrorMessage(errorMsg);
       }
@@ -241,6 +242,7 @@ const AddMenu = () => {
               onChange={handleChange}
               isInvalid={!!errors.url}
               disabled={submitLoading}
+              dir="ltr"
             />
             {form.urlManuallyEdited && (
               <Button
