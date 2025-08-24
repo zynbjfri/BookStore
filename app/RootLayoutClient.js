@@ -23,7 +23,9 @@ export default function RootLayoutClient({ children }) {
   const hideHeaderFooter =
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth") ||
-    pathname.startsWith("/user");
+    pathname.startsWith("/user") ||
+    pathname.startsWith("/cart/success") ||
+    pathname.startsWith("/cart/fail");
 
   return (
     <html lang="fa" dir="rtl">

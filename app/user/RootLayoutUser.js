@@ -11,7 +11,8 @@ export default function RootLayoutUser({ children }) {
   const pathname = usePathname();
   const [darkMode, setDarkMode] = useState(null); // null یعنی هنوز مشخص نشده
 
-  const noLayout =
+
+  const hideHeaderFooter =
     pathname.startsWith("/user/wallet/success") ||
     pathname.startsWith("/user/wallet/fail");
 
@@ -33,7 +34,7 @@ export default function RootLayoutUser({ children }) {
   // تا وقتی darkMode مشخص نشده، چیزی رندر نشه
   if (darkMode === null) return null;
 
-  if (noLayout) {
+  if (hideHeaderFooter) {
     return <>{children}</>;
   }
 
