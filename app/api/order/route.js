@@ -27,8 +27,13 @@ export async function POST(req) {
         { status: 403 }
       );
 
-    const { items, totalPrice, totalDiscountedPrice, appliedDiscount, paymentMethod } =
-      await req.json();
+    const {
+      items,
+      totalPrice,
+      totalDiscountedPrice,
+      appliedDiscount,
+      paymentMethod,
+    } = await req.json();
 
     if (!items || items.length === 0)
       return NextResponse.json(
@@ -99,7 +104,6 @@ export async function POST(req) {
       req.headers.get("x-forwarded-for")?.split(",")[0] ||
       req.socket?.remoteAddress ||
       "";
-
     // ایجاد سفارش
     const newOrder = await Order.create({
       user: session.user.id,
@@ -175,8 +179,19 @@ export async function POST(req) {
         `پرداخت سفارش ${newOrder._id}`,
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/order/verify?orderId=${newOrder._id}`
       );
+    console.log({
+        transactionId: payment.authority,
+        user: session.user.id,
+        products: productIds,
+        amount: serverFinalPrice,
+        method: "zarinpal",
+        type: "productPayment",
+        status: "pending",
+        authority: payment.authority,
+        ipAddress,
+      });
 
-      await Payment.create({
+     const payy= await Payment.create({
         transactionId: payment.authority,
         user: session.user.id,
         products: productIds,

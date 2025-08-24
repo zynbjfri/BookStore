@@ -29,7 +29,6 @@ export async function POST(req) {
   try {
     await connectToDatabase();
     const { title, url, type, order = 0, parent, isActive = true, icon, urlManuallyEdited } = await req.json();
-    console.log('Input data:', { title, url, type, order, parent, isActive, icon, urlManuallyEdited });
 
     let slug = slugify(title);
     let exists = await Menu.findOne({ slug });
@@ -70,11 +69,8 @@ export async function POST(req) {
         const parentMenu = await Menu.findById(parentId);
         if (parentMenu) {
           const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
-          console.log('logicalParentUrl:', logicalParentUrl);
           finalUrl = joinUrl(logicalParentUrl, childSegment);
-          console.log('after joinUrl:', finalUrl);
         } else {
-          console.log('Parent menu not found for ID:', parentId);
           parentId = null;
         }
       }
@@ -82,7 +78,6 @@ export async function POST(req) {
       if (type !== 'external') {
         finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
       }
-      console.log('finalUrl:', finalUrl);
     }
 
     const menu = new Menu({

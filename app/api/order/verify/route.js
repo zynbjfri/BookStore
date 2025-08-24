@@ -6,6 +6,7 @@ import Transaction from "@/models/Transaction";
 import User from "@/models/User";
 import { verifyPayment } from "@/app/lib/zarinpal";
 import Cart from "@/models/Cart";
+import invoiceEmailService from "@/app/lib/invoiceEmailService";
 
 export async function GET(req) {
   try {
@@ -79,7 +80,7 @@ export async function GET(req) {
         }
       );
 
-      await Payment.findOneAndUpdate(
+      const updatedPayment = await Payment.findOneAndUpdate(
         { authority: Authority },
         {
           status: "completed",
@@ -92,7 +93,36 @@ export async function GET(req) {
           ipAddress,
         },
         { new: true }
-      );
+      ).populate("products");
+
+      // ساخت شیء payment برای ارسال ایمیل
+      const paymentForEmail = {
+        trackingCode,
+        amount: order.finalPrice,
+        status: "completed",
+        method: "zarinpal",
+        paidAt: new Date(),
+        user: {
+          email: user.email,
+          firstname: user.firstname,
+          lastname: user.lastname,
+        },
+        products: updatedPayment.products.map((product) => ({
+          _id: product._id,
+          name: product.name,
+          price: product.price,
+          discountedPrice: product.discountedPrice || 0,
+        })),
+      };
+
+      // ارسال ایمیل فاکتور
+      try {
+        await invoiceEmailService(user.email, paymentForEmail);
+        console.log("ایمیل فاکتور با موفقیت ارسال شد");
+      } catch (emailError) {
+        console.error("خطا در ارسال ایمیل فاکتور:", emailError);
+        // خطا در ارسال ایمیل نباید فرآیند را متوقف کند
+      }
 
       await Cart.updateOne(
         { user: user._id },

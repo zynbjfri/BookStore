@@ -58,7 +58,6 @@ export async function PUT(req, { params }) {
     }
 
     const body = await req.json();
-    console.log('Input data:', body);
     const updateData = { ...body };
 
     let slug = slugify(body.title || updateData.title);
@@ -108,11 +107,8 @@ export async function PUT(req, { params }) {
         const parentMenu = await Menu.findById(parentId);
         if (parentMenu) {
           const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
-          console.log('logicalParentUrl:', logicalParentUrl);
           finalUrl = joinUrl(logicalParentUrl, childSegment);
-          console.log('after joinUrl:', finalUrl);
         } else {
-          console.log('Parent menu not found for ID:', parentId);
           parentId = null;
         }
       }
@@ -120,7 +116,6 @@ export async function PUT(req, { params }) {
       if (body.type !== 'external') {
         finalUrl = reverseUrlSegmentsIfPersian(finalUrl);
       }
-      console.log('finalUrl:', finalUrl);
     }
 
     updateData.url = finalUrl;

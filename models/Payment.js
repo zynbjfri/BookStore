@@ -4,18 +4,15 @@ const PaymentSchema = new mongoose.Schema(
   {
     transactionId: { type: String, required: true, unique: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    products: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Product",
-        validate: {
-          validator: function (v) {
-            return this.type === "productPayment" ? v.length > 0 : true;
-          },
-          message: "برای پرداخت محصول، حداقل یک محصول باید انتخاب شود",
+    products: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+      validate: {
+        validator: function (v) {
+          return this.type === "productPayment" ? v.length > 0 : true;
         },
+        message: "برای پرداخت محصول، حداقل یک محصول باید انتخاب شود",
       },
-    ],
+    },
     amount: {
       type: Number,
       required: true,
@@ -49,4 +46,5 @@ const PaymentSchema = new mongoose.Schema(
 
 PaymentSchema.index({ user: 1, status: 1, createdAt: -1 });
 
-export default mongoose.models.Payment || mongoose.model("Payment", PaymentSchema);
+export default mongoose.models.Payment ||
+  mongoose.model("Payment", PaymentSchema);
