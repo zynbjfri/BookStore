@@ -22,7 +22,7 @@ export async function GET(req) {
       saleStatus: true,
       isActive: true,
     })
-      .select("_id name author imageUrl price description discountedPrice")
+      .select("_id name author imageUrl price fileType description discountedPrice")
       .lean()
       .sort({ createdAt: -1 })
       .limit(20);

@@ -23,7 +23,7 @@ const DiscountedProducts = () => {
           throw new Error("داده‌های دریافتی معتبر نیستند");
         }
         const sorted = data
-          .sort((a, b) => b.discountAmount - a.discountAmount)
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 10);
 
         setProducts(sorted);
@@ -47,7 +47,10 @@ const DiscountedProducts = () => {
       });
     }
   };
-  if (error) return <div className="status-message">خطا در بارگذاری محصولات تخفیف‌دار</div>;
+  if (error)
+    return (
+      <div className="status-message">خطا در بارگذاری محصولات تخفیف‌دار</div>
+    );
   return (
     <section className="mb-3">
       <section className="container-xxl">
