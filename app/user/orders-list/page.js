@@ -43,8 +43,8 @@ const OrdersList = () => {
     switch (status) {
       case "completed":
         return { text: "تکمیل شده", className: "status completed" };
-      case "canceled":
-        return { text: "لغو شده", className: "status canceled" };
+      case "cancelled":
+        return { text: "لغو شده", className: "status cancelled" };
       case "pending":
         return { text: "در انتظار", className: "status pending" };
       case "processing":

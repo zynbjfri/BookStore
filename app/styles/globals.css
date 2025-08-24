@@ -1034,7 +1034,7 @@ button:hover .icon-wrapper {
 }
 
 /* لغو شده */
-.status.canceled {
+.status.cancelled {
   background: #f3e5f5;
   color: #6a1b9a;
 }

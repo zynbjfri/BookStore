@@ -16,7 +16,8 @@ export async function GET(req) {
   }
 
   // اگر قبلا موفق بوده -> مستقیماً به success هدایت کن
-  if (transaction.status === "completed") { // status را completed کردم برای سازگاری
+  if (transaction.status === "completed") {
+    // status را completed کردم برای سازگاری
     return NextResponse.redirect(
       `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
     );
@@ -37,10 +38,23 @@ export async function GET(req) {
     transaction.trackingCode = result.ref_id.toString(); // ref_id به عنوان trackingCode (عدد چندرقمی)
     await transaction.save();
 
-    await User.findByIdAndUpdate(transaction.userId, {
-      $inc: { balance: transaction.amount },
-    });
-
+    const updatedUser = await User.findByIdAndUpdate(
+      transaction.userId,
+      {
+        $inc: { balance: transaction.amount },
+      },
+      { new: true }
+    );
+    // آپدیت session
+    const session = await getServerSession(authOptions);
+    if (session) {
+      await update({
+        user: {
+          ...session.user,
+          balance: updatedUser.balance, // آپدیت مقدار balance در session
+        },
+      });
+    }
     return NextResponse.redirect(
       `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
     );

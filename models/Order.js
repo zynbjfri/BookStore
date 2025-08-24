@@ -29,7 +29,7 @@ const OrderSchema = new mongoose.Schema(
     finalPrice: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["pending", "processing", "completed", "failed", "canceled"],
+      enum: ["pending", "processing", "completed", "failed", "cancelled"],
       default: "pending",
     },
     trackingCode: { type: String },

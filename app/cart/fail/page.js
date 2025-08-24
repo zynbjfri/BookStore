@@ -1,7 +1,12 @@
 "use client";
-
 import PaymentResult from "@/app/components/common/PaymentResult";
 
-export default function WalletFailPage() {
-  return <PaymentResult status="fail" redirectTo="/cart" />;
+export default function CartFailPage() {
+  return (
+    <PaymentResult
+      status="fail"
+      transactionType="order"
+      redirectTo="/cart"
+    />
+  );
 }

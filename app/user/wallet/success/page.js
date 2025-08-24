@@ -7,5 +7,13 @@ export default function WalletSuccessPage() {
   const ref = searchParams.get("ref");
   const amount = searchParams.get("amount");
 
-  return <PaymentResult status="success" amount={amount} ref={ref} redirectTo="/user/wallet" />;
+  return (
+    <PaymentResult
+      status="success"
+      amount={amount}
+      ref={ref}
+      transactionType="wallet"
+      redirectTo="/user/wallet"
+    />
+  );
 }

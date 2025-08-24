@@ -5,6 +5,7 @@ import Payment from "@/models/Payment";
 import Transaction from "@/models/Transaction";
 import User from "@/models/User";
 import { verifyPayment } from "@/app/lib/zarinpal";
+import Cart from "@/models/Cart";
 
 export async function GET(req) {
   try {
@@ -32,7 +33,25 @@ export async function GET(req) {
       );
 
     const productIds = order.items.map((item) => item.product);
+    if (Status === "NOK") {
+      // کاربر پرداخت رو کنسل کرده
+      order.status = "cancelled";
+      await order.save();
 
+      await Payment.findOneAndUpdate(
+        { authority: Authority },
+        { status: "cancelled" },
+        { new: true }
+      );
+
+      await Transaction.findOneAndUpdate(
+        { authority: Authority },
+        { status: "cancelled" }
+      );
+
+      // ریدایرکت به سبد خرید
+      return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/cart/fail`);
+    }
     const paymentResult = await verifyPayment(Authority, order.finalPrice);
 
     if (paymentResult.status === "success") {
@@ -58,6 +77,11 @@ export async function GET(req) {
         { new: true }
       );
 
+      // خالی کردن سبد خرید بعد از موفقیت پرداخت
+      await Cart.updateOne(
+        { user: user._id },
+        { $set: { items: [], discountPrice: 0 } }
+      );
 
       return NextResponse.redirect(
         `${process.env.NEXTAUTH_URL}/cart/success?ref=${trackingCode}&amount=${order.finalPrice}`
@@ -77,9 +101,7 @@ export async function GET(req) {
         { status: "failed" }
       );
 
-      return NextResponse.redirect(
-        `${process.env.NEXTAUTH_URL}/cart/fail`
-      );
+      return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/cart/fail`);
     }
   } catch (error) {
     console.error("Error in GET /api/order/verify:", error);

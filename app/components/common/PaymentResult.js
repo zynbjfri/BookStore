@@ -1,3 +1,4 @@
+// components/common/PaymentResult.js
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
@@ -6,22 +7,38 @@ export default function PaymentResult({
   status,
   amount,
   ref,
+  transactionType = "order", // پیش‌فرض order
   redirectTo = "/user/wallet",
 }) {
   const isSuccess = status === "success";
+
+  // تنظیم متن‌ها بر اساس transactionType
+  const title = isSuccess
+    ? transactionType === "order"
+      ? "پرداخت سفارش موفق"
+      : "شارژ کیف پول موفق"
+    : transactionType === "order"
+      ? "پرداخت سفارش ناموفق"
+      : "شارژ کیف پول ناموفق";
+
+  const message = isSuccess
+    ? transactionType === "order"
+      ? "سفارش شما با موفقیت پرداخت شد."
+      : "کیف پول شما با موفقیت شارژ شد."
+    : transactionType === "order"
+      ? "متاسفانه پرداخت سفارش شما انجام نشد."
+      : "متاسفانه شارژ کیف پول شما انجام نشد.";
+
   const textClass = isSuccess ? "text-success" : "text-danger";
   const btnClass = isSuccess ? "btn btn-success w-100" : "btn btn-danger w-100";
-  const title = isSuccess ? "پرداخت موفق" : "پرداخت ناموفق";
-  const message = isSuccess
-    ? "پرداخت شما با موفقیت انجام شد."
-    : "متاسفانه تراکنش شما انجام نشد.";
+  const buttonText = transactionType === "order" ? "مشاهده سفارش‌ها" : "بازگشت به کیف پول";
 
   useEffect(() => {
-    // جلوگیری از رفتن به صفحه قبلی با back و هدایت به کیف پول
+    // جلوگیری از بازگشت به صفحه قبلی
     window.history.replaceState(null, "", window.location.href);
 
     const preventBack = () => {
-      window.location.replace("/user/wallet");
+      window.location.replace(redirectTo);
     };
 
     window.addEventListener("popstate", preventBack);
@@ -29,7 +46,7 @@ export default function PaymentResult({
     return () => {
       window.removeEventListener("popstate", preventBack);
     };
-  }, []);
+  }, [redirectTo]);
 
   return (
     <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
@@ -52,7 +69,7 @@ export default function PaymentResult({
           )}
         </div>
         <Link href={redirectTo} className={btnClass}>
-          بازگشت به کیف پول
+          {buttonText}
         </Link>
       </div>
     </div>

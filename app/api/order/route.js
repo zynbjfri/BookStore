@@ -114,12 +114,6 @@ export async function POST(req) {
 
     const productIds = validatedItems.map((item) => item.product);
 
-    // خالی کردن سبد خرید
-    await Cart.updateOne(
-      { user: session.user.id },
-      { $set: { items: [], discountPrice: 0 } }
-    );
-
     // --- پرداخت با کیف پول ---
     if (paymentMethod === "wallet") {
       const user = await User.findById(session.user.id);
@@ -157,13 +151,17 @@ export async function POST(req) {
       newOrder.status = "completed";
       newOrder.trackingCode = trackingCode; // ذخیره در Order
       await newOrder.save();
-
+      // خالی کردن سبد خرید فقط بعد از موفقیت پرداخت
+      await Cart.updateOne(
+        { user: session.user.id },
+        { $set: { items: [], discountPrice: 0 } }
+      );
       return NextResponse.json({
         message: "سفارش شما با موفقیت پرداخت شد",
         orderId: newOrder._id,
         trackingCode, // نمایش به کاربر
         amount: serverFinalPrice,
-          newBalance: user.balance, // موجودی جدید کیف پول
+        newBalance: user.balance, // موجودی جدید کیف پول
       });
     }
 

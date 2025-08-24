@@ -4,6 +4,7 @@ import { Table, Button, Form, Modal, Card, Alert } from "react-bootstrap";
 import { AiOutlinePlus } from "react-icons/ai";
 import axios from "axios";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import { useSession } from "next-auth/react";
 
 const Wallet = () => {
   const [showModal, setShowModal] = useState(false);
@@ -13,6 +14,7 @@ const Wallet = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { data: session, update } = useSession();
 
   const fetchWallet = async () => {
     try {
@@ -25,6 +27,15 @@ const Wallet = () => {
           amount: Number(t.amount),
         })),
       });
+      // آپدیت session با مقدار جدید balance
+      if (session) {
+        await update({
+          user: {
+            ...session.user,
+            balance: Number(res.data.balance),
+          },
+        });
+      }
       setFetchLoading(false);
     } catch (err) {
       setError("خطا در بارگذاری اطلاعات کیف پول");
@@ -69,7 +80,6 @@ const Wallet = () => {
     }
   };
 
-
   if (fetchLoading) {
     return (
       <>
@@ -81,13 +91,12 @@ const Wallet = () => {
     );
   }
 
-
   const getStatusClass = (status) => {
     switch (status) {
       case "completed":
         return { text: "تکمیل شده", className: "status completed" };
-      case "canceled":
-        return { text: "لغو شده", className: "status canceled" };
+      case "cancelled":
+        return { text: "لغو شده", className: "status cancelled" };
       case "pending":
         return { text: "در انتظار", className: "status pending" };
       case "processing":
@@ -156,7 +165,6 @@ const Wallet = () => {
                 productPayment: "پرداخت مستقیم",
               };
 
-
               const typeText = typeMap[transaction.type] || transaction.type;
 
               return (
@@ -181,7 +189,9 @@ const Wallet = () => {
                   </td>
                   <td>{typeText}</td>
                   <td>
-                    <span className={getStatusClass(transaction.status).className}>
+                    <span
+                      className={getStatusClass(transaction.status).className}
+                    >
                       {getStatusClass(transaction.status).text}{" "}
                     </span>
                   </td>

@@ -8,7 +8,7 @@ const PaymentSchema = new mongoose.Schema(
     amount: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["pending", "processing", "completed", "failed", "canceled"],
+      enum: ["pending", "processing", "completed", "failed", "cancelled"],
       default: "pending",
     },
     method: { type: String, enum: ["wallet", "zarinpal"], required: true },
