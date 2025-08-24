@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/app/lib/db";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
+import { unslugify } from "@/app/utils/slugify";
 
 export async function GET(request) {
   await connectToDatabase();
 
   const { searchParams } = new URL(request.url);
   const rawQuery = searchParams.get("q");
-  const q = rawQuery.trim();
-
+  const q =unslugify(rawQuery.trim()) ;
+  // تبدیل slug به نام اصلی
+  // q = unslugify(q);
   console.log("Query param q:", q);
 
   if (!q || q.trim().length < 1) {
@@ -29,7 +31,9 @@ export async function GET(request) {
       saleStatus: true,
       isActive: true,
     })
-      .select("_id name author imageUrl price fileType tags description discountedPrice")
+      .select(
+        "_id name author imageUrl price fileType tags description discountedPrice"
+      )
       .lean();
 
     return NextResponse.json(products);

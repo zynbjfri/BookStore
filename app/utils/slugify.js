@@ -9,3 +9,8 @@ export function slugify(str) {
     .replace(/^-+/, "")             // حذف - اول
     .replace(/-+$/, "");            // حذف - آخر
 }
+
+
+export function unslugify(str) {
+  return str.replace(/-/g, " ").trim();
+}
