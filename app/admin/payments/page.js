@@ -2,8 +2,7 @@
 import GeneralError from "@/app/components/ui/GeneralError";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import { useEffect, useState } from "react";
-import { Button, Modal, Table } from "react-bootstrap";
-import TablePagination from "@/app/components/ui/TablePagination"; // کامپوننت صفحه‌بندی
+import { Button, Modal, Table, Form, Row, Col, Card } from "react-bootstrap";
 
 const Payments = () => {
   const [error, setError] = useState("");
@@ -13,30 +12,38 @@ const Payments = () => {
   const [hasFetchOnce, setHasFetchOnce] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
-
-  // صفحه‌بندی
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [filters, setFilters] = useState({ status: "", method: "" });
 
   useEffect(() => {
     const fetchPayments = async () => {
       try {
-        const res = await fetch("/api/payments");
-        if (!res.ok) throw new Error("در دریافت اطلاعات مشکلی رخ داد");
+        setLoading(true);
+        const query = new URLSearchParams({
+          ...(filters.status && { status: filters.status }),
+          ...(filters.method && { method: filters.method }),
+        }).toString();
+        const res = await fetch(`/api/payments?${query}`);
+        if (!res.ok) throw new Error(`خطای HTTP: ${res.status}`);
         const data = await res.json();
-        if (!Array.isArray(data)) throw new Error("داده‌های دریافتی نامعتبر است");
-        setPayments(data);
+
+        // بررسی ساختار پاسخ
+        if (!data.success || !data.data || !Array.isArray(data.data.payments)) {
+          console.error("ساختار پاسخ API نامعتبر است:", data);
+          throw new Error("داده‌های دریافتی از سرور نامعتبر است");
+        }
+
+        setPayments(data.data.payments);
         setError("");
       } catch (err) {
-        console.error(err);
-        setError(err.message);
+        console.error("خطا در دریافت پرداخت‌ها:", err);
+        setError(err.message || "خطایی در دریافت اطلاعات رخ داد");
       } finally {
         setLoading(false);
         setHasFetchOnce(true);
       }
     };
     fetchPayments();
-  }, []);
+  }, [filters]);
 
   useEffect(() => {
     if (success) {
@@ -55,24 +62,57 @@ const Payments = () => {
     setShowModal(false);
   };
 
-  // صفحه‌بندی
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentPayments = payments.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(payments.length / itemsPerPage);
+  const handleFilterChange = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+  };
+
+  const handleRetry = () => {
+    setError("");
+    setLoading(true);
+    setHasFetchOnce(false);
+  };
 
   return (
     <>
       <div className="admin-header">
-        <h4 >مدیریت پرداخت‌ها</h4>
+        <h4>مدیریت پرداخت‌ها</h4>
       </div>
 
+      <Form className="mb-4">
+        <Form.Group className="mb-3">
+          <Form.Label>فیلتر بر اساس وضعیت</Form.Label>
+          <Form.Select name="status" value={filters.status} onChange={handleFilterChange}>
+            <option value="">همه</option>
+            <option value="pending">در انتظار</option>
+            <option value="processing">در حال پردازش</option>
+            <option value="completed">موفق</option>
+            <option value="failed">ناموفق</option>
+            <option value="cancelled">لغو شده</option>
+          </Form.Select>
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>فیلتر بر اساس روش پرداخت</Form.Label>
+          <Form.Select name="method" value={filters.method} onChange={handleFilterChange}>
+            <option value="">همه</option>
+            <option value="wallet">کیف پول</option>
+            <option value="zarinpal">زرین‌پال</option>
+          </Form.Select>
+        </Form.Group>
+      </Form>
+
       {success && <div className="alert alert-success">{success}</div>}
-      {error && <GeneralError error={error} />}
+      {error && (
+        <GeneralError error={error}>
+          <Button variant="primary" onClick={handleRetry}>
+            تلاش مجدد
+          </Button>
+        </GeneralError>
+      )}
       {loading && !hasFetchOnce ? (
         <GeneralLoading />
       ) : (
         <>
+          <p className="text-muted">تعداد کل پرداخت‌ها: {payments.length}</p>
           <Table
             striped
             bordered
@@ -85,7 +125,7 @@ const Payments = () => {
                 <th>شناسه</th>
                 <th>کد پیگیری</th>
                 <th>کاربر</th>
-                <th>محصول</th>
+                <th>محصولات</th>
                 <th>مبلغ</th>
                 <th>تاریخ</th>
                 <th>وضعیت</th>
@@ -101,40 +141,44 @@ const Payments = () => {
                   </td>
                 </tr>
               ) : (
-                currentPayments.map((payment, index) => (
+                payments.map((payment, index) => (
                   <tr key={payment._id} className="text-center">
-                    <td>{indexOfFirstItem + index + 1}</td>
-                    <td>{payment.transactionId}</td>
+                    <td>{index + 1}</td>
+                    <td>{payment.trackingCode}</td>
                     <td>{payment.user?.username || "-"}</td>
                     <td>
-                      {payment.type === "wallet"
+                      {payment.type === "walletPayment"
                         ? "شارژ کیف پول"
-                        : payment.product?.name || "-"}
+                        : payment.products?.map((p) => p.name).join(", ") || "-"}
                     </td>
                     <td>{payment.amount?.toLocaleString()} تومان</td>
                     <td>
-                      {payment.status === "paid" && payment.paidAt
+                      {payment.status === "completed" && payment.paidAt
                         ? new Date(payment.paidAt).toLocaleString("fa-IR")
                         : "-"}
                     </td>
                     <td>
                       <span
                         className={`px-2 py-1 rounded text-white text-sm ${
-                          payment.status === "paid"
+                          payment.status === "completed"
                             ? "bg-success"
                             : payment.status === "failed"
                             ? "bg-danger"
                             : "bg-warning text-dark"
                         }`}
                       >
-                        {payment.status === "paid"
+                        {payment.status === "completed"
                           ? "موفق"
                           : payment.status === "failed"
                           ? "ناموفق"
-                          : "در انتظار"}
+                          : payment.status === "pending"
+                          ? "در انتظار"
+                          : payment.status === "processing"
+                          ? "در حال پردازش"
+                          : "لغو شده"}
                       </span>
                     </td>
-                    <td>{payment.method}</td>
+                    <td>{payment.method === "wallet" ? "کیف پول" : "زرین‌پال"}</td>
                     <td>
                       <button
                         onClick={() => handleShowModal(payment)}
@@ -148,13 +192,6 @@ const Payments = () => {
               )}
             </tbody>
           </Table>
-
-          {/* صفحه‌بندی */}
-          <TablePagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
         </>
       )}
 
@@ -170,7 +207,7 @@ const Payments = () => {
                 <tbody>
                   <tr>
                     <th>کد پیگیری</th>
-                    <td>{selectedPayment.transactionId || "-"}</td>
+                    <td>{selectedPayment.trackingCode || "-"}</td>
                   </tr>
                   <tr>
                     <th>مبلغ پرداخت شده</th>
@@ -178,24 +215,28 @@ const Payments = () => {
                   </tr>
                   <tr>
                     <th>نوع پرداخت</th>
-                    <td>{selectedPayment.type === "wallet" ? "شارژ کیف پول" : "خرید محصول"}</td>
+                    <td>{selectedPayment.type === "walletPayment" ? "شارژ کیف پول" : "خرید محصول"}</td>
                   </tr>
                   <tr>
                     <th>وضعیت پرداخت</th>
                     <td
                       className={
-                        selectedPayment.status === "paid"
+                        selectedPayment.status === "completed"
                           ? "text-success fw-bold"
                           : selectedPayment.status === "failed"
                           ? "text-danger fw-bold"
                           : "text-warning fw-bold"
                       }
                     >
-                      {selectedPayment.status === "paid"
+                      {selectedPayment.status === "completed"
                         ? "موفق"
                         : selectedPayment.status === "failed"
                         ? "ناموفق"
-                        : "در انتظار"}
+                        : selectedPayment.status === "pending"
+                        ? "در انتظار"
+                        : selectedPayment.status === "processing"
+                        ? "در حال پردازش"
+                        : "لغو شده"}
                     </td>
                   </tr>
                   <tr>
@@ -218,16 +259,23 @@ const Payments = () => {
                     <th>IP</th>
                     <td>{selectedPayment.ipAddress || "-"}</td>
                   </tr>
-                  <tr>
-                    <th>توضیحات</th>
-                    <td>{selectedPayment.description || "-"}</td>
-                  </tr>
                   {selectedPayment.gatewayResponse && (
                     <tr>
                       <th>پاسخ درگاه</th>
                       <td>
                         <pre className="text-start bg-light p-2 rounded">
-                          {JSON.stringify(selectedPayment.gatewayResponse, null, 2)}
+                          {(() => {
+                            try {
+                              const parsed = JSON.parse(selectedPayment.gatewayResponse);
+                              return JSON.stringify(
+                                { status: parsed.status, ref_id: parsed.ref_id, card_pan: parsed.card_pan },
+                                null,
+                                2
+                              );
+                            } catch {
+                              return selectedPayment.gatewayResponse;
+                            }
+                          })()}
                         </pre>
                       </td>
                     </tr>
@@ -241,46 +289,62 @@ const Payments = () => {
                 </tbody>
               </Table>
 
-              {selectedPayment.product && (
+              {selectedPayment.products?.length > 0 && (
                 <>
-                  <h5 className="border-bottom pb-2 mt-4 text-primary">اطلاعات محصول</h5>
-                  <div className="text-center mb-3">
-                    <img
-                      src={selectedPayment.product.imageUrl}
-                      alt={selectedPayment.product.name}
-                      style={{ maxWidth: "180px", maxHeight: "180px", objectFit: "cover" }}
-                      className="rounded shadow-sm mb-2"
-                    />
-                    <h5>{selectedPayment.product.name}</h5>
-                    <a
-                      href={`/products/${selectedPayment.product._id}`}
-                      target="_blank"
-                      className="btn btn-sm btn-outline-primary mt-2"
-                    >
-                      مشاهده محصول
-                    </a>
-                  </div>
-                  <Table striped bordered hover responsive>
-                    <tbody>
-                      <tr>
-                        <th>قیمت</th>
-                        <td>
-                          {selectedPayment.product.discountedPrice ? (
-                            <>
-                              <span className="text-muted text-decoration-line-through me-2">
-                                {selectedPayment.product.price?.toLocaleString()} تومان
-                              </span>
-                              <span className="text-success fw-bold">
-                                {selectedPayment.product.discountedPrice?.toLocaleString()} تومان
-                              </span>
-                            </>
-                          ) : (
-                            <span className="fw-bold">{selectedPayment.product.price?.toLocaleString()} تومان</span>
-                          )}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </Table>
+                  <h5 className="border-bottom pb-2 mt-4 text-primary">اطلاعات محصولات</h5>
+                  <Row>
+                    {selectedPayment.products.map((product) => (
+                      <Col key={product._id} xs={12} sm={6} md={4} className="mb-3">
+                        <Card className="h-100" style={{ maxWidth: "200px", margin: "auto" }}>
+                          <Card.Img
+                            variant="top"
+                            src={product.imageUrl}
+                            alt={product.name}
+                            style={{ height: "120px", objectFit: "cover" }}
+                            className="rounded-top"
+                          />
+                          <Card.Body className="text-center p-2">
+                            <Card.Title style={{ fontSize: "0.9rem", marginBottom: "0.5rem" }}>
+                              {product.name}
+                            </Card.Title>
+                            <div className="mb-2">
+                              {product.discountedPrice > 0 ? (
+                                <div>
+                                  <span
+                                    className="text-muted text-decoration-line-through d-block"
+                                    style={{ fontSize: "0.8rem" }}
+                                  >
+                                    {product.price?.toLocaleString()} تومان
+                                  </span>
+                                  <span
+                                    className="text-success fw-bold"
+                                    style={{ fontSize: "0.9rem" }}
+                                  >
+                                    {(product.price - product.discountedPrice)?.toLocaleString()} تومان
+                                  </span>
+                                </div>
+                              ) : (
+                                <span
+                                  className="fw-bold"
+                                  style={{ fontSize: "0.9rem" }}
+                                >
+                                  {product.price?.toLocaleString()} تومان
+                                </span>
+                              )}
+                            </div>
+                            <a
+                              href={`/products/${product._id}`}
+                              target="_blank"
+                              className="btn btn-sm btn-outline-primary"
+                              style={{ fontSize: "0.8rem", padding: "0.25rem 0.5rem" }}
+                            >
+                              مشاهده
+                            </a>
+                          </Card.Body>
+                        </Card>
+                      </Col>
+                    ))}
+                  </Row>
                 </>
               )}
 

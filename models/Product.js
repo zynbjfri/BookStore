@@ -73,10 +73,7 @@ const ProductSchema = new mongoose.Schema(
           "قیمت تخفیفی نباید بیشتر از قیمت اصلی باشد (مگر اینکه صفر باشد)",
       },
     },
-    // bookId: {
-    //   type: mongoose.Schema.Types.ObjectId,
-    //   ref: "Book",
-    // },
+
   },
   { timestamps: true }
 );

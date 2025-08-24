@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { FaTrash } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import { useSession } from "next-auth/react";
-import { Modal, Button } from "react-bootstrap";
+import { Modal, Button, Alert } from "react-bootstrap";
 import "./../styles/cart.css";
 import { useRouter } from "next/navigation";
 
@@ -15,8 +15,8 @@ export default function Cart() {
     cart,
     setCart,
     removeFromCart,
-    error,
-    setError,
+    error: cartError,
+    setError: setCartError,
     loading,
     clearCart,
     updateCart,
@@ -27,10 +27,11 @@ export default function Cart() {
   const [isDiscountApplied, setIsDiscountApplied] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showClearCartModal, setShowClearCartModal] = useState(false);
-  const router = useRouter();
   const [alert, setAlert] = useState({ show: false, message: "", type: "" });
   const [paymentMethod, setPaymentMethod] = useState("gateway"); // wallet | gateway
   const { data: session, update } = useSession();
+  const router = useRouter();
+  const [showWalletConfirmModal, setShowWalletConfirmModal] = useState(false); // مودال تایید پرداخت کیف پول
 
   useEffect(() => {
     if (cart && cart.discountPrice > 0) {
@@ -56,6 +57,154 @@ export default function Cart() {
     } catch (error) {
       showAlert("خطا در خالی کردن سبد خرید", "danger");
       setShowClearCartModal(false);
+    }
+  };
+
+  const applyDiscount = async () => {
+    if (isDiscountApplied) {
+      setDiscountError("شما قبلاً کد تخفیف را اعمال کرده‌اید");
+      showAlert("شما قبلاً کد تخفیف را اعمال کرده‌اید", "danger");
+      return;
+    }
+
+    setDiscountError("");
+    if (!discountCode.trim()) {
+      setDiscountError("کد تخفیف را وارد کنید");
+      showAlert("کد تخفیف را وارد کنید", "danger");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/discountCodes/home", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          credentials: "include",
+        },
+        body: JSON.stringify({ code: discountCode }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "کد تخفیف نامعتبر است");
+      }
+
+      const cartUpdateRes = await fetch("/api/cart", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          credentials: "include",
+        },
+        body: JSON.stringify({ discountPrice: data.discountPrice }),
+      });
+
+      if (!cartUpdateRes.ok) {
+        throw new Error("خطا در به‌روزرسانی سبد خرید");
+      }
+
+      const updatedCart = await cartUpdateRes.json();
+      if (
+        !updatedCart.items ||
+        !updatedCart.items.every((item) => item.product)
+      ) {
+        throw new Error("داده‌های سبد خرید ناقص است");
+      }
+
+      setCart(updatedCart);
+      setAppliedDiscount(data.discountPrice);
+      setIsDiscountApplied(true);
+      showAlert("کد تخفیف با موفقیت اعمال شد", "success");
+    } catch (error) {
+      setDiscountError(error.message || "مشکلی در اعمال کد تخفیف پیش آمده است");
+      showAlert(
+        error.message || "مشکلی در اعمال کد تخفیف پیش آمده است",
+        "danger"
+      );
+      await updateCart();
+    }
+  };
+
+  const handleOrderSubmit = async () => {
+    if (!session || !session.user) {
+      showAlert("لطفاً وارد حساب شوید", "danger");
+      router.push("/auth/login");
+      return;
+    }
+
+    if (!cart?.items?.length) {
+      showAlert("سبد خرید خالی است", "danger");
+      return;
+    }
+
+    const payableAmount = cart.items.reduce(
+      (total, item) => total + (item.product?.price || 0),
+      0
+    ) - cart.items.reduce(
+      (total, item) => total + (item.product?.discountedPrice || 0),
+      0
+    ) - (cart.discountPrice || 0);
+
+    if (paymentMethod === "wallet") {
+      if (session.user.balance < payableAmount) {
+        showAlert("موجودی کیف پول کافی نیست", "danger");
+        return;
+      }
+      setShowWalletConfirmModal(true); // نمایش مودال تایید
+      return;
+    }
+
+    // برای gateway مستقیم ارسال
+    await submitPayment();
+  };
+
+  const submitPayment = async () => {
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        items: cart.items.map((item) => ({
+          product: item.product._id,
+        })),
+        totalPrice: cart.items.reduce(
+          (total, item) => total + (item.product?.price || 0),
+          0
+        ),
+        totalDiscountedPrice: cart.items.reduce(
+          (total, item) => total + (item.product?.discountedPrice || 0),
+          0
+        ),
+        appliedDiscount: cart.discountPrice || 0,
+        paymentMethod,
+      };
+
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمد");
+
+      if (paymentMethod === "wallet") {
+        const newBalance = data.newBalance;
+        await update({
+          user: {
+            ...session.user,
+            balance: newBalance,
+          },
+        });
+        showAlert(`پرداخت موفق! کد پیگیری: ${data.trackingCode}`, "success");
+        router.push(
+          `/cart/success?ref=${data.trackingCode}&amount=${data.amount}`
+        );
+      } else if (paymentMethod === "gateway") {
+        window.location.href = data.paymentUrl;
+      }
+    } catch (error) {
+      showAlert(error.message || "خطا در ثبت سفارش", "danger");
+    } finally {
+      setIsSubmitting(false);
+      setShowWalletConfirmModal(false);
     }
   };
 
@@ -95,127 +244,6 @@ export default function Cart() {
   );
   const payableAmount = totalPrice - totalDiscountedPrice - appliedDiscount;
 
-  const applyDiscount = async () => {
-    if (isDiscountApplied) {
-      setDiscountError("شما قبلاً کد تخفیف را اعمال کرده‌اید");
-      showAlert("شما قبلاً کد تخفیف را اعمال کرده‌اید", "danger");
-      return;
-    }
-
-    setDiscountError("");
-    if (!discountCode.trim()) {
-      setDiscountError("کد تخفیف را وارد کنید");
-      showAlert("کد تخفیف را وارد کنید", "danger");
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/discountCodes/home", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          credentials: "include",
-        },
-        body: JSON.stringify({ code: discountCode }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "کد تخفیف نامعتبر است");
-      }
-
-      setCart((prev) => ({
-        ...prev,
-        discountPrice: data.discountPrice,
-      }));
-
-      const cartUpdateRes = await fetch("/api/cart", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          credentials: "include",
-        },
-        body: JSON.stringify({ discountPrice: data.discountPrice }),
-      });
-
-      if (!cartUpdateRes.ok) {
-        throw new Error("خطا در به‌روزرسانی سبد خرید");
-      }
-
-      const updatedCart = await cartUpdateRes.json();
-      if (
-        !updatedCart.items ||
-        !updatedCart.items.every((item) => item.product)
-      ) {
-        throw new Error("داده‌های سبد خرید ناقص است");
-      }
-
-      setCart(updatedCart);
-      setAppliedDiscount(data.discountPrice);
-      setIsDiscountApplied(true);
-      showAlert("کد تخفیف با موفقیت اعمال شد", "success");
-    } catch (error) {
-      setDiscountError(error.message || "مشکلی در اعمال کد تخفیف پیش آمده است");
-      showAlert(
-        error.message || "مشکلی در اعمال کد تخفیف پیش آمده است",
-        "danger"
-      );
-      await updateCart();
-    }
-  };
-
-  const handleOrderSubmit = async () => {
-    setIsSubmitting(true);
-    try {
-      if (!session || !session.user) {
-        showAlert("لطفاً وارد حساب شوید", "danger");
-        router.push("/auth/login");
-        return;
-      }
-
-      const res = await fetch("/api/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart.items,
-          totalPrice,
-          totalDiscountedPrice,
-          appliedDiscount,
-          paymentMethod,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "مشکلی در ثبت سفارش پیش آمد");
-
-      if (paymentMethod === "wallet") {
-        // موفقیت کیف پول → هدایت به صفحه موفقیت
-
-        const newBalance = data.newBalance;
-        await update({
-          user: {
-            ...session.user,
-            balance: newBalance,
-          },
-        });
-        router.push(
-          `/cart/success?ref=${data.trackingCode}&amount=${data.amount}`
-        );
-        return;
-      }
-
-      if (paymentMethod === "gateway") {
-        // انتقال به درگاه بانکی
-        window.location.href = data.paymentUrl;
-        return;
-      }
-    } catch (error) {
-      showAlert(error.message, "danger");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <main className="main-body cart-body">
       <section className="container-xxl">
@@ -225,6 +253,7 @@ export default function Cart() {
             <button
               onClick={() => setShowClearCartModal(true)}
               disabled={cart.items.length === 0}
+              className="btn btn-link text-danger"
             >
               خالی کردن سبد خرید
               <FaTrash style={{ fontSize: "15px", margin: "0 8px" }} />
@@ -233,23 +262,14 @@ export default function Cart() {
         </section>
         <section className="row mt-4">
           <section className="col-md-8 col-lg-9 mb-3">
-            {(error || alert.show) && (
-              <div
-                className={`alert alert-${
-                  alert.type || "danger"
-                } alert-dismissible fade show`}
-                role="alert"
+            {(cartError || alert.show) && (
+              <Alert
+                variant={alert.type || "danger"}
+                dismissible
+                onClose={() => setAlert({ show: false, message: "", type: "" })}
               >
-                {alert.show ? alert.message : error}
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() =>
-                    setAlert({ show: false, message: "", type: "" })
-                  }
-                  aria-label="Close"
-                ></button>
-              </div>
+                {alert.show ? alert.message : cartError}
+              </Alert>
             )}
             <section className="content-wrapper bg-white rounded-2">
               {cart.items.map((item) => {
@@ -303,20 +323,19 @@ export default function Cart() {
                       </section>
                     </section>
                     <section className="align-self-end flex-shrink-1 d-flex">
-                      <a
-                        className="text-decoration-none ms-4 cart-delete d-flex me-2"
-                        onClick={(e) => {
-                          e.preventDefault();
+                      <button
+                        className="text-decoration-none ms-4 cart-delete d-flex me-2 btn btn-link text-danger"
+                        onClick={() =>
                           removeFromCart(item.product?._id).catch(() => {
                             showAlert("خطا در حذف محصول", "danger");
-                          });
-                        }}
+                          })
+                        }
                       >
                         <FaTrash
                           style={{ fontSize: "15px", margin: "0 8px" }}
                         />
                         حذف
-                      </a>
+                      </button>
                     </section>
                   </section>
                 );
@@ -412,11 +431,10 @@ export default function Cart() {
                     </label>
                   </div>
                 </section>
-
                 <button
-                  className="mt-3 bg-cart text-white text-decoration-none text-center border-0 px-3 py-1 rounded-2 d-block"
+                  className="mt-3 bg-cart text-white text-decoration-none text-center border-0 px-3 py-1 rounded-2 d-block w-100"
                   onClick={handleOrderSubmit}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || payableAmount <= 0}
                 >
                   {isSubmitting ? "در حال پردازش..." : "ثبت سفارش"}
                 </button>
@@ -450,6 +468,41 @@ export default function Cart() {
             onClick={handleClearCart}
           >
             تأیید
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* مودال تایید پرداخت از کیف پول */}
+      <Modal
+        show={showWalletConfirmModal}
+        onHide={() => setShowWalletConfirmModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>تأیید پرداخت از کیف پول</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>
+            مبلغ {payableAmount.toLocaleString()} تومان از کیف پول شما کسر خواهد شد.
+          </p>
+          <p>موجودی فعلی: {session?.user?.balance?.toLocaleString() || 0} تومان</p>
+          <p>موجودی پس از پرداخت: {(session?.user?.balance - payableAmount)?.toLocaleString() || 0} تومان</p>
+          <p>آیا مطمئن هستید؟</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={() => setShowWalletConfirmModal(false)}
+          >
+            لغو
+          </Button>
+          <Button
+            variant="primary"
+            className="bg-cart text-white"
+            onClick={submitPayment}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "در حال پردازش..." : "تأیید و پرداخت"}
           </Button>
         </Modal.Footer>
       </Modal>

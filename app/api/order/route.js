@@ -9,7 +9,7 @@ import Transaction from "@/models/Transaction";
 import User from "@/models/User";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { createPayment } from "@/app/lib/zarinpal";
-import generateTrackingCode from "@/app/utils/generateTrackingCode"; // فایل جدید
+import generateTrackingCode from "@/app/utils/generateTrackingCode";
 
 export async function POST(req) {
   try {
@@ -27,13 +27,8 @@ export async function POST(req) {
         { status: 403 }
       );
 
-    const {
-      items,
-      totalPrice,
-      totalDiscountedPrice,
-      appliedDiscount,
-      paymentMethod,
-    } = await req.json();
+    const { items, totalPrice, totalDiscountedPrice, appliedDiscount, paymentMethod } =
+      await req.json();
 
     if (!items || items.length === 0)
       return NextResponse.json(
@@ -52,7 +47,7 @@ export async function POST(req) {
         { status: 400 }
       );
 
-    // فیلتر محصولات حذف شده
+    // فیلتر محصولات حذف‌شده
     cart.items = cart.items.filter((item) => item.product);
     await cart.save();
 
@@ -99,7 +94,13 @@ export async function POST(req) {
       ["pdf", "zip", "mp3", "wav"].includes(item.product?.fileType)
     );
 
-    // ایجاد سفارش (trackingCode و authority در ادامه تنظیم می‌شوند)
+    // استخراج ipAddress
+    const ipAddress =
+      req.headers.get("x-forwarded-for")?.split(",")[0] ||
+      req.socket?.remoteAddress ||
+      "";
+
+    // ایجاد سفارش
     const newOrder = await Order.create({
       user: session.user.id,
       items: validatedItems,
@@ -126,15 +127,14 @@ export async function POST(req) {
       user.balance -= serverFinalPrice;
       await user.save();
 
-      const trackingCode = await generateTrackingCode(); // تولید کد چندرقمی برای wallet
+      const trackingCode = await generateTrackingCode();
 
       await Transaction.create({
         userId: user._id,
         amount: serverFinalPrice,
         type: "walletPayment",
         status: "completed",
-        trackingCode, // ذخیره کد چندرقمی
-        description: `پرداخت سفارش ${newOrder._id} از کیف پول`,
+        trackingCode,
       });
 
       await Payment.create({
@@ -145,23 +145,26 @@ export async function POST(req) {
         method: "wallet",
         type: "productPayment",
         status: "completed",
-        trackingCode, // ذخیره کد چندرقمی
+        trackingCode,
+        paidAt: new Date(),
+        ipAddress,
       });
 
       newOrder.status = "completed";
-      newOrder.trackingCode = trackingCode; // ذخیره در Order
+      newOrder.trackingCode = trackingCode;
       await newOrder.save();
-      // خالی کردن سبد خرید فقط بعد از موفقیت پرداخت
+
       await Cart.updateOne(
         { user: session.user.id },
         { $set: { items: [], discountPrice: 0 } }
       );
+
       return NextResponse.json({
         message: "سفارش شما با موفقیت پرداخت شد",
         orderId: newOrder._id,
-        trackingCode, // نمایش به کاربر
+        trackingCode,
         amount: serverFinalPrice,
-        newBalance: user.balance, // موجودی جدید کیف پول
+        newBalance: user.balance,
       });
     }
 
@@ -173,35 +176,27 @@ export async function POST(req) {
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/order/verify?orderId=${newOrder._id}`
       );
 
-      await Payment.findOneAndUpdate(
-        { transactionId: payment.authority },
-        {
-          transactionId: payment.authority, // برای zarinpal، transactionId = authority
-          user: session.user.id,
-          products: productIds,
-          amount: serverFinalPrice,
-          method: "zarinpal",
-          type: "productPayment",
-          status: "pending",
-          authority: payment.authority, // ذخیره کد طولانی
-        },
-        { upsert: true, new: true }
-      );
+      await Payment.create({
+        transactionId: payment.authority,
+        user: session.user.id,
+        products: productIds,
+        amount: serverFinalPrice,
+        method: "zarinpal",
+        type: "productPayment",
+        status: "pending",
+        authority: payment.authority,
+        ipAddress,
+      });
 
-      await Transaction.findOneAndUpdate(
-        { authority: payment.authority }, // جستجو با authority
-        {
-          userId: session.user.id,
-          amount: serverFinalPrice,
-          type: "productPayment",
-          status: "pending",
-          authority: payment.authority, // ذخیره کد طولانی
-          description: `پرداخت سفارش ${newOrder._id} در انتظار تایید درگاه`,
-        },
-        { upsert: true, new: true }
-      );
+      await Transaction.create({
+        userId: session.user.id,
+        amount: serverFinalPrice,
+        type: "productPayment",
+        status: "pending",
+        authority: payment.authority,
+      });
 
-      newOrder.authority = payment.authority; // ذخیره در Order
+      newOrder.authority = payment.authority;
       await newOrder.save();
 
       return NextResponse.json({
@@ -210,6 +205,11 @@ export async function POST(req) {
         orderId: newOrder._id,
       });
     }
+
+    return NextResponse.json(
+      { error: "روش پرداخت نامعتبر است" },
+      { status: 400 }
+    );
   } catch (error) {
     console.error("Error in POST /api/order:", error);
     return NextResponse.json(

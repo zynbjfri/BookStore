@@ -33,14 +33,24 @@ export async function GET(req) {
       );
 
     const productIds = order.items.map((item) => item.product);
+
+    // استخراج ipAddress
+    const ipAddress =
+      req.headers.get("x-forwarded-for")?.split(",")[0] ||
+      req.socket?.remoteAddress ||
+      "";
+
     if (Status === "NOK") {
-      // کاربر پرداخت رو کنسل کرده
       order.status = "cancelled";
       await order.save();
 
       await Payment.findOneAndUpdate(
         { authority: Authority },
-        { status: "cancelled" },
+        {
+          status: "cancelled",
+          errorMessage: "کاربر پرداخت را لغو کرد",
+          ipAddress,
+        },
         { new: true }
       );
 
@@ -49,35 +59,41 @@ export async function GET(req) {
         { status: "cancelled" }
       );
 
-      // ریدایرکت به سبد خرید
       return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/cart/fail`);
     }
+
     const paymentResult = await verifyPayment(Authority, order.finalPrice);
 
     if (paymentResult.status === "success") {
-      const trackingCode = paymentResult.ref_id.toString(); // ref_id زرین‌پال به عنوان trackingCode (عدد چندرقمی)
+      const trackingCode = paymentResult.ref_id.toString();
 
       order.status = "completed";
-      order.trackingCode = trackingCode; // ذخیره در Order
+      order.trackingCode = trackingCode;
       await order.save();
 
       await Transaction.findOneAndUpdate(
-        { authority: Authority }, // جستجو با authority
-        { status: "completed", trackingCode } // ذخیره trackingCode
+        { authority: Authority },
+        {
+          status: "completed",
+          trackingCode,
+        }
       );
 
       await Payment.findOneAndUpdate(
-        { authority: Authority }, // جستجو با authority
+        { authority: Authority },
         {
           status: "completed",
           amount: order.finalPrice,
           products: productIds,
-          trackingCode, // ذخیره trackingCode
+          trackingCode,
+          paidAt: new Date(),
+          cardNumberMasked: paymentResult.card_pan || "****-****-****-****",
+          gatewayResponse: JSON.stringify(paymentResult),
+          ipAddress,
         },
         { new: true }
       );
 
-      // خالی کردن سبد خرید بعد از موفقیت پرداخت
       await Cart.updateOne(
         { user: user._id },
         { $set: { items: [], discountPrice: 0 } }
@@ -92,7 +108,11 @@ export async function GET(req) {
 
       await Payment.findOneAndUpdate(
         { authority: Authority },
-        { status: "failed" },
+        {
+          status: "failed",
+          errorMessage: paymentResult.error || "خطای ناشناخته در درگاه پرداخت",
+          ipAddress,
+        },
         { new: true }
       );
 
@@ -106,7 +126,7 @@ export async function GET(req) {
   } catch (error) {
     console.error("Error in GET /api/order/verify:", error);
     return NextResponse.json(
-      { error: error.message || "خطا در تایید پرداخت" },
+      { error: error.message || "خطا در تأیید پرداخت" },
       { status: 500 }
     );
   }
