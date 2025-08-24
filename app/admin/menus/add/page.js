@@ -3,7 +3,7 @@ import { externalRegex, internalRegex, titleRegex } from "@/app/utils/regex";
 import { slugify } from "@/app/utils/slugify";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Alert, Form } from "react-bootstrap";
+import { Alert, Form, Button } from "react-bootstrap";
 import * as FaIcons from "react-icons/fa";
 import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 
@@ -15,7 +15,7 @@ const initialFormState = {
   parent: "",
   isActive: false,
   icon: "",
-  urlManuallyEdited: false, // اضافه شد
+  urlManuallyEdited: false,
 };
 
 const AddMenu = () => {
@@ -40,6 +40,7 @@ const AddMenu = () => {
         setParentMenuOptions(data.sort((a, b) => a.order - b.order));
       } catch (err) {
         console.error("خطا در گرفتن منوها", err);
+        setErrorMessage("خطا در دریافت منوها. لطفاً دوباره تلاش کنید.");
       } finally {
         setFetchLoading(false);
       }
@@ -48,7 +49,10 @@ const AddMenu = () => {
   }, []);
 
   useEffect(() => {
-    if ((form.type === "internal" || form.type === "page") && !form.urlManuallyEdited) {
+    if (
+      (form.type === "internal" || form.type === "page") &&
+      !form.urlManuallyEdited
+    ) {
       if (form.title === "") return;
       const newSlug = slugify(form.title);
       let previewUrl = `/${newSlug}`;
@@ -60,24 +64,35 @@ const AddMenu = () => {
         }
       }
       setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
-      setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
+      setSlugPreview(
+        reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
+      );
     }
-  }, [form.title, form.type, form.urlManuallyEdited, form.parent, parentMenuOptions]);
+  }, [
+    form.title,
+    form.type,
+    form.urlManuallyEdited,
+    form.parent,
+    parentMenuOptions,
+  ]);
 
   const validateForm = () => {
     const newErrors = {};
     if (!form.title.trim()) {
       newErrors.title = "عنوان منو الزامی است.";
     } else if (!titleRegex.test(form.title.trim())) {
-      newErrors.title = "عنوان باید فقط شامل حروف باشد و بین ۳ تا ۳۰ کاراکتر باشد.";
+      newErrors.title =
+        "عنوان باید فقط شامل حروف باشد و بین ۳ تا ۳۰ کاراکتر باشد.";
     }
 
     const url = form.url.trim();
     if (!url) newErrors.url = "آدرس لینک الزامی است.";
     else if (form.type === "external") {
-      if (!externalRegex.test(url)) newErrors.url = "لینک خارجی باید معتبر باشد";
+      if (!externalRegex.test(url))
+        newErrors.url = "لینک خارجی باید معتبر باشد";
     } else {
-      if (!internalRegex.test(url)) newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
+      if (!internalRegex.test(url))
+        newErrors.url = "لینک داخلی باید با / شروع شود و فاصله نداشته باشد.";
     }
 
     const validTypes = ["internal", "external", "page"];
@@ -100,12 +115,12 @@ const AddMenu = () => {
     return newErrors;
   };
 
-const handleChange = (e) => {
+  const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const updatedValue = type === "checkbox" ? checked : value;
     setForm((prev) => ({
       ...prev,
-      [name]: name === "parent" && value === "" ? null : updatedValue, // تبدیل "" به null
+      [name]: name === "parent" && value === "" ? null : updatedValue,
       ...(name === "url" ? { urlManuallyEdited: true } : {}),
     }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -119,11 +134,27 @@ const handleChange = (e) => {
           previewUrl = joinUrl(logicalParentUrl, newSlug);
         }
       }
-      setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
+      setSlugPreview(
+        reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
+      );
     }
   };
 
-const handleSubmit = async (e) => {
+  const handleResetUrl = () => {
+    const newSlug = slugify(form.title);
+    let previewUrl = `/${newSlug}`;
+    if (form.parent) {
+      const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
+      if (parentMenu) {
+        const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+        previewUrl = joinUrl(logicalParentUrl, newSlug);
+      }
+    }
+    setForm((prev) => ({ ...prev, url: previewUrl, urlManuallyEdited: false }));
+    setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitLoading) return;
     setSubmitLoading(true);
@@ -140,7 +171,7 @@ const handleSubmit = async (e) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          parent: form.parent === "" ? null : form.parent, // اطمینان از ارسال null
+          parent: form.parent === "" ? null : form.parent,
         }),
       });
       const data = await res.json();
@@ -150,17 +181,27 @@ const handleSubmit = async (e) => {
         setSlugPreview("");
         setTimeout(() => router.push("/admin/menus"), 1000);
       } else {
-        setErrorMessage(data.message || "خطای ناشناخته");
+        let errorMsg = data.message || "خطا در افزودن منو";
+        if (errorMsg === "شناسه والد نامعتبر است") {
+          errorMsg = "منوی والد انتخاب‌شده معتبر نیست.";
+        } else if (errorMsg === "منوی والد پیدا نشد") {
+          errorMsg = "منوی والد انتخاب‌شده وجود ندارد.";
+        } else if (errorMsg === "انتخاب این والد باعث ایجاد حلقه می‌شود") {
+          errorMsg =
+            "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
+        }
+        setErrorMessage(errorMsg);
       }
     } catch (err) {
       console.error("خطا در ارسال فرم", err);
-      setErrorMessage("خطا در ارسال فرم");
+      setErrorMessage("خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.");
     } finally {
       setSubmitLoading(false);
     }
   };
 
-  const IconComponent = form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
+  const IconComponent =
+    form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
     <>
@@ -185,21 +226,38 @@ const handleSubmit = async (e) => {
               پیش‌نمایش URL: /{slugPreview}
             </Form.Text>
           )}
-          <Form.Control.Feedback type="invalid">{errors.title}</Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">
+            {errors.title}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
           <Form.Label>آدرس لینک</Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="مثلاً /contact یا https://..."
-            value={form.url}
-            name="url"
-            onChange={handleChange}
-            isInvalid={!!errors.url}
-            disabled={submitLoading}
-          />
-          <Form.Control.Feedback type="invalid">{errors.url}</Form.Control.Feedback>
+          <div className="d-flex justify-content-center gap-1">
+            <Form.Control
+              type="text"
+              placeholder="مثلاً /contact یا https://..."
+              value={form.url}
+              name="url"
+              onChange={handleChange}
+              isInvalid={!!errors.url}
+              disabled={submitLoading}
+              dir="ltr"
+            />
+            {form.urlManuallyEdited && (
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={handleResetUrl}
+                disabled={submitLoading}
+              >
+                بازگرداندن به URL خودکار
+              </Button>
+            )}
+          </div>
+          <Form.Control.Feedback type="invalid">
+            {errors.url}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -215,7 +273,9 @@ const handleSubmit = async (e) => {
             <option value="external">خارجی</option>
             <option value="page">صفحه داینامیک</option>
           </Form.Select>
-          <Form.Control.Feedback type="invalid">{errors.type}</Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">
+            {errors.type}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -229,7 +289,9 @@ const handleSubmit = async (e) => {
             isInvalid={!!errors.order}
             disabled={submitLoading}
           />
-          <Form.Control.Feedback type="invalid">{errors.order}</Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">
+            {errors.order}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -246,7 +308,9 @@ const handleSubmit = async (e) => {
             />
             {IconComponent && <IconComponent size={24} color="#007bff" />}
           </div>
-          <Form.Control.Feedback type="invalid">{errors.icon}</Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">
+            {errors.icon}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -280,7 +344,9 @@ const handleSubmit = async (e) => {
               ))
             )}
           </Form.Select>
-          <Form.Control.Feedback type="invalid">{errors.parent}</Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">
+            {errors.parent}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <button
