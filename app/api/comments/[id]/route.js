@@ -6,7 +6,7 @@ export async function GET(req, { params }) {
   const { id } = await params;
 
   try {
-    const comment = await Comment.findById(params.id);
+    const comment = await Comment.findById(id);
     if (!comment) return new Response("نظر یافت نشد", { status: 404 });
     return Response.json(comment);
   } catch (error) {
@@ -17,6 +17,8 @@ export async function GET(req, { params }) {
 
 export async function PATCH(req, { params }) {
   await connectToDatabase();
+  const { id } = await params;
+
   try {
     const { action, replyText, ...rest } = await req.json();
 
@@ -27,7 +29,7 @@ export async function PATCH(req, { params }) {
       update.reply = { text: replyText.trim(), date: new Date() };
     else update = { ...rest };
 
-    const updatedComment = await Comment.findByIdAndUpdate(params.id, update, {
+    const updatedComment = await Comment.findByIdAndUpdate(id, update, {
       new: true,
     });
     if (!updatedComment) return new Response("نظر یافت نشد", { status: 404 });
@@ -40,8 +42,9 @@ export async function PATCH(req, { params }) {
 
 export async function DELETE(req, { params }) {
   await connectToDatabase();
+  const { id } = await params;
   try {
-    const deletedComment = await Comment.findByIdAndDelete(params.id);
+    const deletedComment = await Comment.findByIdAndDelete(id);
     if (!deletedComment) return new Response("نظر یافت نشد", { status: 404 });
     return new Response("نظر با موفقیت حذف شد", { status: 200 });
   } catch (error) {

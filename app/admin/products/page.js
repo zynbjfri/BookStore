@@ -12,14 +12,16 @@ import { FaDownload } from "react-icons/fa";
 import GeneralError from "@/app/components/ui/GeneralError";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // دریافت لیست محصولات
   useEffect(() => {
@@ -41,6 +43,12 @@ const Products = () => {
 
     fetchProducts();
   }, []);
+
+  // محاسبه ردیف‌های فعلی جدول
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentProducts = products.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(products.length / itemsPerPage);
 
   // باز کردن مدال حذف
   const openDeleteModal = (product) => {
@@ -90,113 +98,121 @@ const Products = () => {
       ) : products.length === 0 ? (
         <p className="text-center">هیچ محصولی یافت نشد.</p>
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead className="custom-header">
-            <tr className="text-center">
-              <th>#</th>
-              <th>تصویر</th>
-              <th>نام</th>
-              <th>نویسنده</th>
-              <th>فایل</th>
-              <th>نوع فایل</th>
-              <th>قیمت</th>
-              <th>قیمت تخفیفی</th>
-              <th>وضعیت فروش</th>
-              <th>وضعیت</th>
-              <th>توضیحات</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((product, index) => (
-              <tr key={product._id} className="text-center">
-                <td>{index + 1}</td>
-                <td>
-                  <img
-                    src={
-                      product.imageUrl
-                        ? `${product.imageUrl}?t=${Date.now()}`
-                        : "/placeholder-image.png"
-                    }
-                    alt={product.name}
-                    width="50"
-                    height="50"
-                    style={{ objectFit: "cover" }}
-                  />
-                </td>
-                <td>{product.name}</td>
-                <td>{product.author || "نامشخص"}</td>
-                <td>
-                  {product.fileUrl ? (
-                    <a
-                      href={product.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FaDownload />
-                    </a>
-                  ) : (
-                    "-"
-                  )}
-                </td>
-                <td>{product.fileType?.toUpperCase() || "-"}</td>
-                <td>
-                  {product.price === 0
-                    ? "رایگان"
-                    : `${product.price?.toLocaleString("fa-IR")} تومان`}
-                </td>
-
-                <td>
-                  {product.discountedPrice
-                    ? `${product.discountedPrice.toLocaleString("fa-IR")} تومان`
-                    : "-"}
-                </td>
-
-                <td>
-                  {product.saleStatus ? (
-                    <div className="status-active">آماده فروش</div>
-                  ) : (
-                    <div className="status-inactive">غیر قابل فروش</div>
-                  )}
-                </td>
-                <td>
-                  {product.isActive ? (
-                    <div className="status-active">فعال</div>
-                  ) : (
-                    <div className="status-inactive">غیرفعال</div>
-                  )}
-                </td>
-                <td>{product.description?.substring(0, 30) || "-"}...</td>
-                <td>
-                  <div className="action-buttons">
-                    <Link href={`/admin/products/${product._id}/files`}>
-                      <button className="btn-custom-file">
-                        <AiOutlinePaperClip />
-                      </button>
-                    </Link>
-                    <Link href={`/admin/products/edit/${product._id}`}>
-                      <button className="btn-custom-edit">
-                        <AiOutlineEdit />
-                      </button>
-                    </Link>
-                    <button
-                      onClick={() => openDeleteModal(product)}
-                      className="btn-custom-delete"
-                    >
-                      <AiOutlineDelete />
-                    </button>
-                  </div>
-                </td>
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>#</th>
+                <th>تصویر</th>
+                <th>نام</th>
+                <th>نویسنده</th>
+                <th>فایل</th>
+                <th>نوع فایل</th>
+                <th>قیمت</th>
+                <th>قیمت تخفیفی</th>
+                <th>وضعیت فروش</th>
+                <th>وضعیت</th>
+                <th>توضیحات</th>
+                <th>عملیات</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {currentProducts.map((product, index) => (
+                <tr key={product._id} className="text-center">
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>
+                    <img
+                      src={
+                        product.imageUrl
+                          ? `${product.imageUrl}?t=${Date.now()}`
+                          : "/placeholder-image.png"
+                      }
+                      alt={product.name}
+                      width="50"
+                      height="50"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </td>
+                  <td>{product.name}</td>
+                  <td>{product.author || "نامشخص"}</td>
+                  <td>
+                    {product.fileUrl ? (
+                      <a
+                        href={product.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <FaDownload />
+                      </a>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td>{product.fileType?.toUpperCase() || "-"}</td>
+                  <td>
+                    {product.price === 0
+                      ? "رایگان"
+                      : `${product.price?.toLocaleString("fa-IR")} تومان`}
+                  </td>
+                  <td>
+                    {product.discountedPrice
+                      ? `${product.discountedPrice.toLocaleString(
+                          "fa-IR"
+                        )} تومان`
+                      : "-"}
+                  </td>
+                  <td>
+                    {product.saleStatus ? (
+                      <div className="status-active">آماده فروش</div>
+                    ) : (
+                      <div className="status-inactive">غیر قابل فروش</div>
+                    )}
+                  </td>
+                  <td>
+                    {product.isActive ? (
+                      <div className="status-active">فعال</div>
+                    ) : (
+                      <div className="status-inactive">غیرفعال</div>
+                    )}
+                  </td>
+                  <td>{product.description?.substring(0, 30) || "-"}...</td>
+                  <td>
+                    <div className="action-buttons">
+                      <Link href={`/admin/products/${product._id}/files`}>
+                        <button className="btn-custom-file">
+                          <AiOutlinePaperClip />
+                        </button>
+                      </Link>
+                      <Link href={`/admin/products/edit/${product._id}`}>
+                        <button className="btn-custom-edit">
+                          <AiOutlineEdit />
+                        </button>
+                      </Link>
+                      <button
+                        onClick={() => openDeleteModal(product)}
+                        className="btn-custom-delete"
+                      >
+                        <AiOutlineDelete />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
       <ConfirmDeleteModal

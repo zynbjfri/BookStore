@@ -5,6 +5,7 @@ import { AiOutlineDelete } from "react-icons/ai";
 import GeneralError from "@/app/components/ui/GeneralError";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
+import TablePagination from "@/app/components/ui/TablePagination"; // کامپوننت صفحه‌بندی
 
 // فرمت تاریخ به شمسی
 const formatPersianDate = (date) =>
@@ -27,6 +28,10 @@ const Users = () => {
   // حذف
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
+
+  // صفحه‌بندی
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // دریافت کاربران
   useEffect(() => {
@@ -107,6 +112,12 @@ const Users = () => {
     setShowDetailsModal(false);
   };
 
+  // صفحه‌بندی
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentUsers = users.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(users.length / itemsPerPage);
+
   return (
     <>
       <div className="admin-header">
@@ -127,65 +138,74 @@ const Users = () => {
       {loading ? (
         <GeneralLoading />
       ) : (
-        <Table striped bordered hover responsive className="align-middle custom-table">
-          <thead>
-            <tr>
-              <th>شناسه</th>
-              <th>نام</th>
-              <th>نام کاربری</th>
-              <th>موبایل</th>
-              <th>ایمیل</th>
-              <th>تاریخ ثبت‌نام</th>
-              <th>نقش</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user, index) => (
-              <tr key={user._id}>
-                <td>{index + 1}</td>
-                <td>{`${user.firstname} ${user.lastname}`}</td>
-                <td>{user.username}</td>
-                <td>{user.phoneNumber}</td>
-                <td>{user.email}</td>
-                <td>{formatPersianDate(user.createdAt)}</td>
-                <td>
-                  <div
-                    className={`rounded w-75 mx-auto text-center fw-bold ${
-                      user.role === "admin" ? "text-purple" : "text-dark"
-                    }`}
-                  >
-                    {user.role === "admin" ? "ادمین" : "کاربر عادی"}
-                  </div>
-                </td>
-                <td>
-                  <div className="btn-group-inline">
-                    <button
-                      className="btn-custom-file"
-                      onClick={() => handleShowDetails(user)}
-                    >
-                      جزئیات
-                    </button>
-                    <button
-                      className="btn-custom-edit"
-                      onClick={() => handleToggleRole(user._id)}
-                    >
-                      {user.role === "admin"
-                        ? "تبدیل به کاربر"
-                        : "تبدیل به ادمین"}
-                    </button>
-                    <button
-                      className="btn-custom-delete"
-                      onClick={() => confirmDelete(user)}
-                    >
-                      <AiOutlineDelete /> حذف
-                    </button>
-                  </div>
-                </td>
+        <>
+          <Table striped bordered hover responsive className="align-middle custom-table">
+            <thead>
+              <tr>
+                <th>شناسه</th>
+                <th>نام</th>
+                <th>نام کاربری</th>
+                <th>موبایل</th>
+                <th>ایمیل</th>
+                <th>تاریخ ثبت‌نام</th>
+                <th>نقش</th>
+                <th>عملیات</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {currentUsers.map((user, index) => (
+                <tr key={user._id}>
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>{`${user.firstname} ${user.lastname}`}</td>
+                  <td>{user.username}</td>
+                  <td>{user.phoneNumber}</td>
+                  <td>{user.email}</td>
+                  <td>{formatPersianDate(user.createdAt)}</td>
+                  <td>
+                    <div
+                      className={`rounded w-75 mx-auto text-center fw-bold ${
+                        user.role === "admin" ? "text-purple" : "text-dark"
+                      }`}
+                    >
+                      {user.role === "admin" ? "ادمین" : "کاربر عادی"}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="btn-group-inline">
+                      <button
+                        className="btn-custom-file"
+                        onClick={() => handleShowDetails(user)}
+                      >
+                        جزئیات
+                      </button>
+                      <button
+                        className="btn-custom-edit"
+                        onClick={() => handleToggleRole(user._id)}
+                      >
+                        {user.role === "admin"
+                          ? "تبدیل به کاربر"
+                          : "تبدیل به ادمین"}
+                      </button>
+                      <button
+                        className="btn-custom-delete"
+                        onClick={() => confirmDelete(user)}
+                      >
+                        <AiOutlineDelete /> حذف
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
       {/* مدال نمایش جزئیات */}
@@ -240,7 +260,7 @@ const Users = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* مدال تایید حذف عمومی */}
+      {/* مدال تایید حذف */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}

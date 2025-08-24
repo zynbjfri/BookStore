@@ -1,11 +1,12 @@
 "use client";
+import React, { useEffect, useState } from "react";
+import { Table } from "react-bootstrap";
+import Link from "next/link";
+import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 import GeneralError from "@/app/components/ui/GeneralError";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
-import Link from "next/link";
-import React, { useEffect, useState } from "react";
-import { Table } from "react-bootstrap";
-import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const Tags = () => {
   const [tags, setTags] = useState([]);
@@ -13,11 +14,15 @@ const Tags = () => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState("");
 
-  // وضعیت مدال حذف
+  // Modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [tagToDelete, setTagToDelete] = useState(null);
 
-  // دریافت لیست برچسب‌ها
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Fetch tags
   const fetchTags = async () => {
     try {
       const res = await fetch("/api/tags");
@@ -36,13 +41,13 @@ const Tags = () => {
     fetchTags();
   }, []);
 
-  // باز کردن مدال حذف
+  // Open delete modal
   const confirmDelete = (tag) => {
     setTagToDelete(tag);
     setShowDeleteModal(true);
   };
 
-  // حذف برچسب
+  // Delete tag
   const handleDelete = async () => {
     if (!tagToDelete) return;
     try {
@@ -58,7 +63,7 @@ const Tags = () => {
     }
   };
 
-  // پاک‌کردن پیام موفقیت بعد از 3 ثانیه
+  // Clear success message after 3 seconds
   useEffect(() => {
     if (success) {
       const timer = setTimeout(() => setSuccess(""), 3000);
@@ -66,10 +71,16 @@ const Tags = () => {
     }
   }, [success]);
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentTags = tags.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(tags.length / itemsPerPage);
+
   return (
     <>
       <div className="admin-header">
-        <h4 className="my-4">مدیریت برچسب‌ها</h4>
+        <h4 >مدیریت برچسب‌ها</h4>
         <Link href="tags/add" className="btn-custom-add">
           <AiOutlinePlus />
           افزودن
@@ -84,56 +95,65 @@ const Tags = () => {
       {loading ? (
         <GeneralLoading />
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead className="custom-header">
-            <tr className="text-center">
-              <th>شناسه</th>
-              <th>نام</th>
-              <th>وضعیت</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tags.map((tag, index) => (
-              <tr key={tag._id} className="text-center">
-                <td>{index + 1}</td>
-                <td>{tag.name}</td>
-                <td>
-                  {tag.isActive ? (
-                    <div className="status-active">فعال</div>
-                  ) : (
-                    <div className="status-inactive">غیرفعال</div>
-                  )}
-                </td>
-                <td>
-                  <div className="btn-group-inline">
-                    <Link
-                      href={`/admin/tags/edit/${tag._id}`}
-                      className="btn-custom-edit"
-                    >
-                      <AiOutlineEdit /> ویرایش
-                    </Link>
-                    <button
-                      onClick={() => confirmDelete(tag)}
-                      className="btn-custom-delete"
-                    >
-                      <AiOutlineDelete /> حذف
-                    </button>
-                  </div>
-                </td>
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>شناسه</th>
+                <th>نام</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {currentTags.map((tag, index) => (
+                <tr key={tag._id} className="text-center">
+                  <td>{indexOfFirstItem + index + 1}</td>
+                  <td>{tag.name}</td>
+                  <td>
+                    {tag.isActive ? (
+                      <div className="status-active">فعال</div>
+                    ) : (
+                      <div className="status-inactive">غیرفعال</div>
+                    )}
+                  </td>
+                  <td>
+                    <div className="btn-group-inline">
+                      <Link
+                        href={`/admin/tags/edit/${tag._id}`}
+                        className="btn-custom-edit"
+                      >
+                        <AiOutlineEdit /> ویرایش
+                      </Link>
+                      <button
+                        onClick={() => confirmDelete(tag)}
+                        className="btn-custom-delete"
+                      >
+                        <AiOutlineDelete /> حذف
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
-      {/* مدال تأیید حذف */}
+      {/* Confirm Delete Modal */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
