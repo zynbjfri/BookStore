@@ -146,7 +146,7 @@ const Menus = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       dir="ltr"
-                    >
+className="text-decoration-none"                    >
                       {menu.url}
                     </a>
                   </td>
@@ -197,7 +197,6 @@ const Menus = () => {
         </Table>
       )}
 
-      {/* استفاده از کامپوننت ConfirmDeleteModal */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={handleCloseModal}

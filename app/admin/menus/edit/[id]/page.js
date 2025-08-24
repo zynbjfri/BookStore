@@ -31,6 +31,7 @@ const UpdateMenu = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [slugPreview, setSlugPreview] = useState("");
+  const [previousParent, setPreviousParent] = useState(null);
 
   const [errors, setErrors] = useState({});
 
@@ -46,33 +47,38 @@ const UpdateMenu = () => {
         const menuData = await menuRes.json();
         const parentData = await parentRes.json();
 
+        // تابع بازگشتی برای یافتن تمام فرزندان (مستقیم و غیرمستقیم)
+        const getAllChildren = async (menuId, menus) => {
+          const children = new Set();
+          const stack = [menuId];
+          while (stack.length > 0) {
+            const currentId = stack.pop();
+            const childMenus = menus.filter((m) => String(m.parent?._id) === String(currentId));
+            for (const child of childMenus) {
+              children.add(child._id);
+              stack.push(child._id);
+            }
+          }
+          return children;
+        };
+
+        // فیلتر کردن منوهای فرزند
+        const childrenIds = await getAllChildren(id, parentData);
+        const filteredParentOptions = parentData
+          .filter((m) => m._id !== id && !childrenIds.has(m._id))
+          .sort((a, b) => a.order - b.order);
+
         setForm({
           ...initialFormState,
           ...menuData,
           parent: menuData.parent?._id ?? "",
           urlManuallyEdited: menuData.url !== `/${menuData.slug}`,
+          url: menuData.url, // استفاده مستقیم از url منو
         });
         setMenuTitle(menuData.title);
-        setParentMenuOptions(
-          parentData
-            .filter((m) => m._id !== id)
-            .sort((a, b) => a.order - b.order)
-        );
-        let previewUrl = menuData.url;
-        if (menuData.parent?._id) {
-          const parentMenu = parentData.find(
-            (m) => m._id === menuData.parent._id
-          );
-          if (parentMenu) {
-            const logicalParentUrl = reverseUrlSegmentsIfPersian(
-              parentMenu.url
-            );
-            previewUrl = joinUrl(logicalParentUrl, menuData.slug);
-          }
-        }
-        setSlugPreview(
-          reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
-        );
+        setPreviousParent(menuData.parent?._id ?? null);
+        setParentMenuOptions(filteredParentOptions);
+        setSlugPreview(reverseUrlSegmentsIfPersian(menuData.url).replace(/^\//, ""));
       } catch (err) {
         console.error(err);
         setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
@@ -87,21 +93,27 @@ const UpdateMenu = () => {
   useEffect(() => {
     if (
       (form.type === "internal" || form.type === "page") &&
+      form.url !== "/" &&
+      form.title !== "" &&
       !form.urlManuallyEdited
     ) {
-      if (form.url === "/" || form.title === "") return;
-      const newSlug = slugify(form.title);
-      let previewUrl = `/${newSlug}`;
+      const parentChanged = previousParent !== form.parent;
+      const childSegment = slugify(form.title);
+      let previewUrl = `/${childSegment}`;
       if (form.parent) {
         const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
         if (parentMenu) {
           const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
-          previewUrl = joinUrl(logicalParentUrl, newSlug);
+          previewUrl = joinUrl(logicalParentUrl, childSegment);
         }
       }
-      setForm((prev) => ({ ...prev, url: `/${newSlug}` }));
+      setForm((prev) => ({ ...prev, url: previewUrl }));
       setSlugPreview(
         reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
+      );
+    } else {
+      setSlugPreview(
+        reverseUrlSegmentsIfPersian(form.url).replace(/^\//, "")
       );
     }
   }, [
@@ -109,6 +121,7 @@ const UpdateMenu = () => {
     form.type,
     form.urlManuallyEdited,
     form.parent,
+    previousParent,
     parentMenuOptions,
   ]);
 
@@ -143,32 +156,64 @@ const UpdateMenu = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]:
-        name === "parent" && value === ""
-          ? null
-          : type === "checkbox"
-          ? checked
-          : value,
-      ...(name === "url" ? { urlManuallyEdited: true } : {}),
-    }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (name === "title") {
-      const newSlug = slugify(value);
-      let previewUrl = `/${newSlug}`;
-      if (form.parent) {
-        const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
-        if (parentMenu) {
-          const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
-          previewUrl = joinUrl(logicalParentUrl, newSlug);
+    setForm((prev) => {
+      const newForm = {
+        ...prev,
+        [name]:
+          name === "parent" && value === ""
+            ? null
+            : type === "checkbox"
+            ? checked
+            : value,
+        ...(name === "url" ? { urlManuallyEdited: true } : {}),
+      };
+      if (name === "parent" || name === "title") {
+        if (!newForm.urlManuallyEdited) {
+          const parentChanged = previousParent !== newForm.parent;
+          const childSegment = slugify(newForm.title);
+          let previewUrl = `/${childSegment}`;
+          if (newForm.parent) {
+            const parentMenu = parentMenuOptions.find((m) => m._id === newForm.parent);
+            if (parentMenu) {
+              const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+              previewUrl = joinUrl(logicalParentUrl, childSegment);
+            }
+          }
+          setSlugPreview(
+            reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
+          );
+          if (name === "parent") setPreviousParent(newForm.parent);
+          return { ...newForm, url: previewUrl };
+        } else {
+          setSlugPreview(
+            reverseUrlSegmentsIfPersian(newForm.url).replace(/^\//, "")
+          );
+          if (name === "parent") setPreviousParent(newForm.parent);
+          return newForm;
         }
       }
       setSlugPreview(
-        reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, "")
+        reverseUrlSegmentsIfPersian(newForm.url).replace(/^\//, "")
       );
-    }
+      return newForm;
+    });
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
+
+  const handleResetUrl = () => {
+    const newSlug = slugify(form.title);
+    let previewUrl = `/${newSlug}`;
+    if (form.parent) {
+      const parentMenu = parentMenuOptions.find((m) => m._id === form.parent);
+      if (parentMenu) {
+        const logicalParentUrl = reverseUrlSegmentsIfPersian(parentMenu.url);
+        previewUrl = joinUrl(logicalParentUrl, newSlug);
+      }
+    }
+    setForm((prev) => ({ ...prev, url: previewUrl, urlManuallyEdited: false }));
+    setSlugPreview(reverseUrlSegmentsIfPersian(previewUrl).replace(/^\//, ""));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateForm();
@@ -187,29 +232,40 @@ const UpdateMenu = () => {
           title: form.title,
           type: form.type,
           order: Number(form.order),
-          parent:
-            form.url === "/" ? null : form.parent === "" ? null : form.parent,
+          parent: form.url === "/" ? null : form.parent === "" ? null : form.parent,
           isActive: form.isActive,
           icon: form.icon,
           url: form.url,
           slug: slugify(form.title),
+          urlManuallyEdited: form.urlManuallyEdited,
         }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "خطای ویرایش منو");
+        let errorMsg = data.message || "خطای ویرایش منو";
+        if (errorMsg === "شناسه نامعتبر است") {
+          errorMsg = "شناسه منو معتبر نیست.";
+        } else if (errorMsg === "شناسه والد نامعتبر است") {
+          errorMsg = "منوی والد انتخاب‌شده معتبر نیست.";
+        } else if (errorMsg === "منوی والد پیدا نشد") {
+          errorMsg = "منوی والد انتخاب‌شده وجود ندارد.";
+        } else if (errorMsg === "انتخاب این والد باعث ایجاد حلقه می‌شود") {
+          errorMsg = "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود.";
+        }
+        throw new Error(errorMsg);
       }
 
       setSuccessMessage("منو با موفقیت ویرایش شد.");
       setTimeout(() => router.push("/admin/menus"), 1500);
     } catch (err) {
       console.error(err);
-      setErrorMessage(err.message);
+      setErrorMessage(err.message || "خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.");
     } finally {
       setSubmitLoading(false);
     }
   };
+
   if (fetchLoading)
     return (
       <div className="text-center py-5">
@@ -260,14 +316,26 @@ const UpdateMenu = () => {
 
         <Form.Group className="mb-3">
           <Form.Label>لینک</Form.Label>
-          <Form.Control
-            type="text"
-            name="url"
-            value={form.url}
-            onChange={handleChange}
-            isInvalid={!!errors.url}
-            disabled={submitLoading}
-          />
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Form.Control
+              type="text"
+              name="url"
+              value={form.url}
+              onChange={handleChange}
+              isInvalid={!!errors.url}
+              disabled={submitLoading}
+            />
+            {form.urlManuallyEdited && (
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={handleResetUrl}
+                disabled={submitLoading}
+              >
+                بازگرداندن به URL خودکار
+              </Button>
+            )}
+          </div>
           <Form.Control.Feedback type="invalid">
             {errors.url}
           </Form.Control.Feedback>
@@ -318,7 +386,6 @@ const UpdateMenu = () => {
             />
             {IconComponent && <IconComponent size={24} color="#007bff" />}
           </div>
-
           <Form.Control.Feedback type="invalid">
             {errors.icon}
           </Form.Control.Feedback>

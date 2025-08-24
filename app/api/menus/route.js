@@ -1,9 +1,23 @@
-// api/menus/index.js (GET, POST)
-
 import connectToDatabase from "@/app/lib/db";
 import Menu from "@/models/Menu";
+import mongoose from "mongoose";
 import { slugify } from "@/app/utils/slugify";
 import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
+
+async function checkForParentLoop(menuId, parentId) {
+  if (!parentId) return false;
+  const visited = new Set();
+  let currentId = parentId;
+
+  while (currentId) {
+    if (currentId === menuId) return true;
+    if (visited.has(currentId)) break;
+    visited.add(currentId);
+    const menu = await Menu.findById(currentId).select('parent').lean();
+    currentId = menu && menu.parent ? String(menu.parent) : null;
+  }
+  return false;
+}
 
 export async function GET(request) {
   await connectToDatabase();
@@ -27,6 +41,20 @@ export async function POST(req) {
 
     let finalUrl = url?.trim() || '';
     let parentId = parent === '' || parent === undefined ? null : parent;
+
+    if (parentId) {
+      if (!mongoose.Types.ObjectId.isValid(parentId)) {
+        return new Response(JSON.stringify({ message: "منوی والد انتخاب‌شده معتبر نیست." }), { status: 400 });
+      }
+      const parentExists = await Menu.findById(parentId);
+      if (!parentExists) {
+        return new Response(JSON.stringify({ message: "منوی والد انتخاب‌شده وجود ندارد." }), { status: 404 });
+      }
+      const hasLoop = await checkForParentLoop(null, parentId);
+      if (hasLoop) {
+        return new Response(JSON.stringify({ message: "نمی‌توانید این منو را به‌عنوان والد انتخاب کنید، زیرا باعث ایجاد حلقه می‌شود." }), { status: 400 });
+      }
+    }
 
     if (finalUrl === '/' && (type === 'internal' || type === 'page')) {
       finalUrl = '/';
