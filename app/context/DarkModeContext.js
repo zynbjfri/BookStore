@@ -7,20 +7,29 @@ export const DarkModeProvider = ({ children }) => {
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("darkMode") === "true";
-    setDarkMode(saved);
-
-    document.body.classList.toggle("dark-mode", saved);
+    const savedMode = localStorage.getItem("darkMode");
+    const savedDate = localStorage.getItem("manualChangeDate");
+    const today = new Date().toISOString().split("T")[0]; 
+    let mode;
+    if (savedMode !== null && savedDate === today) {
+      mode = savedMode === "true";
+    } else {
+      const hour = new Date().getHours();
+      mode = hour >= 19 || hour < 6;
+    }
+    setDarkMode(mode);
+    document.body.classList.toggle("dark-mode", mode);
     document.querySelectorAll(".admin-container").forEach((el) =>
-      el.classList.toggle("dark-mode", saved)
+      el.classList.toggle("dark-mode", mode)
     );
   }, []);
 
   const toggleDarkMode = () => {
     setDarkMode((prev) => {
       const newMode = !prev;
+      const today = new Date().toISOString().split("T")[0];
       localStorage.setItem("darkMode", newMode);
-
+      localStorage.setItem("manualChangeDate", today); 
       document.body.classList.toggle("dark-mode", newMode);
       document.querySelectorAll(".admin-container").forEach((el) =>
         el.classList.toggle("dark-mode", newMode)
