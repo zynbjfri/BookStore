@@ -10,6 +10,7 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [normalUsers, setNormalUsers] = useState([]);
   const [books, setBooks] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [audiobooks, setAudiobooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -44,6 +45,11 @@ const AdminDashboard = () => {
         setAudiobooks(
           productsData.filter((p) => ["mp3", "wav"].includes(p.fileType))
         );
+
+        const paymentsRes = await fetch("/api/payments");
+        if (!paymentsRes.ok) throw new Error("خطا در دریافت سفارش‌ها");
+        const paymentsData = await paymentsRes.json();
+        setPayments(paymentsData.data.payments);
       } catch (err) {
         console.error(err);
         setError(err);
@@ -85,6 +91,7 @@ const AdminDashboard = () => {
           <ChartSection
             monthlyUserCounts={monthlyUserCounts}
             monthlyBookCounts={monthlyBookCounts}
+            payments={payments}
           />
         </>
       )}
