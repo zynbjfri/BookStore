@@ -259,7 +259,6 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
-
 }
 
 /* =========================================================
@@ -391,7 +390,8 @@
     min-width: 24px;
     height: 24px;
   }
-  .loading-text {
+  .loading-text,
+  .pagination-page {
     display: none !important;
   }
 }
@@ -481,7 +481,8 @@
   .books-grid {
     grid-template-columns: repeat(1, 1fr);
   }
-  .loading-text {
+  .loading-text,
+  .pagination-page {
     display: none !important;
   }
 }
