@@ -15,11 +15,13 @@ const ProductCard = ({ product }) => {
   const [hasPurchased, setHasPurchased] = useState(false);
 
   // چک کردن سبد خرید
-  useEffect(() => {
-    if (cart) {
-      setIsInCart(cart.items.some((item) => item.product?._id === product._id));
-    }
-  }, [cart, product._id]);
+useEffect(() => {
+  if (cart && Array.isArray(cart.items)) {
+    setIsInCart(cart.items.some((item) => item.product?._id === product?._id));
+  } else {
+    setIsInCart(false);
+  }
+}, [cart, product?._id]);
 
   // چک کردن خرید قبلی
   useEffect(() => {

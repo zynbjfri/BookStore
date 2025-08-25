@@ -13,8 +13,8 @@ export function CartProvider({ children }) {
   const { data: session, status } = useSession();
 
   useEffect(() => {
+    if (status === "loading") return; 
     async function fetchCart() {
-      // اگر کاربر ادمین است، سبد خرید را خالی نگه می‌داریم
       if (status === "authenticated" && session?.user?.role === "admin") {
         console.log("Admin user, skipping cart fetch");
         setCart({ items: [], discountPrice: 0 });
@@ -33,7 +33,10 @@ export function CartProvider({ children }) {
         }
 
         const data = await res.json();
-        setCart(data && data.items ? data : { items: [], discountPrice: 0 });
+        setCart({
+          items: Array.isArray(data.items) ? data.items : [],
+          discountPrice: data.discountPrice || 0,
+        });
       } catch (error) {
         setError("خطایی در دریافت سبد خرید رخ داده است");
         setCart({ items: [], discountPrice: 0 });
@@ -104,7 +107,6 @@ export function CartProvider({ children }) {
       setUpdatingItem(product.id);
       setError(null);
 
-      // به‌روزرسانی خوش‌بینانه
       const newItem = {
         product: {
           _id: product.id,
@@ -116,13 +118,15 @@ export function CartProvider({ children }) {
       };
 
       setCart((prev) => {
-        const exists = prev.items.find((i) => i.product?._id === product.id);
+        // مطمئن شو که prev.items یه آرایه‌ست، اگه نه، از آرایه خالی استفاده کن
+        const items = Array.isArray(prev.items) ? prev.items : [];
+        const exists = items.find((i) => i.product?._id === product.id);
         if (exists) {
           return prev;
         }
         return {
           ...prev,
-          items: [...prev.items, newItem],
+          items: [...items, newItem],
         };
       });
 
@@ -146,14 +150,15 @@ export function CartProvider({ children }) {
       setError(error.message || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
       setCart((prev) => ({
         ...prev,
-        items: prev.items.filter((item) => item.product?._id !== product.id),
+        items: (Array.isArray(prev.items) ? prev.items : []).filter(
+          (item) => item.product?._id !== product.id
+        ),
       }));
     } finally {
       setUpdatingItem(null);
       isUpdating.current = false;
     }
   }
-
   async function removeFromCart(productId) {
     if (isUpdating.current) return;
     isUpdating.current = true;
