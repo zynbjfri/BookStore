@@ -69,7 +69,7 @@ const UpdateCategory = () => {
     }
   };
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 className="my-4">ویرایش دسته بندی :{name}</h4>
       </div>
@@ -98,7 +98,7 @@ const UpdateCategory = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

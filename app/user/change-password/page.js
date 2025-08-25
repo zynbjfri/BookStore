@@ -46,8 +46,8 @@ const ChangePassword = () => {
     if (!form.confirmPassword || form.newPassword !== form.confirmPassword) {
       newErrors.confirmPassword = "رمز عبور و تکرار آن یکسان نیستند.";
     }
-    if (form.currentPassword === form.newPassword ) {
-      newErrors.newPassword = "رمز جدید نباید با رمز قبلی یکسان باشد." ;
+    if (form.currentPassword === form.newPassword) {
+      newErrors.newPassword = "رمز جدید نباید با رمز قبلی یکسان باشد.";
     }
     return newErrors;
   };
@@ -93,11 +93,11 @@ const ChangePassword = () => {
   };
 
   return (
-    <>
+    <section className="user-section">
+      {" "}
       <h4 className="my-4">تغییر رمز عبور : </h4>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
-
       <Form onSubmit={handleChangePassword}>
         <Col sm={6} lg={4}>
           <Form.Group className="mt-3">
@@ -159,7 +159,7 @@ const ChangePassword = () => {
           )}{" "}
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

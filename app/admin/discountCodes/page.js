@@ -90,7 +90,7 @@ const DiscountCodes = () => {
   const totalPages = Math.ceil(discounts.length / itemsPerPage);
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4>مدیریت کدهای تخفیف</h4>
         <Link href="discountCodes/add" className="btn-custom-add ">
@@ -269,7 +269,7 @@ const DiscountCodes = () => {
         title="تأیید حذف کد تخفیف"
         message="آیا از حذف این کد تخفیف مطمئن هستید؟"
       />
-    </>
+    </section>
   );
 };
 

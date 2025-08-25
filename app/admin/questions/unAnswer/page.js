@@ -98,7 +98,7 @@ const UnansweredQuestions = () => {
   const totalPages = Math.ceil(faqs.length / itemsPerPage);
 
   return (
-    <Container fluid className="max-w-6xl mx-auto p-4 space-y-6">
+    <section className='admin-section'>
       <Row>
         <main className="p-4">
           <h6 className="font-bold mb-4 text-right">
@@ -187,7 +187,7 @@ const UnansweredQuestions = () => {
             : undefined
         }
       />
-    </Container>
+    </section>
   );
 };
 

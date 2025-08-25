@@ -33,11 +33,7 @@ const EditSettings = () => {
     logo: "",
     siteTitle: "",
     contactInfo: { phone: "", email: "", address: "" },
-    social: {
-      instagram: "",
-      telegram: "",
-      whatsapp: "",
-    },
+    social: { instagram: "", telegram: "", whatsapp: "" },
     paymentMethods: { gateway: true, wallet: false, bank: false },
     about: "",
     rules: "",
@@ -62,18 +58,13 @@ const EditSettings = () => {
       .then((data) => {
         setSetting({
           ...data,
-          contactInfo: data.contactInfo || {
-            phone: "",
-            email: "",
-            address: "",
-          },
+          contactInfo: data.contactInfo || { phone: "", email: "", address: "" },
           social: {
             instagram: data.social?.instagram || "",
             telegram: data.social?.telegram || "",
             whatsapp: data.social?.whatsapp || "",
           },
         });
-
         if (data.logo) setLogoPreview(data.logo);
         setLoading(false);
       })
@@ -85,19 +76,13 @@ const EditSettings = () => {
 
   const validate = () => {
     const newErrors = {};
-    if (!setting.siteTitle.trim())
-      newErrors.siteTitle = "عنوان سایت الزامی است.";
+    if (!setting.siteTitle.trim()) newErrors.siteTitle = "عنوان سایت الزامی است.";
     if (!setting.contactInfo.email.trim()) {
       newErrors.email = "ایمیل پشتیبانی الزامی است.";
-    } else if (
-      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(
-        setting.contactInfo.email
-      )
-    ) {
+    } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(setting.contactInfo.email)) {
       newErrors.email = "فرمت ایمیل نامعتبر است.";
     }
-    if (!setting.contactInfo.phone.trim())
-      newErrors.phone = "شماره تماس الزامی است.";
+    if (!setting.contactInfo.phone.trim()) newErrors.phone = "شماره تماس الزامی است.";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -107,27 +92,15 @@ const EditSettings = () => {
   };
 
   const handleContactChange = (field, value) => {
-    setSetting((prev) => ({
-      ...prev,
-      contactInfo: { ...prev.contactInfo, [field]: value },
-    }));
+    setSetting((prev) => ({ ...prev, contactInfo: { ...prev.contactInfo, [field]: value } }));
   };
 
   const handleSocialChange = (platform, value) => {
-    setSetting((prev) => ({
-      ...prev,
-      social: { ...prev.social, [platform]: value },
-    }));
+    setSetting((prev) => ({ ...prev, social: { ...prev.social, [platform]: value } }));
   };
 
   const handlePaymentChange = (method) => {
-    setSetting((prev) => ({
-      ...prev,
-      paymentMethods: {
-        ...prev.paymentMethods,
-        [method]: !prev.paymentMethods[method],
-      },
-    }));
+    setSetting((prev) => ({ ...prev, paymentMethods: { ...prev.paymentMethods, [method]: !prev.paymentMethods[method] } }));
   };
 
   const handleFileChange = (e) => {
@@ -138,24 +111,17 @@ const EditSettings = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     if (!validate()) return;
 
     const formData = new FormData();
-
     if (logoFile) formData.append("logo", logoFile);
-
-    const dataToSend = prepareSettingForSend(setting);
-    formData.append("data", JSON.stringify(dataToSend));
+    formData.append("data", JSON.stringify(prepareSettingForSend(setting)));
 
     try {
-      const res = await fetch("/api/settings", {
-        method: "PUT",
-        body: formData,
-      });
-
+      const res = await fetch("/api/settings", { method: "PUT", body: formData });
       const result = await res.json();
-
       if (!res.ok) throw new Error(result.error || "خطا در ذخیره تنظیمات");
 
       setMessage(result.message || "تنظیمات با موفقیت ذخیره شد");
@@ -167,230 +133,73 @@ const EditSettings = () => {
     }
   };
 
+  if (loading) return <GeneralLoading />;
+  if (error) return <GeneralError error={error} />;
+
   return (
-    <Container fluid className="max-w-4xl mx-auto p-6 space-y-6">
-      <Row>
-        <main className="p-4">
-          <div className="admin-header">
-            <h4 className="p-4">ویرایش تنظیمات سایت</h4>
+    <section className='admin-section'>
+      <div className="admin-header">
+        <h4>ویرایش تنظیمات سایت</h4>
+      </div>
+      {message && <Alert variant="success">{message}</Alert>}
+
+      <form onSubmit={handleSubmit}>
+        {/* لوگو */}
+        <div className="mb-3">
+          <label htmlFor="logo" className="form-label">لوگوی سایت</label>
+          <input id="logo" type="file" accept="image/*" onChange={handleFileChange} className="form-control" />
+          {logoPreview && <img src={logoPreview} alt="لوگو" className="mt-2 w-25 h-25 object-contain border rounded" />}
+        </div>
+
+        {/* عنوان سایت */}
+        <div className="mb-3">
+          <label htmlFor="siteTitle" className="form-label">عنوان سایت</label>
+          <input id="siteTitle" type="text" value={setting.siteTitle} onChange={(e) => handleChange("siteTitle", e.target.value)} className="form-control" />
+          {errors.siteTitle && <p className="text-danger mt-1">{errors.siteTitle}</p>}
+        </div>
+
+        {/* اطلاعات تماس */}
+        <div className="mb-3">
+          <label className="form-label">اطلاعات تماس</label>
+          <input type="text" placeholder="ایمیل پشتیبانی" value={setting.contactInfo.email} onChange={(e) => handleContactChange("email", e.target.value)} className="form-control mb-2" />
+          {errors.email && <p className="text-danger mt-1">{errors.email}</p>}
+          <input type="text" placeholder="شماره تماس" value={setting.contactInfo.phone} onChange={(e) => handleContactChange("phone", e.target.value)} className="form-control mb-2" />
+          {errors.phone && <p className="text-danger mt-1">{errors.phone}</p>}
+          <input type="text" placeholder="آدرس" value={setting.contactInfo.address} onChange={(e) => handleContactChange("address", e.target.value)} className="form-control" />
+        </div>
+
+        {/* شبکه‌های اجتماعی */}
+        <div className="mb-3">
+          <label className="form-label">شبکه‌های اجتماعی</label>
+          {Object.keys(setting.social).map((platform) => (
+            <input key={platform} type="text" placeholder={`لینک ${platform}`} value={setting.social[platform]} onChange={(e) => handleSocialChange(platform, e.target.value)} className="form-control mb-2" />
+          ))}
+        </div>
+
+        {/* پرداخت */}
+        <div className="mb-3">
+          <label className="form-label">روش‌های پرداخت</label>
+          {Object.entries(setting.paymentMethods).map(([key, value]) => (
+            <div key={key} className="form-check">
+              <input type="checkbox" className="form-check-input" checked={value} onChange={() => handlePaymentChange(key)} id={key} />
+              <label className="form-check-label" htmlFor={key}>
+                {key === "gateway" ? "درگاه پرداخت" : key === "wallet" ? "کیف پول" : "پرداخت بانکی مستقیم"}
+              </label>
+            </div>
+          ))}
+        </div>
+
+        {/* متون سایت */}
+        {["about", "rules", "privacy", "shoppingGuide", "employ"].map((field) => (
+          <div key={field} className="mb-3">
+            <label htmlFor={field} className="form-label">{field === "about" ? "درباره ما" : field === "rules" ? "قوانین سایت" : field === "privacy" ? "حریم خصوصی" : field === "shoppingGuide" ? "راهنمای خرید" : "فرصت شغلی"}</label>
+            <textarea id={field} value={setting[field]} onChange={(e) => handleChange(field, e.target.value)} className="form-control" rows={3}></textarea>
           </div>
-          {error && <GeneralError error={error} />}
-          {message && <Alert variant="success">{message}</Alert>}
-          {loading ? (
-            <GeneralLoading />
-          ) : (
-            <>
-              <div>
-                <label htmlFor="logo" className="block font-semibold ms-3 p-3">
-                  لوگوی سایت
-                </label>
-                <input
-                  id="logo"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="mt-2"
-                />
-                {logoPreview && (
-                  <img
-                    src={logoPreview}
-                    alt="لوگو"
-                    className="mt-2 w-25 h-25 object-contain border rounded"
-                  />
-                )}
-              </div>
+        ))}
 
-              <div>
-                <label
-                  htmlFor="siteTitle"
-                  className="block font-semibold ms-3 p-4"
-                >
-                  عنوان سایت
-                </label>
-                <input
-                  id="siteTitle"
-                  type="text"
-                  value={setting.siteTitle}
-                  onChange={(e) => handleChange("siteTitle", e.target.value)}
-                  className="w-full border px-5 py-2 mt-2 rounded"
-                />
-                {errors.siteTitle && (
-                  <p className="text-danger text-sm mt-1 ms-3">
-                    {errors.siteTitle}
-                  </p>
-                )}
-              </div>
-
-              {/* اطلاعات تماس */}
-              <div className="mt-4">
-                <label className="block font-semibold ms-3 p-4">
-                  اطلاعات تماس
-                </label>
-
-                <input
-                  type="text"
-                  placeholder="ایمیل پشتیبانی"
-                  value={setting.contactInfo.email}
-                  onChange={(e) => handleContactChange("email", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                />
-                {errors.email && (
-                  <p className="text-danger text-sm mt-1 ms-3">
-                    {errors.email}
-                  </p>
-                )}
-
-                <input
-                  type="text"
-                  placeholder="شماره تماس"
-                  value={setting.contactInfo.phone}
-                  onChange={(e) => handleContactChange("phone", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                />
-                {errors.phone && (
-                  <p className="text-danger text-sm mt-1 ms-3">
-                    {errors.phone}
-                  </p>
-                )}
-
-                <input
-                  type="text"
-                  placeholder="آدرس"
-                  value={setting.contactInfo.address}
-                  onChange={(e) =>
-                    handleContactChange("address", e.target.value)
-                  }
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                />
-              </div>
-
-              {/* شبکه‌های اجتماعی */}
-              <div>
-                <label className="block font-semibold mb-2 ms-3 p-4">
-                  شبکه‌های اجتماعی
-                </label>
-                {Object.keys(setting.social).map((platform) => (
-                  <input
-                    key={platform}
-                    type="text"
-                    placeholder={`لینک ${platform}`}
-                    value={setting.social[platform]}
-                    onChange={(e) =>
-                      handleSocialChange(platform, e.target.value)
-                    }
-                    className="w-full border px-5 py-2 mt-2 rounded ms-3"
-                  />
-                ))}
-              </div>
-
-              {/* پرداخت */}
-              <div>
-                <label className="block font-semibold mb-2 ms-3 p-4">
-                  روش‌های پرداخت
-                </label>
-                {Object.entries(setting.paymentMethods).map(([key, value]) => (
-                  <label key={key} className="block mt-1 ms-3">
-                    <input
-                      type="checkbox"
-                      checked={value}
-                      onChange={() => handlePaymentChange(key)}
-                      className="me-2"
-                    />
-                    {key === "gateway"
-                      ? "درگاه پرداخت"
-                      : key === "wallet"
-                      ? "کیف پول"
-                      : "پرداخت بانکی مستقیم"}
-                  </label>
-                ))}
-              </div>
-
-              {/* متون سایت */}
-              <div>
-                <label htmlFor="about" className="block font-semibold ms-3 p-4">
-                  درباره ما
-                </label>
-                <textarea
-                  id="about"
-                  value={setting.about}
-                  onChange={(e) => handleChange("about", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                  rows={3}
-                />
-
-                <label
-                  htmlFor="rules"
-                  className="block font-semibold mt-4 ms-3 p-4"
-                >
-                  قوانین سایت
-                </label>
-                <textarea
-                  id="rules"
-                  value={setting.rules}
-                  onChange={(e) => handleChange("rules", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                  rows={3}
-                />
-
-                <label
-                  htmlFor="privacy"
-                  className="block font-semibold mt-4 ms-3 p-4"
-                >
-                  حریم خصوصی
-                </label>
-                <textarea
-                  id="privacy"
-                  value={setting.privacy}
-                  onChange={(e) => handleChange("privacy", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                  rows={3}
-                />
-
-                <label
-                  htmlFor="shoppingGuide"
-                  className="block font-semibold mt-4 ms-3 p-4"
-                >
-                  راهنمای خرید
-                </label>
-                <textarea
-                  id="shoppingGuide"
-                  value={setting.shoppingGuide}
-                  onChange={(e) =>
-                    handleChange("shoppingGuide", e.target.value)
-                  }
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                  rows={3}
-                />
-
-                <label
-                  htmlFor="employ"
-                  className="block font-semibold mt-4 ms-3 p-4"
-                >
-                  فرصت شغلی{" "}
-                </label>
-                <textarea
-                  id="employ"
-                  value={setting.employ}
-                  onChange={(e) => handleChange("employ", e.target.value)}
-                  className="w-full border px-3 py-2 mt-2 rounded"
-                  rows={3}
-                />
-              </div>
-
-              {/* دکمه ذخیره */}
-              <div className="text-left mt-6">
-                <button
-                  onClick={handleSubmit}
-                  className="btn-custom-add px-6 py-2 rounded ms-3"
-                >
-                  ذخیره تنظیمات
-                </button>
-              </div>
-            </>
-          )}
-        </main>
-      </Row>
-    </Container>
+        <button type="submit" className="btn-custom-add">ذخیره تنظیمات</button>
+      </form>
+    </section>
   );
 };
 

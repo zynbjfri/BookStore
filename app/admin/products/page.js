@@ -81,7 +81,7 @@ const Products = () => {
   };
 
   return (
-    <>
+    <section className="admin-section">
       <div className="admin-header">
         <h4>مدیریت محصولات</h4>
         <Link href="/admin/products/add">
@@ -226,7 +226,7 @@ const Products = () => {
             : undefined
         }
       />
-    </>
+    </section>
   );
 };
 

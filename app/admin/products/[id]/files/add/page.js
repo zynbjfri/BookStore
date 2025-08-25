@@ -97,7 +97,7 @@ const AddFile = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4>افزودن فایل</h4>
       </div>
@@ -138,7 +138,7 @@ const AddFile = () => {
           </Link>
         </div>
       </Form>
-    </>
+    </section>
   );
 };
 
