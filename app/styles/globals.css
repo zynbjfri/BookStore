@@ -105,33 +105,45 @@ html {
 
 .about-us *:not(h1, h2, h3, h4, h5),
 .employ *:not(h1, h2, h3, h4, h5),
-.privacy *:not(h1, h2, h3, h4, h5) {
+.privacy *:not(h1, h2, h3, h4, h5) ,
+.rules *:not(h1, h2, h3, h4, h5),
+.shopping-guide *:not(h1, h2, h3, h4, h5) {
   font-size: 17px;
   text-align: justify;
 }
 .about-us h1,
 .employ h1,
-.privacy h1 {
+.privacy h1,
+.rules h1,
+.shopping-guide h1 {
   font-size: 28px;
 }
 .about-us h2,
 .employ h2,
-.privacy h2 {
+.privacy h2,
+.rules h2,
+.shopping-guide h2 {
   font-size: 26px;
 }
 .about-us h3,
 .employ h3 ,
-.privacy h3{
+.privacy h3,
+.rules h3,
+.shopping-guide h3{
   font-size: 24px;
 }
 .about-us h4,
 .employ h4,
-.privacy h4 {
+.privacy h4,
+.rules h4,
+.shopping-guide h4 {
   font-size: 22px;
 }
 .about-us h5,
 .employ h5 ,
-.privacy h5{
+.privacy h5,
+.rules h5,
+.shopping-guide h5{
   font-size: 20px;
 }
 
@@ -1195,6 +1207,8 @@ header {
   pointer-events: none;
 }
 
+/* start FAQ page style  */
+
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
   cursor: pointer;
@@ -1239,6 +1253,8 @@ header {
   display: flex;
   justify-content: flex-end;
 }
+/* end FAQ page style  */
+
 .notification-bell {
   position: relative;
   cursor: pointer;
