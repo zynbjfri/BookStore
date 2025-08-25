@@ -251,9 +251,7 @@
   .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
-  .bg-singleProduct {
-    margin-top: 135px !important;
-  }
+
 }
 
 /* =========================================================
