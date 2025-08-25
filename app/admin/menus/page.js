@@ -7,6 +7,7 @@ import { AiOutlineDelete, AiOutlineEdit, AiOutlinePlus } from "react-icons/ai";
 import * as FaIcons from "react-icons/fa";
 import ConfirmDeleteModal from "@/app/components/ui/ConfirmDeleteModal";
 import GeneralLoading from "@/app/components/ui/GeneralLoading";
+import TablePagination from "@/app/components/ui/TablePagination";
 
 const Menus = () => {
   const [error, setError] = useState("");
@@ -17,6 +18,10 @@ const Menus = () => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     const fetchMenus = async () => {
@@ -85,11 +90,16 @@ const Menus = () => {
     setShowDeleteModal(false);
   };
 
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentMenus = menus.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(menus.length / itemsPerPage);
+
   return (
     <>
       <div className="admin-header">
-        <h4 className="my-4">مدیریت منو ها</h4>
-
+        <h4>مدیریت منو ها</h4>
         <Link href="menus/add" className="btn-custom-add">
           <AiOutlinePlus />
           افزودن
@@ -101,102 +111,80 @@ const Menus = () => {
       {loading && !hasFetchOnce ? (
         <GeneralLoading />
       ) : (
-        <Table
-          striped
-          bordered
-          hover
-          responsive
-          className="align-middle custom-table"
-        >
-          <thead className="custom-header">
-            <tr className="text-center">
-              <th>شناسه</th>
-              <th className="text-center">آیکون</th>
-              <th className="text-center">عنوان منو</th>
-              <th className="text-center align-middle">آدرس لینک</th>
-              <th className="text-center align-middle">نوع لینک</th>
-              <th className="text-center align-middle">ترتیب نمایش</th>
-              <th className="text-center align-middle">منوی والد</th>
-              <th className="text-center align-middle">وضعیت</th>
-              <th className="text-center align-middle">عملیات</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {hasFetchOnce && menus.length === 0 ? (
-              <tr>
-                <td colSpan="9" className="text-center text-muted py-4">
-                  هیچ منویی وجود ندارد.
-                </td>
+        <>
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
+            <thead className="custom-header">
+              <tr className="text-center">
+                <th>شناسه</th>
+                <th className="text-center">آیکون</th>
+                <th className="text-center">عنوان منو</th>
+                <th className="text-center">آدرس لینک</th>
+                <th className="text-center">نوع لینک</th>
+                <th className="text-center">ترتیب نمایش</th>
+                <th className="text-center">منوی والد</th>
+                <th className="text-center">وضعیت</th>
+                <th className="text-center">عملیات</th>
               </tr>
-            ) : (
-              menus.map((menu, index) => (
-                <tr key={menu._id} className="text-center">
-                  <td>{index + 1}</td>
-                  <td className="text-center align-middle">
-                    {(() => {
-                      const Icon = FaIcons[menu.icon];
-                      return Icon ? <Icon size={20} /> : <span>—</span>;
-                    })()}
-                  </td>
-                  <td className="text-center align-middle">{menu.title}</td>
-                  <td>
-                    <a
-                      href={menu.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      dir="ltr"
-className="text-decoration-none"                    >
-                      {menu.url}
-                    </a>
-                  </td>
-                  <td className="text-center align-middle">
-                    {menu.type === "internal"
-                      ? "داخلی"
-                      : menu.type === "external"
-                      ? "خارجی"
-                      : "داینامیک"}
-                  </td>
-                  <td className="text-center align-middle">{menu.order}</td>
-                  <td className="text-center align-middle">
-                    {menu.parent?.title || "-"}
-                  </td>
-                  <td>
-                    {menu.isActive ? (
-                      <div className="text-black rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                        فعال
-                      </div>
-                    ) : (
-                      <div className="text-danger rounded w-75 d-flex justify-content-center align-items-center mx-auto">
-                        غیرفعال
-                      </div>
-                    )}
-                  </td>
-                  <td className="text-center align-middle">
-                    <div className="btn-group-inline text-center">
-                      <Link
-                        href={`/admin/menus/edit/${menu._id}`}
-                        className="btn-custom-edit"
-                      >
-                        <AiOutlineEdit />
-                        ویرایش
-                      </Link>
-                      <button
-                        onClick={() => handleShowModal(menu)}
-                        className="btn-custom-delete"
-                      >
-                        <AiOutlineDelete />
-                        حذف
-                      </button>
-                    </div>
+            </thead>
+            <tbody>
+              {hasFetchOnce && menus.length === 0 ? (
+                <tr>
+                  <td colSpan="9" className="text-center text-muted py-4">
+                    هیچ منویی وجود ندارد.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
+              ) : (
+                currentMenus.map((menu, index) => (
+                  <tr key={menu._id} className="text-center">
+                    <td>{indexOfFirstItem + index + 1}</td>
+                    <td>
+                      {(() => {
+                        const Icon = FaIcons[menu.icon];
+                        return Icon ? <Icon size={20} /> : <span>—</span>;
+                      })()}
+                    </td>
+                    <td>{menu.title}</td>
+                    <td>
+                      <a href={menu.url} target="_blank" rel="noopener noreferrer" dir="ltr">
+                        {menu.url}
+                      </a>
+                    </td>
+                    <td>{menu.type === "internal" ? "داخلی" : menu.type === "external" ? "خارجی" : "داینامیک"}</td>
+                    <td>{menu.order}</td>
+                    <td>{menu.parent?.title || "-"}</td>
+                    <td>{menu.isActive ? <div className="status-active">فعال</div> : <div className="status-inactive">غیرفعال</div>}</td>
+                    <td>
+                      <div className="btn-group-inline text-center">
+                        <Link href={`/admin/menus/edit/${menu._id}`} className="btn-custom-edit">
+                          <AiOutlineEdit /> ویرایش
+                        </Link>
+                        <button onClick={() => handleShowModal(menu)} className="btn-custom-delete">
+                          <AiOutlineDelete /> حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
 
+      {/* ConfirmDeleteModal */}
       <ConfirmDeleteModal
         show={showDeleteModal}
         onClose={handleCloseModal}
@@ -208,9 +196,7 @@ className="text-decoration-none"                    >
         message={
           selectedMenu ? (
             <>
-              آیا مطمئن هستید که می‌خواهید منوی{" "}
-              <strong className="text-danger">{selectedMenu.title}</strong> را
-              حذف کنید؟
+              آیا مطمئن هستید که منوی <strong className="text-danger">{selectedMenu.title}</strong> را حذف کنید؟
             </>
           ) : null
         }
@@ -220,4 +206,3 @@ className="text-decoration-none"                    >
 };
 
 export default Menus;
-
