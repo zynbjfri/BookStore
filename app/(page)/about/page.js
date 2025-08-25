@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
-
 const About = () => {
   const { startLoading, stopLoading } = usePageLoader();
 
@@ -11,7 +10,7 @@ const About = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    startLoading()
+    startLoading();
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
@@ -22,16 +21,17 @@ const About = () => {
       })
       .catch((err) => {
         setError(err.message);
-      }).finally(()=>{
-        stopLoading()
       })
+      .finally(() => {
+        stopLoading();
+      });
   }, []);
 
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className=" content-wrapper">
-      <h1 className="text-2xl font-bold mb-4">درباره کتابکده</h1>
+    <div className="about-us pb-5 px-4 px-md-5">
+      <h1 className="font-bold mb-4 mt-5">درباره کتابکده</h1>
       <div dangerouslySetInnerHTML={{ __html: aboutHtml }} />
     </div>
   );

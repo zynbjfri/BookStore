@@ -6,7 +6,7 @@ import { SidebarProvider } from "@/app/context/SidebarContext";
 import { usePathname } from "next/navigation";
 import { DarkModeProvider } from "../context/DarkModeContext";
 import { useEffect, useState } from "react";
-
+import "../styles/darkMode.css";
 export default function RootLayoutUser({ children }) {
   const pathname = usePathname();
   const [darkMode, setDarkMode] = useState(null); // null یعنی هنوز مشخص نشده

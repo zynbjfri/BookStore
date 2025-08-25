@@ -78,7 +78,7 @@ const Tags = () => {
   const totalPages = Math.ceil(tags.length / itemsPerPage);
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 >مدیریت برچسب‌ها</h4>
         <Link href="tags/add" className="btn-custom-add">
@@ -165,7 +165,7 @@ const Tags = () => {
             : "آیا از حذف این برچسب مطمئن هستید؟"
         }
       />
-    </>
+    </section>
   );
 };
 

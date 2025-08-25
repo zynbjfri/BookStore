@@ -38,9 +38,18 @@ export default function RootLayoutClient({ children }) {
                 <PageLoaderProvider>
                   {!hideHeaderFooter && <PageLoader />}
                   {!hideHeaderFooter && <Header />}
-                  <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
-                    {children}
-                  </main>
+                  {!hideHeaderFooter && (
+                    <div className="main-pt">
+                      <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
+                        {children}
+                      </main>
+                    </div>
+                  )}
+                  {hideHeaderFooter && (
+                    <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
+                      {children}
+                    </main>
+                  )}
                   {!hideHeaderFooter && <Footer />}
                   <GlobalToast />
                 </PageLoaderProvider>

@@ -18,7 +18,25 @@ const persianMonths = [
   "اسفند",
 ];
 
-const ChartSection = ({ monthlyUserCounts, monthlyBookCounts }) => {
+const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
+  // شمارش وضعیت سفارش‌ها
+  const getOrdersStatusCounts = (list) => {
+    const statusMap = {
+      completed: 0,
+      pending: 0,
+      cancelled: 0,
+    };
+    list.forEach((p) => {
+      if (statusMap[p.status] !== undefined) {
+        statusMap[p.status]++;
+      }
+    });
+    return statusMap;
+  };
+
+  const statusCounts = getOrdersStatusCounts(payments || []);
+
+  // چارت کاربران
   const usersChartOptions = {
     title: { text: "کاربران جدید ماهانه" },
     xAxis: { categories: persianMonths },
@@ -27,15 +45,29 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts }) => {
     credits: { enabled: false },
   };
 
+  // چارت سفارش‌ها
   const ordersChartOptions = {
     chart: { type: "column" },
     title: { text: "وضعیت سفارش‌ها" },
-    xAxis: { categories: ["انجام‌شده", "در انتظار", "لغوشده"] },
-    yAxis: { title: { text: "تعداد فروش" } },
-    series: [{ name: "سفارش‌ها", data: [120, 30, 10], color: "#c7a3ff" }],
+    xAxis: {
+      categories: ["انجام‌شده", "در انتظار", "لغوشده"],
+    },
+    yAxis: { title: { text: "تعداد سفارش‌ها" } },
+    series: [
+      {
+        name: "سفارش‌ها",
+        data: [
+          statusCounts.completed,
+          statusCounts.pending,
+          statusCounts.cancelled,
+        ],
+        color: "#c7a3ff",
+      },
+    ],
     credits: { enabled: false },
   };
 
+  // چارت کتاب‌ها
   const areaChartOptions = {
     chart: { type: "areaspline", zoomType: "x" },
     title: { text: "تعداد کتاب اضافه شده در ماه" },

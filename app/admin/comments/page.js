@@ -95,7 +95,7 @@ const Comments = () => {
   const totalPages = Math.ceil(comments.length / itemsPerPage);
 
   return (
-    <main className="p-4">
+    <section className="admin-section">
       <div className="admin-header">
         <h4 className="my-4">مدیریت نظرات</h4>
       </div>
@@ -209,7 +209,7 @@ const Comments = () => {
           />
         </>
       )}
-    </main>
+    </section>
   );
 };
 

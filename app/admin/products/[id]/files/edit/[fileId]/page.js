@@ -58,7 +58,7 @@ const EditFile = () => {
   if (loading) return <GeneralLoading />;
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4>ویرایش فایل محصول</h4>
       </div>
@@ -92,7 +92,7 @@ const EditFile = () => {
           </Link>
         </div>
       </Form>
-    </>
+    </section>
   );
 };
 

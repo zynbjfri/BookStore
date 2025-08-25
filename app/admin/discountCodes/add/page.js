@@ -75,7 +75,8 @@ const AddDiscountCodes = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
+
       <div className="admin-header">
         <h4 className="my-4">افزودن کد تخفیف جدید</h4>
       </div>
@@ -142,7 +143,7 @@ const AddDiscountCodes = () => {
           ذخیره کد تخفیف
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

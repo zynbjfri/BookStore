@@ -77,7 +77,9 @@ const Categories = () => {
   const totalPages = Math.ceil(categories.length / itemsPerPage);
 
   return (
-    <>
+  
+    <section className='admin-section'>
+
       <div className="admin-header">
         <h4 >مدیریت دسته‌بندی‌ها</h4>
         <Link href="categories/add" className="btn-custom-add">
@@ -157,7 +159,7 @@ const Categories = () => {
         title="تأیید حذف دسته‌بندی"
         message="آیا از حذف این دسته‌بندی مطمئن هستید؟"
       />
-    </>
+    </section>
   );
 };
 

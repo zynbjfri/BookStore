@@ -173,7 +173,7 @@ const AddProduct = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 className="my-4">افزودن محصول</h4>
       </div>
@@ -354,7 +354,7 @@ const AddProduct = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

@@ -287,7 +287,8 @@ const UpdateMenu = () => {
     form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
-    <>
+    <section className='admin-section'>
+
       <div className="d-flex justify-content-between align-items-center">
         <h2 className="my-4">ویرایش منو :{menuTitle}</h2>
         <div className="mb-3">
@@ -439,7 +440,7 @@ const UpdateMenu = () => {
           {submitLoading ? "در حال ذخیره..." : "ذخیره"}
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

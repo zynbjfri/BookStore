@@ -130,7 +130,7 @@ const ProductFiles = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4>مدیریت فایل‌های محصول</h4>
       </div>
@@ -227,7 +227,7 @@ const ProductFiles = () => {
           بازگشت به لیست محصولات
         </Link>
       </div>
-    </>
+    </section>
   );
 };
 

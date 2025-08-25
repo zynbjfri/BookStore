@@ -57,7 +57,7 @@ const OrdersList = () => {
   };
 
   return (
-    <>
+    <section className="user-section">
       <div className="d-flex justify-content-between align-items-center my-4">
         <h4>لیست سفارشات و دانلود ها :</h4>
       </div>
@@ -129,7 +129,7 @@ const OrdersList = () => {
           ))}
         </>
       )}
-    </>
+    </section>
   );
 };
 

@@ -119,7 +119,7 @@ const Users = () => {
   const totalPages = Math.ceil(users.length / itemsPerPage);
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 className="my-4">مدیریت کاربران</h4>
       </div>
@@ -272,7 +272,7 @@ const Users = () => {
             : "آیا از حذف این کاربر مطمئن هستید؟"
         }
       />
-    </>
+    </section>
   );
 };
 

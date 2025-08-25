@@ -6,7 +6,6 @@ import Image from "next/image";
 import ProductCartInfo from "@/app/components/home/ProductCartInfo";
 import AddToCartButton from "@/app/components/home/AddToCartButton";
 
-
 async function getProduct(id) {
   try {
     const res = await fetch(
@@ -44,7 +43,7 @@ export default async function SingleProduct({ params }) {
   }
 
   return (
-    <main className="bg-singleProduct">
+    <section className="bg-singleProduct">
       <section className="breadcrumb">
         <Breadcrumb name={product?.name} category={product?.category} />
       </section>
@@ -108,6 +107,6 @@ export default async function SingleProduct({ params }) {
           )}
         </section>
       </section>
-    </main>
+    </section>
   );
 }

@@ -73,7 +73,8 @@ const Payments = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
+
       <div className="admin-header">
         <h4>مدیریت پرداخت‌ها</h4>
       </div>
@@ -383,7 +384,7 @@ const Payments = () => {
           <Button variant="secondary" onClick={handleCloseModal}>بستن</Button>
         </Modal.Footer>
       </Modal>
-    </>
+    </section>
   );
 };
 

@@ -83,7 +83,7 @@ const ProductsByCategory = () => {
   return (
     <Row>
       {/* سایدبار فیلترها */}
-      <Col md={3} style={{ paddingTop: "200px" }}>
+      <Col md={3}>
         <ProductPageWrapper
           fetchFunction={() => getProductsByCategory(categoryQuery, filters)}
           onProductsChange={setProducts}
@@ -95,7 +95,7 @@ const ProductsByCategory = () => {
       </Col>
 
       {/* لیست محصولات */}
-      <Col md={9} style={{ paddingTop: "200px" }}>
+      <Col md={9} >
         <section className="books-container">
           <section className="content-wrapper p-3">
             <section className="books-header">

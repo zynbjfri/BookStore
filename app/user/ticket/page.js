@@ -135,7 +135,7 @@ const Ticket = () => {
   };
 
   return (
-    <>
+    <section className="user-section">
       <div className="d-flex justify-content-between align-items-center my-4">
         <h4>تیکت‌های من :</h4>
         <button
@@ -261,7 +261,7 @@ const Ticket = () => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </>
+    </section>
   );
 };
 

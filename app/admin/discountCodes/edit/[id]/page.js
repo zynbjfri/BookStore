@@ -95,7 +95,8 @@ const EditDiscountCodes = () => {
   };
 
   return (
-    <>
+    <section className='admin-section'>
+
       <div className="admin-header">
         <h4 className="my-4">ویرایش کد تخفیف</h4>
       </div>
@@ -160,7 +161,7 @@ const EditDiscountCodes = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

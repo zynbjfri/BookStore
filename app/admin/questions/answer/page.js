@@ -90,89 +90,82 @@ const AnswerQuestions = () => {
   );
 
   return (
-    <Container fluid className="max-w-6xl mx-auto p-4 space-y-6">
-      <Row>
-        <main className="p-4">
-          <h4 className="font-bold mb-4 text-right">سوالات پاسخ داده شده</h4>
-          {error && <GeneralError error={error} />}
-          {message && <Alert variant="success">{message}</Alert>}
+    <section className="admin-section">
+      <h4 className="font-bold mb-4 text-right">سوالات پاسخ داده شده</h4>
+      {error && <GeneralError error={error} />}
+      {message && <Alert variant="success">{message}</Alert>}
 
-          {loading ? (
-            <GeneralLoading />
-          ) : answeredFaqs.length === 0 ? (
-            <p className="text-center">سوالی پاسخ داده نشده است.</p>
-          ) : (
-            <Table
-              striped
-              bordered
-              hover
-              responsive
-              className="mb-5 text-center align-middle"
-            >
-              <thead className="bg-gray-200">
-                <tr>
-                  <th>ترتیب</th>
-                  <th>عنوان سوال</th>
-                  <th>پاسخ سوال</th>
-                  <th>وضعیت</th>
-                  <th>عملیات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {answeredFaqs.map((faq) => (
-                  <tr key={faq._id} className="border-t">
-                    <td>{faq.order}</td>
-                    <td>{faq.question}</td>
-                    <td>{faq.answer}</td>
-                    <td>
-                      <button
-                        onClick={() => toggleStatus(faq._id)}
-                        className="text-sm border-0"
-                      >
-                        {faq.isActive ? "✅" : "❌"}
-                      </button>
-                    </td>
-                    <td>
-                      <div className="d-flex justify-content-center align-items-center gap-3">
-                        <Link
-                          href={`/admin/questions/${faq._id}`}
-                          className="btn-custom-edit rounded px-1"
-                        >
-                          <CiEdit /> ویرایش
-                        </Link>
-                        <button
-                          onClick={() => openDeleteModal(faq)}
-                          className="btn-custom-delete rounded"
-                        >
-                          <FaRegTrashCan /> حذف
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          )}
-          <Link
-            href="/admin/questions/unAnswer"
-            className="btn-custom-add mt-4"
-          >
-            سوالات بدون پاسخ{" "}
-          </Link>
-          <ConfirmDeleteModal
-            show={showDeleteModal}
-            onClose={closeDeleteModal}
-            onConfirm={confirmDelete}
-            title="تأیید حذف سوال"
-            message={
-              faqToDelete
-                ? `آیا مطمئن هستید که می‌خواهید سوال "${faqToDelete.question}" را حذف کنید؟`
-                : undefined
-            }
-          />
-        </main>
-      </Row>
-    </Container>
+      {loading ? (
+        <GeneralLoading />
+      ) : answeredFaqs.length === 0 ? (
+        <p className="text-center">سوالی پاسخ داده نشده است.</p>
+      ) : (
+        <Table
+          striped
+          bordered
+          hover
+          responsive
+          className="mb-5 text-center align-middle"
+        >
+          <thead className="bg-gray-200">
+            <tr>
+              <th>ترتیب</th>
+              <th>عنوان سوال</th>
+              <th>پاسخ سوال</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {answeredFaqs.map((faq) => (
+              <tr key={faq._id} className="border-t">
+                <td>{faq.order}</td>
+                <td>{faq.question}</td>
+                <td>{faq.answer}</td>
+                <td>
+                  <button
+                    onClick={() => toggleStatus(faq._id)}
+                    className="text-sm border-0"
+                  >
+                    {faq.isActive ? "✅" : "❌"}
+                  </button>
+                </td>
+                <td>
+                  <div className="d-flex justify-content-center align-items-center gap-3">
+                    <Link
+                      href={`/admin/questions/${faq._id}`}
+                      className="btn-custom-edit rounded px-1"
+                    >
+                      <CiEdit /> ویرایش
+                    </Link>
+                    <button
+                      onClick={() => openDeleteModal(faq)}
+                      className="btn-custom-delete rounded"
+                    >
+                      <FaRegTrashCan /> حذف
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+      <Link href="/admin/questions/unAnswer" className="btn-custom-add mt-4">
+        سوالات بدون پاسخ{" "}
+      </Link>
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+        title="تأیید حذف سوال"
+        message={
+          faqToDelete
+            ? `آیا مطمئن هستید که می‌خواهید سوال "${faqToDelete.question}" را حذف کنید؟`
+            : undefined
+        }
+      />
+    </section>
   );
 };
 

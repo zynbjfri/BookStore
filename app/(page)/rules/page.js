@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { usePageLoader } from "@/app/context/PageLoaderProvider";
 
-
 function formatJalali(dateString) {
   if (!dateString) return "";
 
@@ -28,7 +27,7 @@ const Rules = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    startLoading()
+    startLoading();
     fetch("/api/settings")
       .then((res) => {
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
@@ -40,22 +39,23 @@ const Rules = () => {
       })
       .catch((err) => {
         setError(err.message);
-      }).finally(()=>{
-        stopLoading();
       })
+      .finally(() => {
+        stopLoading();
+      });
   }, []);
-
-  if (loading) return <p className="status-message">در حال بارگذاری...</p>  ;
 
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="content-wrapper">
+    <div className="rules pb-5 px-4 px-md-5">
       {updatedAt && (
-        <p className="text-sm text-gray-500 my-3">
+        <p className="text-sm text-gray-500 mt-md-5 mb-md-4 mt-4 mb-3">
           آخرین بروز رسانی : {formatJalali(updatedAt)}
         </p>
       )}
+      <h1 className="font-bold mb-4">شرایط استفاده از خدمات</h1>
+
       <div dangerouslySetInnerHTML={{ __html: rulesHtml }} />
     </div>
   );

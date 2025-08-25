@@ -1,3 +1,5 @@
+/* start general style  */
+
 @font-face {
   font-family: Vazirmatn;
   src: url("../fonts/webfonts/Vazirmatn-Thin.woff2") format("woff2");
@@ -70,6 +72,10 @@
   font-display: swap;
 }
 
+* {
+  direction: rtl;
+}
+
 body,
 html {
   font-family: Vazirmatn, sans-serif !important;
@@ -86,6 +92,97 @@ html {
   --text-color: #ffffff;
   --highlight-color: #8b5cf6;
   --highlight-text: #888;
+  --bg-color: #270a4c;
+  --category-btn: #71347b;
+  --active-btn: #551a8b;
+  --base-white: #ffffff;
+  --border-bg: #ccc;
+}
+
+
+/* start about us / employ style  */
+
+.about-us *:not(h1, h2, h3, h4, h5),
+.employ *:not(h1, h2, h3, h4, h5),
+.privacy *:not(h1, h2, h3, h4, h5) ,
+.rules *:not(h1, h2, h3, h4, h5),
+.shopping-guide *:not(h1, h2, h3, h4, h5) {
+  font-size: 17px;
+  text-align: justify;
+}
+.about-us h1,
+.employ h1,
+.privacy h1,
+.rules h1,
+.shopping-guide h1 {
+  font-size: 28px;
+}
+.about-us h2,
+.employ h2,
+.privacy h2,
+.rules h2,
+.shopping-guide h2 {
+  font-size: 26px;
+}
+.about-us h3,
+.employ h3 ,
+.privacy h3,
+.rules h3,
+.shopping-guide h3{
+  font-size: 24px;
+}
+.about-us h4,
+.employ h4,
+.privacy h4,
+.rules h4,
+.shopping-guide h4 {
+  font-size: 22px;
+}
+.about-us h5,
+.employ h5 ,
+.privacy h5,
+.rules h5,
+.shopping-guide h5{
+  font-size: 20px;
+}
+
+/* end about us / employ  style  */
+
+/* start contact us style  */
+
+.contact-us h1 {
+  font-size: 28px;
+}
+.card-style {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  height: 100%;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+.card-style .icon {
+  font-size: 28px;
+}
+.card-style h5 {
+  font-size: 18px;
+}
+.card-style p {
+  font-size: 14px;
+}
+.card-style small {
+  font-size: 12px;
+}
+/* end contact us style  */
+
+body.dark-mode .admin-container.dark-mode {
+  --primary-bg: #121212;
+  --text-color: #e0e0e0;
+  --sidebar-bg: #1e1e2f;
+  --hover-bg: #2e2e4d;
+  --active-color: #bb86fc;
+  --highlight-color: #bb86fc;
+  --card-bg: #1f1f1f;
+  --card-text: #ffffff;
 }
 .sidebar-wrapper {
   background-color: #e5dff4;
@@ -116,11 +213,6 @@ html {
 .main-content {
   flex-grow: 1;
   overflow-x: hidden;
-}
-.admin-container {
-  padding: 1rem;
-  background: inherit;
-  color: #000;
 }
 
 .sidebar a {
@@ -214,8 +306,8 @@ html {
 .admin-role {
   display: inline-block;
   padding: 4px 12px;
-  background-color: #270a4c;
-  color: white;
+  background-color: var(--bg-color);
+  color: var(--base-white);
   border: 1px solid #370a70;
   border-radius: 20px;
   font-size: 0.85rem;
@@ -225,7 +317,7 @@ html {
   display: none;
 }
 .btn-custom-add {
-  background-color: #270a4c;
+  background-color: var(--bg-color);
   color: var(--text-color);
   border: none;
   transition: all 0.3s ease;
@@ -236,7 +328,6 @@ html {
   border-radius: 4px;
   gap: 8px;
   cursor: pointer;
-
 }
 .btn-custom-add:hover,
 .btn-custom-submit:hover {
@@ -312,7 +403,7 @@ html {
 }
 
 .btn-custom-submit {
-  background-color: #270a4c;
+  background-color: var(--bg-color);
   color: var(--text-color);
   transition: all 0.3s ease;
   display: flex;
@@ -335,81 +426,6 @@ tr {
   vertical-align: middle;
 }
 
-body.dark-mode .admin-container.dark-mode {
-  --primary-bg: #121212;
-  --text-color: #e0e0e0;
-  --sidebar-bg: #1e1e2f;
-  --hover-bg: #2e2e4d;
-  --active-color: #bb86fc;
-  --highlight-color: #bb86fc;
-  --card-bg: #1f1f1f;
-  --card-text: #ffffff;
-}
-
-body.dark-mode .admin-container.dark-mode .card h4,
-.admin-container.dark-mode .card h6,
-.admin-container.dark-mode .admin-card h4,
-.admin-container.dark-mode .admin-card h6 {
-  color: black !important;
-}
-
-/* بدنه صفحه و بک‌گراند کلی */
-body.dark-mode .admin-container.dark-mode {
-  background-color: var(--primary-bg) !important;
-  color: var(--text-color);
-}
-
-/* کارت‌ها */
-body.dark-mode .card .admin-container.dark-mode {
-  background-color: var(--card-bg);
-  color: var(--card-text);
-  border: 1px solid #444;
-}
-
-/* سایدبار */
-body.dark-mode .sidebar .admin-container.dark-mode {
-  background-color: var(--sidebar-bg);
-  color: var(--text-color);
-}
-
-body.dark-mode .sidebar .admin-container.dark-mode a {
-  color: var(--text-color);
-}
-
-body.dark-mode .sidebar .admin-container.dark-mode a.active-link {
-  color: var(--active-color);
-}
-body.dark-mode .sidebar-wrapper .admin-container.dark-mode {
-  background-color: var(--sidebar-bg);
-}
-
-body.dark-mode .custom-table .admin-container.dark-mode {
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  border: 1px solid #444;
-}
-
-body.dark-mode .custom-table .admin-container.dark-mode th {
-  background-color: #2c2c3e;
-  color: var(--active-color);
-  border-bottom: 1px solid #555;
-}
-
-body.dark-mode .custom-table .admin-container.dark-mode td {
-  border-bottom: 1px solid #333;
-}
-
-body.dark-mode .custom-table .admin-container.dark-mode tr:hover {
-  background-color: var(--hover-bg);
-  color: var(--text-color);
-}
-body.dark-mode .dashboard-header .admin-container.dark-mode {
-  background-color: var(--sidebar-bg);
-  color: var(--text-color);
-}
-body.dark-mode .dashboard-header .admin-container.dark-mode a {
-  color: var(--text-color);
-}
 .product-image-style {
   width: 150px;
   padding-top: 10px;
@@ -450,12 +466,12 @@ input[type="number"]::-webkit-outer-spin-button {
   background-color: #f8f9fa;
 }
 .header-style {
-  color: #71347b;
+  color: var(--category-btn);
   font-weight: 400;
   margin-bottom: 2px;
 }
 .link-style {
-  color: #71347b;
+  color: var(--category-btn);
   text-decoration: none;
   size: 5px;
   transition: color 0.3s ease;
@@ -473,7 +489,7 @@ input[type="number"]::-webkit-outer-spin-button {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  color: #71347b;
+  color: var(--category-btn);
   text-decoration: none;
   border-radius: 6px;
   font-weight: 500;
@@ -482,7 +498,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .group > a:hover {
   background-color: #f0e6f7;
-  color: #551a8b;
+  color: var(--active-btn);
 }
 
 .icon {
@@ -490,7 +506,6 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 1.1rem;
   margin-left: 6px;
 }
-
 .header-cart {
   border-right: 1px solid var(--active-color);
 }
@@ -506,13 +521,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .header-cart-link:hover svg {
   color: var(--active-color);
 }
-
 .dropdown-menu {
   display: none;
   position: absolute;
   top: 100%; /* دقیقاً زیر منوی اصلی */
   left: 0;
-  background: white;
+  background: var(--base-white);
   border: 1px solid #ddd;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   margin-top: 4px;
@@ -535,13 +549,13 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .dropdown-menu > .group > a:hover {
   background-color: #e6d6f1;
-  color: #551a8b;
+  color: var(--active-btn);
 }
 .banner {
   position: relative;
   width: 100%;
   height: 350px;
-  margin-top: 150px;
+  /* margin-top: 150px; */
 }
 .admin-title {
   font-size: 1.5rem;
@@ -559,7 +573,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* کارت‌ها */
 .admin-card {
-  background: #fff;
+  background: var(--base-white);
   padding: 1rem;
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -598,7 +612,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 /* کانتینر اصلی */
 .content-wrapper {
-  background-color: #fff;
+  background-color: var(--base-white);
   padding: 1rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
@@ -613,7 +627,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .content-header-title {
-  color: #71347b;
+  color: var(--category-btn);
   font-size: 1.1rem;
   font-weight: 500;
 }
@@ -644,12 +658,12 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .books-scroll::-webkit-scrollbar-thumb {
-  background: #bbb;
+  background: var(--highlight-text);
   border-radius: 3px;
 }
 
 .books-scroll::-webkit-scrollbar-thumb:hover {
-  background: #888;
+  background: var(--highlight-text);
 }
 
 /* تنظیم عرض کارت‌ها */
@@ -659,7 +673,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 /* کارت محصول */
 .item {
-  background-color: #fff;
+  background-color: var(--base-white);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
@@ -687,7 +701,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 .product-author {
   font-size: 12px; /* فونت کوچک */
-  color: #888888;
+  color: var(--highlight-text);
 }
 /* دکمه افزودن به سبد خرید */
 .product-add-to-cart {
@@ -742,21 +756,21 @@ input[type="number"]::-webkit-outer-spin-button {
 .product-price {
   font-size: 0.75rem;
   direction: rtl;
-  color: #551a8b;
+  color: var(--active-btn);
 }
 
 .old-price {
   text-decoration: line-through;
-  color: #aaa;
+  color: var(--highlight-text);
   font-size: 0.75rem;
 }
 
 .discounted-price {
-  color: #551a8b;
+  color: var(--active-btn);
   font-size: 0.75rem;
 }
 .product-description {
-  color: #888;
+  color: var(--highlight-text);
   font-size: 0.85rem;
   margin-top: 4px;
   line-height: 1.4;
@@ -769,7 +783,7 @@ input[type="number"]::-webkit-outer-spin-button {
   align-items: center;
   width: 100%;
   justify-content: center;
-  background-color: #71347b;
+  background-color: var(--category-btn);
   color: white;
   padding: 6px 10px;
   border-radius: 4px;
@@ -781,10 +795,10 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .add-to-cart-btn:hover {
-  background-color: #551a8b;
+  background-color: var(--active-btn);
 }
 .viwe {
-  color: #551a8b;
+  color: var(--active-btn);
   font-size: 0.7rem;
   margin-left: 3px;
   text-decoration: none;
@@ -807,7 +821,7 @@ input[type="number"]::-webkit-outer-spin-button {
   padding: 8px 40px 8px 12px;
   font-size: 16px;
   border-radius: 20px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-bg);
   outline: none;
   direction: rtl;
 }
@@ -822,7 +836,7 @@ input[type="number"]::-webkit-outer-spin-button {
   top: 50%;
   right: 12px;
   transform: translateY(-50%);
-  color: #888;
+  color: var(--highlight-text);
   pointer-events: none;
 }
 .search-icon-item {
@@ -835,8 +849,8 @@ input[type="number"]::-webkit-outer-spin-button {
   top: 110%;
   left: 0;
   right: 0;
-  background-color: white;
-  border: 1px solid #ccc;
+  background-color: var(--base-white);
+  border: 1px solid var(--border-bg);
   border-radius: 4px;
   max-height: 200px;
   overflow-y: auto;
@@ -894,8 +908,8 @@ button:hover .icon-wrapper {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  background-color: white;
+  border: 2px solid var(--base-white);
+  background-color: var(--base-white);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -909,7 +923,7 @@ button:hover .icon-wrapper {
 }
 
 .category-button .icon-wrapper {
-  color: #71347b;
+  color: var(--category-btn);
   transition: transform 0.3s ease;
 }
 
@@ -917,7 +931,7 @@ button:hover .icon-wrapper {
   position: absolute;
   bottom: -25px;
   font-size: 0.8rem;
-  color: #71347b;
+  color: var(--category-btn);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -972,7 +986,7 @@ button:hover .icon-wrapper {
   margin-bottom: 20px;
 }
 .order-card {
-  background: #fff;
+  background: var(--base-white);
   border-radius: 12px;
   padding: 15px;
   margin-bottom: 20px;
@@ -1083,7 +1097,7 @@ button:hover .icon-wrapper {
   background: var(--sidebar-bg);
   transition: all 0.3s;
   cursor: pointer;
-  color: #fff;
+  color: var(--base-white);
   padding: 5px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -1104,12 +1118,10 @@ header {
   width: 100%;
   height: 150px;
   z-index: 2000;
-  background: var(--primary-bg, #fff);
+  background: var(--primary-bg, var(--base-white));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
-.margin-top {
-  margin-top: 180px;
-}
+
 .padding-top {
   padding-top: 1.5rem;
 }
@@ -1117,13 +1129,15 @@ header {
   position: absolute;
   top: 8px;
   right: 8px;
-  color: white;
+  color: var(--base-white);
   background-color: rgba(0, 0, 0, 0.6);
   border-radius: 50%;
   padding: 4px;
   font-size: 22px;
   pointer-events: none;
 }
+
+/* start FAQ page style  */
 
 .accordion-purple-border .accordion-header {
   transition: background-color 0.3s ease;
@@ -1153,12 +1167,12 @@ header {
 }
 .modal-header-purple {
   background-color: #6f42c1 !important;
-  color: white !important;
+  color: var(--base-white) !important;
 }
 
 .modal-body-purple {
   background-color: #8e63d6;
-  color: white;
+  color: var(--base-white);
   text-align: center;
   font-weight: bold;
   font-size: 0.75rem;
@@ -1169,6 +1183,8 @@ header {
   display: flex;
   justify-content: flex-end;
 }
+/* end FAQ page style  */
+
 .notification-bell {
   position: relative;
   cursor: pointer;
@@ -1181,7 +1197,7 @@ header {
   top: 0;
   right: 0;
   background-color: red;
-  color: white;
+  color: var(--base-white);
   font-size: 10px;
   font-weight: bold;
   border-radius: 50%;
@@ -1203,7 +1219,7 @@ header {
   transform: translateX(-50%);
   margin-top: 0.5rem;
   padding: 0.5rem;
-  background-color: white;
+  background-color: var(--base-white);
   border: 1px solid #ddd;
   border-radius: 0.25rem;
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
@@ -1262,7 +1278,7 @@ header {
   height: 10px;
   background-color: red;
   border-radius: 50%;
-  border: 2px solid white;
+  border: 2px solid var(--base-white);
 }
 
 .notification-popup {
@@ -1271,13 +1287,13 @@ header {
   right: 50%;
   transform: translateX(50%);
   min-width: 220px;
-  background-color: white;
+  background-color: var(--base-white);
   padding: 8px 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   border-radius: 6px;
   z-index: 1000;
   white-space: nowrap;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-bg);
   user-select: none;
 
   display: flex;
@@ -1311,7 +1327,7 @@ header {
 .search-input {
   width: 100%;
   padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-bg);
   border-radius: 0.25rem;
   font-size: 1rem;
 }
@@ -1331,8 +1347,8 @@ header {
   width: 100%;
   max-height: 300px;
   overflow-y: auto;
-  background: white;
-  border: 1px solid #ccc;
+  background: var(--base-white);
+  border: 1px solid var(--border-bg);
   border-radius: 0.25rem;
   z-index: 1100;
 }
@@ -1361,7 +1377,7 @@ header {
 }
 
 .mobile-menu {
-  background: white;
+  background: var(--base-white);
   width: max-content;
   min-width: 250px;
   position: fixed;
@@ -1420,11 +1436,15 @@ header {
   margin-top: 1.5rem;
   height: 100%;
 }
-.custom-table{
+.custom-table {
   margin-top: 1rem;
 }
+.main-pt {
+  padding-top: 150px !important;
+}
+
 .footer {
-  background-color: #fff;
+  background-color: var(--base-white);
   border-top: 1px solid #e5e7eb;
   font-size: 0.875rem;
   color: #374151;
@@ -1516,7 +1536,7 @@ header {
 
 /* کانتینر داخلی */
 .books-container {
-  background-color: #fff;
+  background-color: var(--base-white);
   padding: 3px;
 }
 
@@ -1566,8 +1586,8 @@ header {
 .pagination-button {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  background-color: #9925eb; /* آبی */
-  color: white;
+  background-color: #9925eb;
+  color: var(--base-white);
   font-weight: 500;
   border: none;
   cursor: pointer;
@@ -1576,8 +1596,8 @@ header {
 .pagination-page {
   padding: 6px 12px;
   margin: 0 -3px;
-    border: 1px solid #ddd;
-  background: #fff;
+  border: 1px solid #ddd;
+  background: var(--base-white);
   cursor: pointer;
   border-radius: 6px;
   font-size: 12px;
@@ -1585,13 +1605,13 @@ header {
 }
 .pagination-page.active {
   background: var(--active-color);
-  color: white;
+  color: var(--base-white);
   font-weight: bold;
 }
 
 .pagination-button:hover,
 .pagination-page:hover {
-  background-color: #be5be5; /* تیره‌تر هنگام هاور */
+  background-color: #be5be5;
 }
 .pagination-button:disabled {
   background-color: #d1d5db;
@@ -1605,23 +1625,15 @@ header {
   font-size: 0.875rem;
   font-weight: 500;
 }
-.card-style {
-  border: 1px solid #e5e7eb;
-  border-radius: 0.25rem;
-  padding: 1rem;
-  height: 100%;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-}
 
 .status-message {
-  font-size: 0.875rem; /* همون 14px */
-  color: #555; /* خاکستری ملایم */
+  font-size: 0.875rem;
+  color: #555;
   text-align: center;
   margin-top: 1rem;
 }
 
 /*singleProduct*/
-
 .img-product-wrapper {
   display: flex;
   align-items: center;
@@ -1631,7 +1643,7 @@ header {
 
 .bg-singleProduct {
   background-color: #f3f3f7;
-  margin-top: 150px;
+  /* margin-top: 150px; */
 }
 
 .text-description {
@@ -1742,7 +1754,7 @@ header {
   background-color: #64258e;
   border: none;
   padding: 10px 25px;
-  color: white;
+  color: var(--base-white);
   font-size: 18px;
   border-radius: 5px;
   margin-right: 10px;
@@ -1757,7 +1769,7 @@ header {
 }
 
 .product-wrapper {
-  background-color: #fff;
+  background-color: var(--base-white);
   padding: 1rem;
   border-radius: 0.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -1777,7 +1789,7 @@ header {
 .loading-dots span {
   width: 12px;
   height: 12px;
-  background: #c663ff;
+  background: var(--hover-bg);
   border-radius: 50%;
   display: inline-block;
   animation: bounce 0.6s infinite alternate;
@@ -1802,19 +1814,16 @@ header {
 }
 .loading-text {
   font-size: 16px;
-  color: #c663ff;
+  color: var(--hover-bg);
   text-align: center;
 }
 .fancy-error-container {
-  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+  background: linear-gradient(135deg, var(--base-white), var(--base-white));
 }
 
-body.dark-mode .fancy-error-container {
-  background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
-}
 
 .fancy-error-card {
-  background-color: white;
+  background-color: var(--base-white);
   max-width: 400px;
   width: 90%;
   text-align: center;
@@ -1824,18 +1833,12 @@ body.dark-mode .fancy-error-container {
   transition: transform 0.3s ease;
 }
 
-body.dark-mode .fancy-error-card {
-  background-color: #2a2a2a;
-  color: #f0f0f0;
-}
+
 
 .fancy-error-icon {
   color: #a735dc;
 }
 
-body.dark-mode .fancy-error-icon {
-  color: #d36bff;
-}
 
 .bounce {
   animation: bounce 1s infinite;
@@ -1868,7 +1871,7 @@ body.dark-mode .fancy-error-icon {
 
 .retry-btn {
   background-color: #d863ff;
-  color: white;
+  color: var(--base-white);
   font-weight: bold;
   padding: 0.5rem 1.5rem;
   border-radius: 50px;

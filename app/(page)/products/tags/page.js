@@ -85,7 +85,7 @@ const ProductsByTag = () => {
 
   return (
     <Row>
-      <Col md={3} style={{ paddingTop: "200px" }}>
+      <Col md={3}>
         <ProductPageWrapper
           fetchFunction={() => getProductsByTag(tagQuery, filters)}
           onProductsChange={setProducts}
@@ -95,7 +95,7 @@ const ProductsByTag = () => {
           onFilterChange={setFilters}
         />
       </Col>
-      <Col md={9} style={{ paddingTop: "200px" }}>
+      <Col md={9}>
         <section className="books-container">
           <section className="content-wrapper p-3">
             <section className="books-header">

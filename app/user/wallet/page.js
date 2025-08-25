@@ -109,7 +109,7 @@ const Wallet = () => {
   };
 
   return (
-    <>
+    <section className="user-section">
       <div className="d-flex justify-content-between align-items-center my-4">
         <h4>کیف پول من :</h4>
       </div>
@@ -251,7 +251,7 @@ const Wallet = () => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </>
+    </section>
   );
 };
 
