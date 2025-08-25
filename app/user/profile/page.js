@@ -178,7 +178,7 @@ const Profile = () => {
   }
 
   return (
-    <>
+    <section className="user-section">
       <h4 className="my-4">اطلاعات حساب کاربری : </h4>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
@@ -302,7 +302,7 @@ const Profile = () => {
         field={otpField}
         onSuccess={handleSaveVerifiedField}
       />
-    </>
+    </section>
   );
 };
 

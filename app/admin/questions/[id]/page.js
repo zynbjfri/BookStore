@@ -105,82 +105,78 @@ const EditQuestionPage = () => {
   };
 
   return (
-    <Container fluid>
-      <Row>
-        <main className="p-4">
-          <div className="admin-header">
-            <h4 className="mb-4 text-right">ویرایش سوال متداول</h4>
-          </div>
-          {loading ? (
-            <GeneralLoading />
-          ) : error ? (
-            <GeneralError message={error} />
-          ) : (
-            <>
-              {message && <Alert variant="success">{message}</Alert>}
-              <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-3">
-                  <Form.Label>سوال</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="question"
-                    value={formData.question}
-                    onChange={handleChange}
-                    isInvalid={!!formErrors.question}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.question}
-                  </Form.Control.Feedback>
-                </Form.Group>
+    <section className="admin-section">
+      <div className="admin-header">
+        <h4 className="mb-4 text-right">ویرایش سوال متداول</h4>
+      </div>
+      {loading ? (
+        <GeneralLoading />
+      ) : error ? (
+        <GeneralError message={error} />
+      ) : (
+        <>
+          {message && <Alert variant="success">{message}</Alert>}
+          <Form onSubmit={handleSubmit}>
+            <Form.Group className="mb-3">
+              <Form.Label>سوال</Form.Label>
+              <Form.Control
+                type="text"
+                name="question"
+                value={formData.question}
+                onChange={handleChange}
+                isInvalid={!!formErrors.question}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.question}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-                <Form.Group className="mb-3">
-                  <Form.Label>پاسخ</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    name="answer"
-                    rows={4}
-                    value={formData.answer}
-                    onChange={handleChange}
-                    isInvalid={!!formErrors.answer}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.answer}
-                  </Form.Control.Feedback>
-                </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>پاسخ</Form.Label>
+              <Form.Control
+                as="textarea"
+                name="answer"
+                rows={4}
+                value={formData.answer}
+                onChange={handleChange}
+                isInvalid={!!formErrors.answer}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.answer}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-                <Form.Group className="mb-3">
-                  <Form.Label>ترتیب</Form.Label>
-                  <Form.Control
-                    type="number"
-                    name="order"
-                    value={formData.order}
-                    onChange={handleChange}
-                    isInvalid={!!formErrors.order}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.order}
-                  </Form.Control.Feedback>
-                </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>ترتیب</Form.Label>
+              <Form.Control
+                type="number"
+                name="order"
+                value={formData.order}
+                onChange={handleChange}
+                isInvalid={!!formErrors.order}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.order}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-                <Form.Group className="mb-3">
-                  <Form.Check
-                    type="checkbox"
-                    label="فعال باشد"
-                    name="isActive"
-                    checked={formData.isActive}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Check
+                type="checkbox"
+                label="فعال باشد"
+                name="isActive"
+                checked={formData.isActive}
+                onChange={handleChange}
+              />
+            </Form.Group>
 
-                <button type="submit" className="btn-custom-add rounded p-2">
-                  ثبت سوال
-                </button>
-              </Form>
-            </>
-          )}
-        </main>
-      </Row>
-    </Container>
+            <button type="submit" className="btn-custom-add rounded p-2">
+              ثبت سوال
+            </button>
+          </Form>
+        </>
+      )}
+    </section>
   );
 };
 

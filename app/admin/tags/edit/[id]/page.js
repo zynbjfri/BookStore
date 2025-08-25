@@ -70,7 +70,8 @@ const UpdateTag = () => {
     }
   };
   return (
-    <>
+  <section className='admin-section'>
+
       <div className="admin-header">
         <h4 className="my-4"> ویرایش برچسب :{name}</h4>
       </div>
@@ -99,7 +100,7 @@ const UpdateTag = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

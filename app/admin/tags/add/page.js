@@ -49,7 +49,8 @@ const AddTag = () => {
     }
   };
   return (
-    <>
+    <section className='admin-section'>
+
       <div className="admin-header">
         <h4 className="my-4">افزودن برچسب جدید</h4>
       </div>
@@ -79,7 +80,7 @@ const AddTag = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

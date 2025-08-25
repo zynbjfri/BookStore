@@ -4,6 +4,7 @@ import Sidebar from "@/app/components/ui/Sidebar";
 import { SidebarProvider } from "@/app/context/SidebarContext";
 import { useEffect, useState } from "react";
 import { DarkModeProvider } from "../context/DarkModeContext";
+import "../styles/darkMode.css";
 
 export default function AdminPanelLayout({ children }) {
   const [darkMode, setDarkMode] = useState(null);
@@ -18,7 +19,6 @@ export default function AdminPanelLayout({ children }) {
     }
 
     setDarkMode(mode);
-    document.body.classList.toggle("dark-mode", mode);
   }, []);
 
   if (darkMode === null) return null;

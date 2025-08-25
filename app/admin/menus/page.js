@@ -97,7 +97,7 @@ const Menus = () => {
   const totalPages = Math.ceil(menus.length / itemsPerPage);
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4>مدیریت منو ها</h4>
         <Link href="menus/add" className="btn-custom-add">
@@ -201,7 +201,7 @@ const Menus = () => {
           ) : null
         }
       />
-    </>
+    </section>
   );
 };
 

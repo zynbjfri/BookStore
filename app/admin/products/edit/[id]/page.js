@@ -8,7 +8,6 @@ import { Alert, Form, Image } from "react-bootstrap";
 const UpdateProduct = () => {
   const { id } = useParams();
   const router = useRouter();
-
   const [name, setName] = useState("");
   const [author, setAuthor] = useState("");
   const [image, setImage] = useState(null);
@@ -250,7 +249,7 @@ const UpdateProduct = () => {
   if (loading) return <GeneralLoading/>;
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 className="my-4">ویرایش محصول: {name}</h4>
       </div>
@@ -412,7 +411,7 @@ const UpdateProduct = () => {
           ثبت تغییرات
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

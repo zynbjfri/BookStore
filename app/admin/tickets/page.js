@@ -103,7 +103,7 @@ const Tickets = () => {
   const totalPages = Math.ceil(tickets.length / itemsPerPage);
 
   return (
-    <>
+    <section className='admin-section'>
       <div className="d-flex justify-content-between align-items-center m-3">
         <h4 className="my-4">مدیریت تیکت‌های پشتیبانی</h4>
       </div>
@@ -240,7 +240,7 @@ const Tickets = () => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </>
+    </section>
   );
 };
 

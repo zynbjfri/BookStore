@@ -108,7 +108,7 @@ export default function TicketDetail() {
   if (!ticket) return <GeneralError error={errorMessage || "تیکت یافت نشد"} />;
 
   return (
-    <div className="container my-4" dir="rtl">
+    <div className="container user-section my-4" dir="rtl">
       <h4>{ticket.title}</h4>
       <div className="text-muted mb-3">
         آخرین بروزرسانی:{" "}

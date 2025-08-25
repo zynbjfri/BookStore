@@ -52,7 +52,7 @@ const AddCategory = () => {
     }
   };
   return (
-    <>
+    <section className='admin-section'>
       <div className="admin-header">
         <h4 className="my-4">افزودن دسته بندی جدید</h4>
       </div>
@@ -82,7 +82,7 @@ const AddCategory = () => {
           ذخیره
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

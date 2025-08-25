@@ -204,7 +204,8 @@ const AddMenu = () => {
     form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
-    <>
+    <section className='admin-section'>
+
       <h2 className="my-4">افزودن منو جدید</h2>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
@@ -357,7 +358,7 @@ const AddMenu = () => {
           {submitLoading ? "در حال ذخیره..." : "ذخیره"}
         </button>
       </Form>
-    </>
+    </section>
   );
 };
 

@@ -88,103 +88,97 @@ const AddQuestion = () => {
   };
 
   return (
-    <Container fluid className="max-w-6xl mx-auto p-4">
-      <Row>
-        <main className="p-4">
-          <h2 className="mb-4 text-right">افزودن سوال جدید</h2>
+    <section className="admin-section">
+      <h2 className="mb-4 text-right">افزودن سوال جدید</h2>
 
-          {error && <GeneralError error={error} />}
+      {error && <GeneralError error={error} />}
 
-          {loading ? (
-            <GeneralLoading />
-          ) : (
-            <div>
-              {globalError && <Alert variant="danger">{globalError}</Alert>}
-              {message && <Alert variant="success">{message}</Alert>}
+      {loading ? (
+        <GeneralLoading />
+      ) : (
+        <div>
+          {globalError && <Alert variant="danger">{globalError}</Alert>}
+          {message && <Alert variant="success">{message}</Alert>}
 
-              <Form onSubmit={handleSubmit} className="text-right">
-                <Form.Group className="mt-4" controlId="question">
-                  <Form.Label className="fw-semibold">عنوان سوال:</Form.Label>
+          <Form onSubmit={handleSubmit} className="text-right">
+            <Form.Group className="mt-4" controlId="question">
+              <Form.Label className="fw-semibold">عنوان سوال:</Form.Label>
+              <Form.Control
+                type="text"
+                name="question"
+                value={form.question}
+                onChange={handleChange}
+                isInvalid={!!errors.question}
+              />
+              <Form.Control.Feedback type="invalid">
+                {errors.question}
+              </Form.Control.Feedback>
+            </Form.Group>
+
+            <Form.Group className="mt-4" controlId="answer">
+              <Form.Label className="fw-semibold">پاسخ سوال:</Form.Label>
+              <Form.Control
+                as="textarea"
+                name="answer"
+                value={form.answer}
+                onChange={handleChange}
+                rows={4}
+                isInvalid={!!errors.answer}
+              />
+              <Form.Control.Feedback type="invalid">
+                {errors.answer}
+              </Form.Control.Feedback>
+            </Form.Group>
+
+            <Row className="mt-4 align-items-center">
+              <Col xs={6} md={3}>
+                <Form.Group controlId="order">
+                  <Form.Label className="fw-semibold">ترتیب نمایش:</Form.Label>
                   <Form.Control
-                    type="text"
-                    name="question"
-                    value={form.question}
+                    type="number"
+                    name="order"
+                    value={form.order}
                     onChange={handleChange}
-                    isInvalid={!!errors.question}
+                    isInvalid={!!errors.order}
                   />
                   <Form.Control.Feedback type="invalid">
-                    {errors.question}
+                    {errors.order}
                   </Form.Control.Feedback>
                 </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mt-4">
+              <Col xs={6} md={3} className="mt-4 mt-md-0">
+                <Form.Check
+                  type="checkbox"
+                  name="isActive"
+                  label="فعال"
+                  checked={form.isActive}
+                  onChange={handleChange}
+                  className="fw-semibold"
+                />
+              </Col>
+            </Row>
 
-                <Form.Group className="mt-4" controlId="answer">
-                  <Form.Label className="fw-semibold">پاسخ سوال:</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    name="answer"
-                    value={form.answer}
-                    onChange={handleChange}
-                    rows={4}
-                    isInvalid={!!errors.answer}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {errors.answer}
-                  </Form.Control.Feedback>
-                </Form.Group>
-
-                <Row className="mt-4 align-items-center">
-                  <Col xs={6} md={3}>
-                    <Form.Group controlId="order">
-                      <Form.Label className="fw-semibold">
-                        ترتیب نمایش:
-                      </Form.Label>
-                      <Form.Control
-                        type="number"
-                        name="order"
-                        value={form.order}
-                        onChange={handleChange}
-                        isInvalid={!!errors.order}
-                      />
-                      <Form.Control.Feedback type="invalid">
-                        {errors.order}
-                      </Form.Control.Feedback>
-                    </Form.Group>
-                  </Col>
-                </Row>
-                <Row className="mt-4">
-                  <Col xs={6} md={3} className="mt-4 mt-md-0">
-                    <Form.Check
-                      type="checkbox"
-                      name="isActive"
-                      label="فعال"
-                      checked={form.isActive}
-                      onChange={handleChange}
-                      className="fw-semibold"
-                    />
-                  </Col>
-                </Row>
-
-                <div className="d-flex gap-3 mt-4">
-                  <button
-                    type="submit"
-                    className="btn-custom-add px-4 py-2 mx-3 rounded"
-                  >
-                    ثبت سوال
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => router.push("/admin/questions")}
-                    className="btn-custom-add px-4 py-2 rounded"
-                  >
-                    بازگشت
-                  </button>
-                </div>
-              </Form>
+            <div className="d-flex gap-3 mt-4">
+              <button
+                type="submit"
+                className="btn-custom-add px-4 py-2 mx-3 rounded"
+              >
+                ثبت سوال
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/admin/questions")}
+                className="btn-custom-add px-4 py-2 rounded"
+              >
+                بازگشت
+              </button>
             </div>
-          )}
-        </main>
-      </Row>
-    </Container>
+          </Form>
+        </div>
+      )}
+    </section>
   );
 };
 
