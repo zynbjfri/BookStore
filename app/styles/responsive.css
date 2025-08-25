@@ -17,9 +17,70 @@
      Media Query: max-width 992px
      ========================================================= */
 @media (max-width: 992px) {
+  /* start about us style  */
+
+  .about-us *:not(h1, h2, h3, h4, h5),
+  .employ *:not(h1, h2, h3, h4, h5),
+  .privacy *:not(h1, h2, h3, h4, h5),
+  .rules *:not(h1, h2, h3, h4, h5),
+  .shopping-guide *:not(h1, h2, h3, h4, h5) {
+    font-size: 16px;
+  }
+  .about-us h1,
+  .employ h1,
+  .privacy h1,
+  .rules h1,
+  .shopping-guide h1 {
+    font-size: 24px;
+  }
+  .about-us h2,
+  .employ h2,
+  .privacy h2,
+  .rules h2,
+  .shopping-guide h2 {
+    font-size: 23px;
+  }
+  .about-us h3,
+  .employ h3,
+  .privacy h3,
+  .rules h3,
+  .shopping-guide h3 {
+    font-size: 21px;
+  }
+  .about-us h4,
+  .employ h4,
+  .privacy h4,
+  .rules h4,
+  .shopping-guide h4 {
+    font-size: 20px;
+  }
+  .about-us h5,
+  .employ h5,
+  .privacy h5,
+  .rules h5,
+  .shopping-guide h5 {
+    font-size: 19px;
+  }
+
+  /* end about us style  */
+  /* start contact us style  */
+
+  .contact-us h1 {
+    font-size: 24px;
+  }
+  .card-style .icon {
+    font-size: 24px;
+  }
+  .card-style h5 {
+    font-size: 17px;
+  }
+
+  /* end contact us style  */
+
   .banner {
     height: 200px;
   }
+
   .admin-row {
     grid-template-columns: 1fr; /* یک ستون */
     justify-items: center;
@@ -70,6 +131,10 @@
   .header-fixed {
     height: 70px;
   }
+  .main-pt {
+    padding-top: 70px !important;
+  }
+
   .product-details-name {
     font-size: 1.1rem;
   }
@@ -257,6 +322,61 @@
      Media Query: max-width 576px
      ========================================================= */
 @media (max-width: 576px) {
+  /* start about us style  */
+
+  .about-us *:not(h1, h2, h3, h4, h5),
+  .employ *:not(h1, h2, h3, h4, h5),
+  .privacy *:not(h1, h2, h3, h4, h5),
+  .rules *:not(h1, h2, h3, h4, h5),
+  .shopping-guide *:not(h1, h2, h3, h4, h5) {
+    font-size: 14px;
+  }
+  .about-us h1,
+  .employ h1,
+  .privacy h1,
+  .rules h1,
+  .shopping-guide h1 {
+    font-size: 22px;
+  }
+
+  .about-us h2,
+  .employ h2,
+  .privacy h2,
+  .rules h2,
+  .shopping-guide h2 {
+    font-size: 21px;
+  }
+  .about-us h3,
+  .employ h3,
+  .privacy h3,
+  .rules h3,
+  .shopping-guide h3 {
+    font-size: 20px;
+  }
+  .about-us h4,
+  .employ h4,
+  .privacy h4,
+  .rules h4,
+  .shopping-guide h4 {
+    font-size: 19px;
+  }
+  .about-us h5,
+  .employ h5,
+  .privacy h5,
+  .rules h5,
+  .shopping-guide h5 {
+    font-size: 18px;
+  }
+  /* end about us style  */
+
+  /* start FAQ page style  */
+
+  .accordion-purple-border .accordion-header button {
+    font-size: 14px;
+  }
+
+  /* end FAQ page style  */
+
   .admin-card {
     flex: 1 1 90%;
     max-width: 90%;
@@ -309,9 +429,9 @@
   .viwe {
     font-size: 0.45rem !important;
   }
-  .content-wrapper {
+  /* .content-wrapper {
     padding-top: 100px !important;
-  }
+  } */
   .bg-singleProduct {
     margin-top: 70px !important;
   }

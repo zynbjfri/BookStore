@@ -22,14 +22,16 @@ const Privacy = () => {
         setError(err.message);
       })
       .finally(() => {
-        stopLoading()
+        stopLoading();
       });
   }, []);
 
   if (error) return <p className="text-center py-5 text-danger">{error}</p>;
 
   return (
-    <div dir="rtl" className="content-wrapper">
+    <div className="privacy pb-5 px-4 px-md-5">
+      <h1 className="font-bold mb-4 mt-5">حریم خصوصی</h1>
+
       <div dangerouslySetInnerHTML={{ __html: privacyHtml }} />
     </div>
   );

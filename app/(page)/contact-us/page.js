@@ -28,14 +28,14 @@ const ContactUs = () => {
   }, []);
 
   return (
-    <div className="container content-wrapper">
-      <h1 className="text-center mb-5">تماس با ما</h1>
+    <div className="contact-us container py-4 py-md-5 my-0 mt-sm-5 content-wrapper">
+      <h1 className="text-center mb-md-4 my-4 mt-sm-3 mt-md-0">تماس با ما</h1>
 
-      <div className="row text-center">
-        <div className="col-md-4 mb-4">
+      <div className="row px-3 text-center">
+        <div className="col-md-4 mb-4 mb-md-0">
           <div className="card-style">
-            <FaPhoneAlt size={30} className="icon mb-3" />
-            <h5 className="mb-2">شماره تماس</h5>
+            <FaPhoneAlt className="icon mb-2" />
+            <h5 className="mb-3">شماره تماس</h5>
             <p className="mb-1">{contactInfo.phone || "در حال بارگذاری..."}</p>
             <small className="text-muted">
               پاسخگویی:شنبه تا چهارشنبه از ساعت ۹ تا ۱۸
@@ -43,19 +43,19 @@ const ContactUs = () => {
           </div>
         </div>
 
-        <div className="col-md-4 mb-4">
+        <div className="col-md-4 mb-4 mb-md-0">
           <div className="card-style">
-            <FaEnvelope size={30} className="icon mb-3" />
-            <h5 className="mb-2">ایمیل</h5>
+            <FaEnvelope className="icon mb-2" />
+            <h5 className="mb-3">ایمیل</h5>
             <p className="mb-1">{contactInfo.email || "در حال بارگذاری..."}</p>
             <small className="text-muted">پاسخ در کمتر از ۲۴ ساعت</small>
           </div>
         </div>
 
-        <div className="col-md-4 mb-4">
+        <div className="col-md-4 mb-4 mb-md-0">
           <div className="card-style">
-            <FaMapMarkerAlt size={30} className="icon mb-3" />
-            <h5 className="mb-2">آدرس</h5>
+            <FaMapMarkerAlt className="icon mb-2" />
+            <h5 className="mb-3">آدرس</h5>
             <p className="mb-1">
               {contactInfo.address || "در حال بارگذاری..."}
             </p>

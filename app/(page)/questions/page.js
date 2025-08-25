@@ -96,12 +96,11 @@ export default function FAQ() {
   };
 
   return (
-    <div className="content-wrapper">
-      <div className="books-header">
+    <div className="content-wrapper px-4 px-md-5">
+      <div className="books-header my-4 px-0">
         <h2>سوالات متداول</h2>
-
         <button
-          className="btn-custom-file"
+          className="btn-custom-add"
           variant="primary"
           onClick={() => setShowModal(true)}
         >
