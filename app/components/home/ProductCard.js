@@ -1,16 +1,48 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaCartPlus, FaHeadphones, FaUser } from "react-icons/fa";
 import { useCart } from "@/app/context/CartContext";
 import { useSession } from "next-auth/react";
 
 const ProductCard = ({ product }) => {
-  const { addToCart } = useCart();
+  const { cart, addToCart } = useCart();
   const { data: session } = useSession();
   const [localError, setLocalError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isInCart, setIsInCart] = useState(false);
+  const [hasPurchased, setHasPurchased] = useState(false);
+
+  // چک کردن سبد خرید
+  useEffect(() => {
+    if (cart) {
+      setIsInCart(cart.items.some((item) => item.product?._id === product._id));
+    }
+  }, [cart, product._id]);
+
+  // چک کردن خرید قبلی
+  useEffect(() => {
+    if (session?.user && session.user.role !== "admin") {
+      const checkPurchase = async () => {
+        setLoading(true);
+        try {
+          const res = await fetch(`/api/order/check?productId=${product._id}`, {
+            credentials: "include",
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          setHasPurchased(data.hasPurchased);
+        } catch (error) {
+          console.error("Error checking purchase:", error);
+          setLocalError("خطا در بررسی وضعیت خرید");
+        } finally {
+          setLoading(false);
+        }
+      };
+      checkPurchase();
+    }
+  }, [session, product._id]);
 
   const hasDiscount =
     typeof product.discountedPrice === "number" &&
@@ -44,10 +76,51 @@ const ProductCard = ({ product }) => {
     }
   };
 
+  let buttonContent;
+  if (hasPurchased) {
+    buttonContent = (
+      <Link href="/orders">
+        <button
+          className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
+          disabled={loading}
+          title="رفتن به سفارشات و خواندن"
+          aria-label="رفتن به سفارشات و خواندن"
+        >
+          رفتن به سفارشات و خواندن
+        </button>
+      </Link>
+    );
+  } else if (isInCart) {
+    buttonContent = (
+      <Link href="/cart">
+        <button
+          className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-gray-500 text-white rounded hover:bg-gray-600 disabled:opacity-50"
+          disabled={loading}
+          title="مشاهده سبد خرید و پرداخت"
+          aria-label="مشاهده سبد خرید و پرداخت"
+        >
+          مشاهده سبد خرید و پرداخت
+        </button>
+      </Link>
+    );
+  } else {
+    buttonContent = (
+      <button
+        onClick={handleAddToCart}
+        disabled={loading || session?.user?.role === "admin"}
+        className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+        title="افزودن به سبد خرید"
+        aria-label="افزودن به سبد خرید"
+      >
+        {loading ? "در حال افزودن..." : <FaCartPlus />}
+      </button>
+    );
+  }
+
   return (
     <section className="item">
       <section className="lazyload-item-wrapper">
-        <section className="product flex flex-column items-center align-items-center ">
+        <section className="product flex flex-column items-center align-items-center">
           <Link
             className="product-link w-full"
             href={`/products/${product._id}`}
@@ -77,14 +150,13 @@ const ProductCard = ({ product }) => {
               </h6>
               <p className="product-author flex items-center justify-center gap-1">
                 <FaUser
-                  className=" mx-1"
+                  className="mx-1"
                   title="نویسنده"
                   aria-label="نویسنده"
                 />
                 {product.author ? product.author : "ناشناس"}
               </p>
             </section>
-
             <section className="product-price-wrapper flex items-center justify-center gap-2 mt-1">
               {hasDiscount ? (
                 <>
@@ -104,15 +176,7 @@ const ProductCard = ({ product }) => {
               )}
             </section>
           </Link>
-          <button
-            onClick={handleAddToCart}
-            disabled={loading || session?.user?.role === "admin"}
-            className="add-to-cart-btn mt-2 flex items-center justify-center gap-1 p-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
-            title="افزودن به سبد خرید"
-            aria-label="افزودن به سبد خرید"
-          >
-            {loading ? "در حال افزودن..." : <FaCartPlus />}
-          </button>
+          {buttonContent}
           {localError && <p className="text-danger mt-2">{localError}</p>}
         </section>
       </section>
