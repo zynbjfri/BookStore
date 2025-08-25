@@ -39,7 +39,7 @@ export default function RootLayoutClient({ children }) {
                   {!hideHeaderFooter && <PageLoader />}
                   {!hideHeaderFooter && <Header />}
                   {!hideHeaderFooter && (
-                    <div style={{ paddingTop: "200px" }}>
+                    <div className="main-pt">
                       <main className="flex-grow-1 d-flex flex-column p-0 m-0 bg-light-purple">
                         {children}
                       </main>

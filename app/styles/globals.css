@@ -563,7 +563,7 @@ input[type="number"]::-webkit-outer-spin-button {
   position: relative;
   width: 100%;
   height: 350px;
-  margin-top: 150px;
+  /* margin-top: 150px; */
 }
 .admin-title {
   font-size: 1.5rem;
@@ -1129,9 +1129,7 @@ header {
   background: var(--primary-bg, var(--base-white));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
-.margin-top {
-  margin-top: 180px;
-}
+
 .padding-top {
   padding-top: 1.5rem;
 }
@@ -1445,6 +1443,10 @@ header {
 .custom-table {
   margin-top: 1rem;
 }
+.main-pt {
+  padding-top: 150px !important;
+}
+
 .footer {
   background-color: var(--base-white);
   border-top: 1px solid #e5e7eb;
@@ -1652,7 +1654,7 @@ header {
 
 .bg-singleProduct {
   background-color: #f3f3f7;
-  margin-top: 150px;
+  /* margin-top: 150px; */
 }
 
 .text-description {
