@@ -109,7 +109,6 @@ export default function FAQ() {
         </button>
       </div>
 
-      {loading && <p className="status-message">در حال بارگذاری...</p>}
       <Accordion className="accordion-purple-border">
         {questions.map((q, idx) => (
           <Accordion.Item eventKey={idx.toString()} key={q._id}>

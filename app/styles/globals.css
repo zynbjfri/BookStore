@@ -1,3 +1,5 @@
+/* start general style  */
+
 @font-face {
   font-family: Vazirmatn;
   src: url("../fonts/webfonts/Vazirmatn-Thin.woff2") format("woff2");
@@ -70,6 +72,10 @@
   font-display: swap;
 }
 
+* {
+  direction: rtl;
+}
+
 body,
 html {
   font-family: Vazirmatn, sans-serif !important;
@@ -88,10 +94,25 @@ html {
   --highlight-text: #888;
   --bg-color: #270a4c;
   --category-btn: #71347b;
-  --active-btn:#551a8b;
-  --base-white:#ffffff;
-  --border-bg:#ccc;
+  --active-btn: #551a8b;
+  --base-white: #ffffff;
+  --border-bg: #ccc;
 }
+
+/* end general style  */
+
+/* start about us style  */
+
+.about-us *:not(h1){
+
+  font-size: 18px;
+  text-align: justify;
+
+}
+
+
+/* end about us style  */
+
 body.dark-mode .admin-container.dark-mode {
   --primary-bg: #121212;
   --text-color: #e0e0e0;
@@ -513,7 +534,7 @@ input[type="number"]::-webkit-outer-spin-button {
   position: absolute;
   top: 100%; /* دقیقاً زیر منوی اصلی */
   left: 0;
-  background:  var(--base-white);;
+  background: var(--base-white);
   border: 1px solid #ddd;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   margin-top: 4px;
@@ -660,7 +681,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 /* کارت محصول */
 .item {
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
@@ -836,7 +857,7 @@ input[type="number"]::-webkit-outer-spin-button {
   top: 110%;
   left: 0;
   right: 0;
-  background-color:  var(--base-white);;
+  background-color: var(--base-white);
   border: 1px solid var(--border-bg);
   border-radius: 4px;
   max-height: 200px;
@@ -895,8 +916,8 @@ button:hover .icon-wrapper {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  border: 2px solid  var(--base-white);;
-  background-color:  var(--base-white);;
+  border: 2px solid var(--base-white);
+  background-color: var(--base-white);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -973,7 +994,7 @@ button:hover .icon-wrapper {
   margin-bottom: 20px;
 }
 .order-card {
-  background:  var(--base-white);
+  background: var(--base-white);
   border-radius: 12px;
   padding: 15px;
   margin-bottom: 20px;
@@ -1084,7 +1105,7 @@ button:hover .icon-wrapper {
   background: var(--sidebar-bg);
   transition: all 0.3s;
   cursor: pointer;
-  color:  var(--base-white);
+  color: var(--base-white);
   padding: 5px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -1105,7 +1126,7 @@ header {
   width: 100%;
   height: 150px;
   z-index: 2000;
-  background: var(--primary-bg,  var(--base-white));
+  background: var(--primary-bg, var(--base-white));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 .margin-top {
@@ -1118,7 +1139,7 @@ header {
   position: absolute;
   top: 8px;
   right: 8px;
-  color:  var(--base-white);;
+  color: var(--base-white);
   background-color: rgba(0, 0, 0, 0.6);
   border-radius: 50%;
   padding: 4px;
@@ -1154,12 +1175,12 @@ header {
 }
 .modal-header-purple {
   background-color: #6f42c1 !important;
-  color:  var(--base-white) !important;
+  color: var(--base-white) !important;
 }
 
 .modal-body-purple {
   background-color: #8e63d6;
-  color:  var(--base-white);
+  color: var(--base-white);
   text-align: center;
   font-weight: bold;
   font-size: 0.75rem;
@@ -1182,7 +1203,7 @@ header {
   top: 0;
   right: 0;
   background-color: red;
-  color:  var(--base-white);
+  color: var(--base-white);
   font-size: 10px;
   font-weight: bold;
   border-radius: 50%;
@@ -1204,7 +1225,7 @@ header {
   transform: translateX(-50%);
   margin-top: 0.5rem;
   padding: 0.5rem;
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   border: 1px solid #ddd;
   border-radius: 0.25rem;
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
@@ -1263,7 +1284,7 @@ header {
   height: 10px;
   background-color: red;
   border-radius: 50%;
-  border: 2px solid  var(--base-white);
+  border: 2px solid var(--base-white);
 }
 
 .notification-popup {
@@ -1272,7 +1293,7 @@ header {
   right: 50%;
   transform: translateX(50%);
   min-width: 220px;
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   padding: 8px 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   border-radius: 6px;
@@ -1332,7 +1353,7 @@ header {
   width: 100%;
   max-height: 300px;
   overflow-y: auto;
-  background:  var(--base-white);
+  background: var(--base-white);
   border: 1px solid var(--border-bg);
   border-radius: 0.25rem;
   z-index: 1100;
@@ -1362,7 +1383,7 @@ header {
 }
 
 .mobile-menu {
-  background:  var(--base-white);
+  background: var(--base-white);
   width: max-content;
   min-width: 250px;
   position: fixed;
@@ -1425,7 +1446,7 @@ header {
   margin-top: 1rem;
 }
 .footer {
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   border-top: 1px solid #e5e7eb;
   font-size: 0.875rem;
   color: #374151;
@@ -1517,7 +1538,7 @@ header {
 
 /* کانتینر داخلی */
 .books-container {
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   padding: 3px;
 }
 
@@ -1567,8 +1588,8 @@ header {
 .pagination-button {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  background-color: #9925eb; 
-  color:  var(--base-white);
+  background-color: #9925eb;
+  color: var(--base-white);
   font-weight: 500;
   border: none;
   cursor: pointer;
@@ -1578,7 +1599,7 @@ header {
   padding: 6px 12px;
   margin: 0 -3px;
   border: 1px solid #ddd;
-  background:  var(--base-white);
+  background: var(--base-white);
   cursor: pointer;
   border-radius: 6px;
   font-size: 12px;
@@ -1586,13 +1607,13 @@ header {
 }
 .pagination-page.active {
   background: var(--active-color);
-  color:  var(--base-white);
+  color: var(--base-white);
   font-weight: bold;
 }
 
 .pagination-button:hover,
 .pagination-page:hover {
-  background-color: #be5be5; 
+  background-color: #be5be5;
 }
 .pagination-button:disabled {
   background-color: #d1d5db;
@@ -1615,7 +1636,7 @@ header {
 }
 
 .status-message {
-  font-size: 0.875rem; 
+  font-size: 0.875rem;
   color: #555;
   text-align: center;
   margin-top: 1rem;
@@ -1742,7 +1763,7 @@ header {
   background-color: #64258e;
   border: none;
   padding: 10px 25px;
-  color:  var(--base-white);
+  color: var(--base-white);
   font-size: 18px;
   border-radius: 5px;
   margin-right: 10px;
@@ -1806,7 +1827,7 @@ header {
   text-align: center;
 }
 .fancy-error-container {
-  background: linear-gradient(135deg,  var(--base-white),  var(--base-white));
+  background: linear-gradient(135deg, var(--base-white), var(--base-white));
 }
 
 body.dark-mode .fancy-error-container {
@@ -1814,7 +1835,7 @@ body.dark-mode .fancy-error-container {
 }
 
 .fancy-error-card {
-  background-color:  var(--base-white);
+  background-color: var(--base-white);
   max-width: 400px;
   width: 90%;
   text-align: center;
@@ -1868,7 +1889,7 @@ body.dark-mode .fancy-error-icon {
 
 .retry-btn {
   background-color: #d863ff;
-  color:  var(--base-white);
+  color: var(--base-white);
   font-weight: bold;
   padding: 0.5rem 1.5rem;
   border-radius: 50px;

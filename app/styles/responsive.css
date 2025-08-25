@@ -1,43 +1,51 @@
 /* =========================================================
    Media Query: min-width 992px
    ========================================================= */
-   @media (min-width: 992px) {
-    .books-grid {
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    }
-    .admin-row {
-      justify-content: start; /* وسط یا چپ چین */
-    }
-    .admin-card {
-      font-size: 1rem;
-    }
+@media (min-width: 992px) {
+  .books-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   }
-  
-  /* =========================================================
+  .admin-row {
+    justify-content: start; /* وسط یا چپ چین */
+  }
+  .admin-card {
+    font-size: 1rem;
+  }
+}
+
+/* =========================================================
      Media Query: max-width 992px
      ========================================================= */
-  @media (max-width: 992px) {
-    .banner {
-      height: 200px;
-    }
-    .admin-row {
-      grid-template-columns: 1fr; /* یک ستون */
-      justify-items: center;
-    }
-    .social-section {
-      display: none !important;
-    }
-    .books-grid {
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    }
-    .admin-card {
-      font-size: 1rem;
-    }
-    .footer-links {
-      gap: 1.5rem;
-    }
+@media (max-width: 992px) {
+  /* start about us style  */
+
+  .about-us *:not(h1) {
+    font-size: 16px;
   }
-  
+
+  /* end about us style  */
+
+  .banner {
+    height: 200px;
+  }
+  .admin-row {
+    grid-template-columns: 1fr; /* یک ستون */
+    justify-items: center;
+  }
+  .social-section {
+    display: none !important;
+  }
+  .books-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+  .admin-card {
+    font-size: 1rem;
+  }
+  .footer-links {
+    gap: 1.5rem;
+  }
+}
+
 @media (max-width: 767.98px) {
   .sidebar {
     position: fixed;
@@ -58,7 +66,7 @@
   .sidebar.sidebar-open {
     right: 0;
   }
-  .categories-list  {
+  .categories-list {
     display: none !important;
   }
 
@@ -260,6 +268,13 @@
      Media Query: max-width 576px
      ========================================================= */
 @media (max-width: 576px) {
+    /* start about us style  */
+
+  .about-us *:not(h1) {
+    font-size: 16px;
+  }
+
+  /* end about us style  */
   .admin-card {
     flex: 1 1 90%;
     max-width: 90%;
@@ -378,7 +393,7 @@
     min-width: 24px;
     height: 24px;
   }
-  .loading-text{
+  .loading-text {
     display: none !important;
   }
 }
@@ -468,8 +483,7 @@
   .books-grid {
     grid-template-columns: repeat(1, 1fr);
   }
-  .loading-text{
+  .loading-text {
     display: none !important;
   }
 }
-
