@@ -2,7 +2,6 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
-
 const persianMonths = [
   "فروردین",
   "اردیبهشت",
@@ -17,7 +16,6 @@ const persianMonths = [
   "بهمن",
   "اسفند",
 ];
-
 const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
   // شمارش وضعیت سفارش‌ها
   const getOrdersStatusCounts = (list) => {
@@ -39,16 +37,17 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
   // چارت کاربران
   const usersChartOptions = {
     chart: {
-      spacingBottom: -10, // فضای کافی زیر نمودار
+      spacingBottom: -10,
     },
     title: { text: "کاربران جدید ماهانه" },
     xAxis: {
       categories: persianMonths,
-      lineWidth: 1, // خط محور
-      tickLength: 5, // طول خط تیک‌های کوچک
+      lineWidth: 1,
+      tickLength: 5,
       labels: {
-        y: 20,       // جابجایی عمودی متن
-        align: "center",      },
+        y: 20,
+        align: "center",
+      },
     },
     yAxis: { title: { text: "تعداد کاربران" } },
     series: [{ name: "کاربران", data: monthlyUserCounts, color: "#c7a3ff" }],
@@ -56,11 +55,7 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
     legend: { enabled: false },
     tooltip: {
       useHTML: true,
-      style: {
-        width: "300px",
-        direction: "rtl",
-        textAlign: "right",
-      },
+      className: "custom-tooltip",
     },
   };
 
@@ -87,11 +82,7 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
     credits: { enabled: false },
     tooltip: {
       useHTML: true,
-      style: {
-        width: "300px",
-        direction: "rtl",
-        textAlign: "right",
-      },
+      className: "custom-tooltip",
     },
   };
 
@@ -108,11 +99,7 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
 
     tooltip: {
       useHTML: true,
-      style: {
-        width: "300px",
-        direction: "rtl",
-        textAlign: "right",
-      },
+      className: "custom-tooltip",
     },
   };
 

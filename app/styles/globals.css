@@ -1913,3 +1913,8 @@ header {
 .retry-btn:hover {
   transform: scale(1.05);
 }
+.custom-tooltip{
+  width: 300px;
+  direction: "rtl";
+  text-align: "right";
+}
