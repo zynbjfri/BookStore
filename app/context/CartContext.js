@@ -13,8 +13,8 @@ export function CartProvider({ children }) {
   const { data: session, status } = useSession();
 
   useEffect(() => {
+    if (status === "loading") return; 
     async function fetchCart() {
-      // اگر کاربر ادمین است، سبد خرید را خالی نگه می‌داریم
       if (status === "authenticated" && session?.user?.role === "admin") {
         console.log("Admin user, skipping cart fetch");
         setCart({ items: [], discountPrice: 0 });
@@ -33,7 +33,10 @@ export function CartProvider({ children }) {
         }
 
         const data = await res.json();
-        setCart(data && data.items ? data : { items: [], discountPrice: 0 });
+        setCart({
+          items: Array.isArray(data.items) ? data.items : [],
+          discountPrice: data.discountPrice || 0,
+        });
       } catch (error) {
         setError("خطایی در دریافت سبد خرید رخ داده است");
         setCart({ items: [], discountPrice: 0 });
@@ -96,64 +99,73 @@ export function CartProvider({ children }) {
     }
   }
 
-  async function addToCart(product) {
-    if (isUpdating.current) return;
-    isUpdating.current = true;
+async function addToCart(product) {
+  if (isUpdating.current) return;
+  isUpdating.current = true;
 
-    try {
-      setUpdatingItem(product.id);
-      setError(null);
+  try {
+    setUpdatingItem(product.id);
+    setError(null);
 
-      // به‌روزرسانی خوش‌بینانه
-      const newItem = {
-        product: {
-          _id: product.id,
-          name: product.name,
-          price: product.price,
-          discountedPrice: product.discountedPrice || 0,
-          imageUrl: product.imageUrl,
-        },
-      };
-
-      setCart((prev) => {
-        const exists = prev.items.find((i) => i.product?._id === product.id);
-        if (exists) {
-          return prev;
-        }
-        return {
-          ...prev,
-          items: [...prev.items, newItem],
-        };
-      });
-
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.id }),
-        credentials: "include",
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(
-          errorData.error || "مشکلی در اضافه کردن به سبد خرید پیش آمده است"
-        );
-      }
-
-      const updatedCart = await res.json();
-      setCart(updatedCart);
-    } catch (error) {
-      setError(error.message || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
-      setCart((prev) => ({
-        ...prev,
-        items: prev.items.filter((item) => item.product?._id !== product.id),
-      }));
-    } finally {
-      setUpdatingItem(null);
-      isUpdating.current = false;
+    // اعتبارسنجی product.id
+    if (!product.id || typeof product.id !== "string") {
+      throw new Error("شناسه محصول نامعتبر است");
     }
-  }
 
+    const newItem = {
+      product: {
+        _id: product.id,
+        name: product.name,
+        price: product.price,
+        discountedPrice: product.discountedPrice || 0,
+        imageUrl: product.imageUrl,
+      },
+    };
+
+    setCart((prev) => {
+      const items = Array.isArray(prev.items) ? prev.items : [];
+      const exists = items.find((i) => i.product?._id === product.id);
+      if (exists) {
+        return prev;
+      }
+      return {
+        ...prev,
+        items: [...items, newItem],
+      };
+    });
+
+    console.log("Sending request to /api/cart with productId:", product.id);
+    const res = await fetch("/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: product.id }),
+      credentials: "include",
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      console.error("Server error:", errorData);
+      throw new Error(errorData.error || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
+    }
+
+    const updatedCart = await res.json();
+    setCart({
+      items: Array.isArray(updatedCart.items) ? updatedCart.items : [],
+      discountPrice: updatedCart.discountPrice || 0,
+    });
+  } catch (error) {
+    setError(error.message || "مشکلی در اضافه کردن به سبد خرید پیش آمده است");
+    setCart((prev) => ({
+      ...prev,
+      items: (Array.isArray(prev.items) ? prev.items : []).filter(
+        (item) => item.product?._id !== product.id
+      ),
+    }));
+  } finally {
+    setUpdatingItem(null);
+    isUpdating.current = false;
+  }
+}
   async function removeFromCart(productId) {
     if (isUpdating.current) return;
     isUpdating.current = true;

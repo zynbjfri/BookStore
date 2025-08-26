@@ -14,7 +14,7 @@
 
 .cart-img {
   overflow: hidden;
-  width: 10rem;
+  width: 7rem;
   height: 10rem;
   margin: auto 2rem;
 }
@@ -93,17 +93,6 @@
   background-color: #8f1faf;
 }
 
-.cart-delete {
-  color: #666666;
-  transition: 0.4s;
-}
-
-.cart-delete:hover {
-  color: #dc3545;
-  transition: 0.4s;
-  cursor: pointer;
-}
-
 .cart-add-btn {
   color: #efefef;
   background-color: #73138e;
@@ -147,9 +136,6 @@
   color: #73138e;
 }
 
-.cart-body {
-  margin-top: 200px;
-}
 .cart-btn * {
   font-size: 12px;
 }
@@ -210,14 +196,41 @@
   overflow-y: auto;
 }
 
-.content-header-link button {
+.delete-cart {
   background: none;
   border: none;
   padding: none;
   color: #73138e;
   transition: all 0.3s;
 }
+.delete-cart svg {
+  font-size: 15px;
+  margin: 0 8px;
+  color: #73138e;
+  transition: all 0.3s;
+}
 
-.content-header-link button:hover {
+.delete-cart:hover,
+.delete-cart:hover svg {
   color: var(--active-color);
+}
+
+.cart-item .section.text-success{
+font-size: 16px;
+}
+
+@media (max-width: 576px) {
+.delete-cart {
+
+  font-size: 14px;
+}
+.delete-cart svg {
+  font-size: 14px;
+  margin: 0 6px;
+}
+
+.cart-item .section.text-success{
+font-size: 16px;
+}
+
 }

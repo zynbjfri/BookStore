@@ -99,12 +99,11 @@ html {
   --border-bg: #ccc;
 }
 
-
 /* start about us / employ style  */
 
 .about-us *:not(h1, h2, h3, h4, h5),
 .employ *:not(h1, h2, h3, h4, h5),
-.privacy *:not(h1, h2, h3, h4, h5) ,
+.privacy *:not(h1, h2, h3, h4, h5),
 .rules *:not(h1, h2, h3, h4, h5),
 .shopping-guide *:not(h1, h2, h3, h4, h5) {
   font-size: 17px;
@@ -125,10 +124,10 @@ html {
   font-size: 26px;
 }
 .about-us h3,
-.employ h3 ,
+.employ h3,
 .privacy h3,
 .rules h3,
-.shopping-guide h3{
+.shopping-guide h3 {
   font-size: 24px;
 }
 .about-us h4,
@@ -139,10 +138,10 @@ html {
   font-size: 22px;
 }
 .about-us h5,
-.employ h5 ,
+.employ h5,
 .privacy h5,
 .rules h5,
-.shopping-guide h5{
+.shopping-guide h5 {
   font-size: 20px;
 }
 
@@ -555,7 +554,6 @@ input[type="number"]::-webkit-outer-spin-button {
   position: relative;
   width: 100%;
   height: 350px;
-  /* margin-top: 150px; */
 }
 .admin-title {
   font-size: 1.5rem;
@@ -778,7 +776,7 @@ input[type="number"]::-webkit-outer-spin-button {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.add-to-cart-btn {
+.product-card-btn {
   display: block;
   align-items: center;
   width: 100%;
@@ -794,9 +792,44 @@ input[type="number"]::-webkit-outer-spin-button {
   border: none;
 }
 
-.add-to-cart-btn:hover {
+.product-card-btn:hover {
   background-color: var(--active-btn);
 }
+
+.link-product {
+  text-decoration: none;
+  color: var(--category-btn) !important;
+  width: 100%;
+}
+
+.add-to-order-btn {
+  background-color: var(--base-white);
+  color: var(--category-btn) !important;
+  font-size: 0.8rem;
+  border: 2px solid var(--category-btn);
+  transition: all 0.3s ease !important;
+}
+
+.add-to-order-btn:hover {
+  background-color: var(--category-btn);
+  color: white !important;
+  font-size: 0.8rem;
+  border: 2px solid var(--category-btn);
+}
+
+.added-to-cart-btn {
+  background-color: var(--base-white);
+  color: var(--category-btn) !important;
+  transition: background-color 0.3s ease;
+  font-size: 0.8rem;
+}
+
+.added-to-cart-btn:hover {
+  background-color: var(--base-white);
+  color: var(--category-btn) !important;
+  transition: none;
+}
+
 .viwe {
   color: var(--active-btn);
   font-size: 0.7rem;
@@ -1821,7 +1854,6 @@ header {
   background: linear-gradient(135deg, var(--base-white), var(--base-white));
 }
 
-
 .fancy-error-card {
   background-color: var(--base-white);
   max-width: 400px;
@@ -1833,12 +1865,9 @@ header {
   transition: transform 0.3s ease;
 }
 
-
-
 .fancy-error-icon {
   color: #a735dc;
 }
-
 
 .bounce {
   animation: bounce 1s infinite;

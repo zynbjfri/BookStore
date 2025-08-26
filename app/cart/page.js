@@ -136,13 +136,16 @@ export default function Cart() {
       return;
     }
 
-    const payableAmount = cart.items.reduce(
-      (total, item) => total + (item.product?.price || 0),
-      0
-    ) - cart.items.reduce(
-      (total, item) => total + (item.product?.discountedPrice || 0),
-      0
-    ) - (cart.discountPrice || 0);
+    const payableAmount =
+      cart.items.reduce(
+        (total, item) => total + (item.product?.price || 0),
+        0
+      ) -
+      cart.items.reduce(
+        (total, item) => total + (item.product?.discountedPrice || 0),
+        0
+      ) -
+      (cart.discountPrice || 0);
 
     if (paymentMethod === "wallet") {
       if (session.user.balance < payableAmount) {
@@ -193,7 +196,6 @@ export default function Cart() {
             balance: newBalance,
           },
         });
-        showAlert(`پرداخت موفق! کد پیگیری: ${data.trackingCode}`, "success");
         router.push(
           `/cart/success?ref=${data.trackingCode}&amount=${data.amount}`
         );
@@ -202,9 +204,9 @@ export default function Cart() {
       }
     } catch (error) {
       showAlert(error.message || "خطا در ثبت سفارش", "danger");
+      setShowWalletConfirmModal(false);
     } finally {
       setIsSubmitting(false);
-      setShowWalletConfirmModal(false);
     }
   };
 
@@ -245,18 +247,18 @@ export default function Cart() {
   const payableAmount = totalPrice - totalDiscountedPrice - appliedDiscount;
 
   return (
-    <main className="main-body cart-body">
-      <section className="container-xxl">
-        <section className="content-header col-md-8 col-lg-9 d-flex justify-content-between align-items-center">
+    <>
+      <section className="container mt-5">
+        <section className="content-header col-md-8 col-lg-9 d-flex justify-content-between align-items-baseline">
           <h2 className="content-header-title">سبد خرید شما</h2>
           <section className="content-header-link">
             <button
+              className="delete-cart"
               onClick={() => setShowClearCartModal(true)}
               disabled={cart.items.length === 0}
-              className="btn btn-link text-danger"
             >
               خالی کردن سبد خرید
-              <FaTrash style={{ fontSize: "15px", margin: "0 8px" }} />
+              <FaTrash />
             </button>
           </section>
         </section>
@@ -274,66 +276,73 @@ export default function Cart() {
             <section className="content-wrapper bg-white rounded-2">
               {cart.items.map((item) => {
                 const name = item.product?.name || "محصول نامشخص";
+                const price = item.product?.price || 0;
                 const hasDiscount =
                   item.product?.discountedPrice &&
                   item.product.discountedPrice < item.product.price;
                 const discountAmount = hasDiscount
                   ? item.product.price - item.product.discountedPrice
                   : 0;
+                const finalPrice = hasDiscount ? discountAmount : price;
+
                 return (
                   <section
-                    className="cart-item d-md-flex py-3 border-bottom"
+                    className="cart-item d-flex flex-column flex-md-row justify-content-center justify-content-md-between align-items-center py-3 border-bottom"
                     key={item.product?._id || item._id}
                   >
-                    <section className="cart-img align-self-start flex-shrink-1">
-                      {item.product?.imageUrl ? (
-                        <Image
-                          src={item.product.imageUrl}
-                          width={80}
-                          height={150}
-                          alt={name}
-                          priority
-                        />
-                      ) : (
-                        <span>تصویر موجود نیست</span>
-                      )}
-                    </section>
-                    <section className="align-self-start w-100 mt-3 ms-3">
-                      <p className="fw-bold">{name}</p>
-                      <section className="mt-4">
-                        <section className="d-flex align-items-center">
-                          <section className="text-nowrap fw-bold text-header-cart">
-                            <del className="text-muted">
-                              {(item.product?.price || 0).toLocaleString()}
-                              تومان
-                            </del>
-                            {hasDiscount && (
-                              <span className="badge bg-danger ms-2">
-                                -{discountAmount.toLocaleString()} تومان
+                    <div className="d-flex flex-column flex-md-row justify-content-center justify-content-md-between align-items-center py-3">
+                      <section className="cart-img">
+                        {item.product?.imageUrl ? (
+                          <Image
+                            src={item.product.imageUrl}
+                            width={80}
+                            height={150}
+                            alt={name}
+                            priority
+                          />
+                        ) : (
+                          <span>تصویر موجود نیست</span>
+                        )}
+                      </section>
+                      <section>
+                        <p className="fw-bold">{name}</p>
+                        <section className="mt-4">
+                          <section className="d-flex justify-content-center justify-content-md-start">
+                            {hasDiscount ? (
+                              <div className="d-flex flex-column align-items-md-start">
+                                <div className="d-flex flex-column flex-lg-row align-items-center">
+                                  <del className="text-muted">
+                                    {price.toLocaleString()} تومان
+                                  </del>
+                                  <span className="badge my-2 my-md-1 my-lg-0 bg-danger ms-lg-2">
+                                    -{" "}
+                                    {item.product.discountedPrice.toLocaleString()}{" "}
+                                    تومان
+                                  </span>
+                                </div>
+                                <section className="text-success fw-bold mt-1 mt-md-2">
+                                  {finalPrice.toLocaleString()} تومان
+                                </section>
+                              </div>
+                            ) : (
+                              <span className="text-success fw-bold">
+                                {price.toLocaleString()} تومان
                               </span>
                             )}
                           </section>
                         </section>
-                        {hasDiscount && (
-                          <section className="text-danger mt-1">
-                            {item.product.discountedPrice.toLocaleString()}{" "}
-                            تومان
-                          </section>
-                        )}
                       </section>
-                    </section>
-                    <section className="align-self-end flex-shrink-1 d-flex">
+                    </div>
+                    <section className="d-flex align-self-md-end mb-md-4">
                       <button
-                        className="text-decoration-none ms-4 cart-delete d-flex me-2 btn btn-link text-danger"
+                        className="delete-cart"
                         onClick={() =>
                           removeFromCart(item.product?._id).catch(() => {
                             showAlert("خطا در حذف محصول", "danger");
                           })
                         }
                       >
-                        <FaTrash
-                          style={{ fontSize: "15px", margin: "0 8px" }}
-                        />
+                        <FaTrash />
                         حذف
                       </button>
                     </section>
@@ -472,7 +481,6 @@ export default function Cart() {
         </Modal.Footer>
       </Modal>
 
-      {/* مودال تایید پرداخت از کیف پول */}
       <Modal
         show={showWalletConfirmModal}
         onHide={() => setShowWalletConfirmModal(false)}
@@ -483,19 +491,20 @@ export default function Cart() {
         </Modal.Header>
         <Modal.Body>
           <p>
-            مبلغ {payableAmount.toLocaleString()} تومان از کیف پول شما کسر خواهد شد.
+            مبلغ {payableAmount.toLocaleString()} تومان از کیف پول شما کسر خواهد
+            شد.
           </p>
-          <p>موجودی فعلی: {session?.user?.balance?.toLocaleString() || 0} تومان</p>
-          <p>موجودی پس از پرداخت: {(session?.user?.balance - payableAmount)?.toLocaleString() || 0} تومان</p>
+          <p>
+            موجودی فعلی: {session?.user?.balance?.toLocaleString() || 0} تومان
+          </p>
+          <p>
+            موجودی پس از پرداخت:{" "}
+            {(session?.user?.balance - payableAmount)?.toLocaleString() || 0}{" "}
+            تومان
+          </p>
           <p>آیا مطمئن هستید؟</p>
         </Modal.Body>
         <Modal.Footer>
-          <Button
-            variant="secondary"
-            onClick={() => setShowWalletConfirmModal(false)}
-          >
-            لغو
-          </Button>
           <Button
             variant="primary"
             className="bg-cart text-white"
@@ -504,8 +513,14 @@ export default function Cart() {
           >
             {isSubmitting ? "در حال پردازش..." : "تأیید و پرداخت"}
           </Button>
+          <Button
+            variant="secondary"
+            onClick={() => setShowWalletConfirmModal(false)}
+          >
+            لغو
+          </Button>
         </Modal.Footer>
       </Modal>
-    </main>
+    </>
   );
 }
