@@ -43,7 +43,7 @@ export default async function SingleProduct({ params }) {
   }
 
   return (
-    <section className="bg-singleProduct">
+    <section>
       <section className="breadcrumb">
         <Breadcrumb name={product?.name} category={product?.category} />
       </section>

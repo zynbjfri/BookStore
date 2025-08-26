@@ -19,7 +19,6 @@ export async function GET(req) {
     await connectToDatabase();
     const session = await getServerSession({ req, ...authOptions });
 
-
     let cart;
     let response = NextResponse.json({}); // پاسخ اولیه
     let guestSessionId = null;
@@ -42,7 +41,6 @@ export async function GET(req) {
         select: "name price discountedPrice imageUrl fileType",
       });
     }
-
 
     if (!cart) {
       cart = new Cart({
@@ -110,6 +108,8 @@ export async function POST(req) {
       );
     }
 
+    console.log(productId);
+
     const product = await Product.findById(productId);
     if (!product) {
       return NextResponse.json(
@@ -117,6 +117,7 @@ export async function POST(req) {
         { status: 404 }
       );
     }
+    console.log(product);
 
     if (!cart) {
       cart = new Cart({
@@ -127,7 +128,9 @@ export async function POST(req) {
       });
     }
 
-    const existingItem = cart.items.find((item) => item.product?.toString() === productId);
+    const existingItem = cart.items.find(
+      (item) => item.product?.toString() === productId
+    );
     if (existingItem) {
       return NextResponse.json(
         { error: "این کتاب قبلاً به سبد خرید اضافه شده است" },
@@ -204,7 +207,9 @@ export async function DELETE(req) {
       cart.items = [];
       cart.discountPrice = 0;
     } else if (productId) {
-      cart.items = cart.items.filter((item) => item.product.toString() !== productId);
+      cart.items = cart.items.filter(
+        (item) => item.product.toString() !== productId
+      );
       if (cart.items.length === 0) {
         cart.discountPrice = 0;
       }

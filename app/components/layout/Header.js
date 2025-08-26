@@ -120,6 +120,7 @@ const Header = () => {
   // بستن CartDropdown با تغییر مسیر
   useEffect(() => {
     setCartDropdownOpen(false);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
   // مدیریت کلیک بیرون

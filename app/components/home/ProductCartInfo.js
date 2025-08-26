@@ -29,7 +29,11 @@ const ProductCartInfo = ({ product }) => {
 
       <section className="d-flex justify-content-between align-items-center">
         <p className="text-muted text-cart"> قیمت پرداخت</p>
-        <p className="fw-bolder">{payableAmount.toLocaleString()} تومان</p>
+        <p className="fw-bolder">
+          {payableAmount <= 0
+            ? "رایگان"
+            : `${payableAmount.toLocaleString()} تومان`}
+        </p>{" "}
       </section>
 
       {product?._id && (

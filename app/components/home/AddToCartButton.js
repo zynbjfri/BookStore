@@ -3,10 +3,11 @@ import { useCart } from "@/app/context/CartContext";
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { FaCartPlus, FaCheck } from "react-icons/fa";
 
 const AddToCartButton = ({ productId, productDetails }) => {
   const { cart, addToCart, error } = useCart();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [loading, setLoading] = useState(false);
   const [localError, setLocalError] = useState(null);
   const [isInCart, setIsInCart] = useState(false);
@@ -14,14 +15,17 @@ const AddToCartButton = ({ productId, productDetails }) => {
 
   // چک کردن سبد خرید
   useEffect(() => {
-    if (cart) {
+    console.log("Cart in AddToCartButton:", cart);
+    if (cart && Array.isArray(cart.items)) {
       setIsInCart(cart.items.some((item) => item.product?._id === productId));
+    } else {
+      setIsInCart(false);
     }
   }, [cart, productId]);
 
   // چک کردن خرید قبلی
   useEffect(() => {
-    if (session?.user && session.user.role !== "admin") {
+    if (status === "authenticated" && session?.user && session.user.role !== "admin") {
       const checkPurchase = async () => {
         setLoading(true);
         try {
@@ -40,10 +44,10 @@ const AddToCartButton = ({ productId, productDetails }) => {
       };
       checkPurchase();
     }
-  }, [session, productId]);
+  }, [session, status, productId]);
 
   const handleAddToCart = async () => {
-    if (session?.user?.role === "admin") {
+    if (status === "authenticated" && session?.user?.role === "admin") {
       setLocalError("ادمین‌ها نمی‌توانند به سبد خرید اضافه کنند");
       return;
     }
@@ -67,12 +71,25 @@ const AddToCartButton = ({ productId, productDetails }) => {
   };
 
   let buttonContent;
-  if (hasPurchased) {
+  if (status === "loading") {
+    buttonContent = (
+      <button
+        className="product-card-btn mt-2"
+        disabled
+        title="در حال بارگذاری..."
+        aria-label="در حال بارگذاری"
+      >
+        در حال بارگذاری...
+      </button>
+    );
+  } else if (hasPurchased) {
     buttonContent = (
       <Link href="/orders">
         <button
-          className="d-block cart-add-btn bg-green-500 text-white p-2 rounded hover:bg-green-600 disabled:opacity-50"
+          className="product-card-btn add-to-order-btn mt-2"
           disabled={loading}
+          title="رفتن به سفارشات و خواندن"
+          aria-label="رفتن به سفارشات و خواندن"
         >
           رفتن به سفارشات و خواندن
         </button>
@@ -80,32 +97,35 @@ const AddToCartButton = ({ productId, productDetails }) => {
     );
   } else if (isInCart) {
     buttonContent = (
-      <Link href="/cart">
-        <button
-          className="d-block cart-add-btn bg-gray-500 text-white p-2 rounded hover:bg-gray-600 disabled:opacity-50"
-          disabled={loading}
-        >
-          مشاهده سبد خرید و پرداخت
-        </button>
-      </Link>
+      <button
+        className="product-card-btn added-to-cart-btn mt-2"
+        disabled={loading}
+        title="به سبد خرید افزوده شد"
+        aria-label="افزوده شد"
+      >
+        افزوده شد <FaCheck />
+      </button>
     );
   } else {
+    const isAdmin = status === "authenticated" && session?.user?.role === "admin";
     buttonContent = (
       <button
         onClick={handleAddToCart}
-        disabled={loading || session?.user?.role === "admin"}
-        className="d-block cart-add-btn bg-blue-500 text-white p-2 rounded hover:bg-blue-600 disabled:opacity-50"
+        disabled={loading || isAdmin}
+        className="product-card-btn mt-2 text-white p-2 rounded hover:bg-blue-600 disabled:opacity-50"
+        title={isAdmin ? "ادمین‌ها نمی‌توانند به سبد خرید اضافه کنند" : "افزودن به سبد خرید"}
+        aria-label={isAdmin ? "غیرفعال برای ادمین" : "افزودن به سبد خرید"}
       >
-        {loading ? "در حال افزودن..." : "افزودن به سبد خرید"}
+        {loading ? "در حال افزودن..." : <FaCartPlus />}
       </button>
     );
   }
 
   return (
-    <section className="">
+    <section>
       {buttonContent}
-      {localError && <p className="text-danger mt-3">{localError}</p>}
-      {error && <p className="text-danger mt-3">{error}</p>}
+      {localError && <p className="text-danger mt-2">{localError}</p>}
+      {error && <p className="text-danger mt-2">{error}</p>}
     </section>
   );
 };
