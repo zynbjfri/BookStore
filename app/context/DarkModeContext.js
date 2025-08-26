@@ -7,12 +7,9 @@ export const DarkModeProvider = ({ children }) => {
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
-    // همیشه بر اساس ساعت سیستم تصمیم بگیر
     const hour = new Date().getHours();
-    const mode = hour >= 19 || hour < 6;
-
+    const mode = hour >= 17 || hour < 6;
     setDarkMode(mode);
-
     document.body.classList.toggle("dark-mode", mode);
     document.querySelectorAll(".admin-container").forEach((el) =>
       el.classList.toggle("dark-mode", mode)
