@@ -121,6 +121,8 @@ const Header = () => {
   useEffect(() => {
     setCartDropdownOpen(false);
     setMobileMenuOpen(false);
+    setShowResults(false);
+    
   }, [pathname]);
 
   // مدیریت کلیک بیرون

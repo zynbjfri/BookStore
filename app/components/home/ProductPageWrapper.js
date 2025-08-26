@@ -113,7 +113,7 @@ const ProductPageWrapper = ({
               showAuthor={showAuthor}
             />
 
-            <div className="d-flex justify-content-center mb-3 mt-3 p-5">
+            <div className="d-flex justify-content-center mb-md-3 mb-0 mt-3 p-4 p-md-5">
               <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
             </div>
           </div>

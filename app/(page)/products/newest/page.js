@@ -36,7 +36,7 @@ const NewBooks = () => {
   const currentBooks = books.slice(startIndex, endIndex);
 
   return (
-    <Row>
+    <div className="d-flex flex-column flex-md-row mt-4">
       <Col md={3}>
         <ProductPageWrapper
           fetchFunction={getRecentBooks}
@@ -78,7 +78,7 @@ const NewBooks = () => {
           </section>
         </section>
       </Col>
-    </Row>
+    </div>
   );
 };
 
