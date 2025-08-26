@@ -78,11 +78,6 @@ export const authOptions = {
         token.avatar = session.avatar; // آواتار جدید
       }
 
-      //  در هر درخواست (همیشه) مطمئن می‌شویم آخرین آواتار را داریم
-      if (!token.avatar) {
-        const dbUser = await User.findById(token.id).select("avatar");
-        token.avatar = dbUser?.avatar || null;
-      }
       if (trigger === "update" && session?.user) {
         token.firstname = session.user.firstname;
         token.lastname = session.user.lastname;
@@ -93,17 +88,38 @@ export const authOptions = {
 
       return token;
     },
-    async session({ session, token }) {
-      session.user = {
-        id: token.id,
-        firstname: token.firstname,
-        lastname: token.lastname,
-        phoneNumber: token.phoneNumber,
-        role: token.role,
-        isActive: token.isActive,
-        avatar: token.avatar,
-        balance: token.balance,
-      };
+    async session({ session, token, trigger }) {
+      await connectToDatabase();
+      // خواندن balance مستقیماً از دیتابیس
+      const dbUser = await User.findById(token.id).select(
+        "balance firstname lastname phoneNumber email role isActive avatar"
+      );
+      if (dbUser) {
+        session.user = {
+          id: token.id,
+          firstname: dbUser.firstname || token.firstname,
+          lastname: dbUser.lastname || token.lastname,
+          phoneNumber: dbUser.phoneNumber || token.phoneNumber,
+          email: dbUser.email || token.email,
+          role: dbUser.role || token.role,
+          isActive: dbUser.isActive ?? token.isActive,
+          avatar: dbUser.avatar || token.avatar,
+          balance: dbUser.balance ?? token.balance, // اولویت با دیتابیس
+        };
+      } else {
+        // در صورت عدم وجود کاربر در دیتابیس، از توکن استفاده شود
+        session.user = {
+          id: token.id,
+          firstname: token.firstname,
+          lastname: token.lastname,
+          phoneNumber: token.phoneNumber,
+          email: token.email,
+          role: token.role,
+          isActive: token.isActive,
+          avatar: token.avatar,
+          balance: token.balance,
+        };
+      }
       return session;
     },
   },

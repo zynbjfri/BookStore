@@ -1,11 +1,11 @@
+"use client";
 import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import { useEffect, useRef, useState } from "react";
 
-const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
+const OtpModal = ({ show, onHide, identifier, field, onSuccess, isSubmitting }) => {
   const [otpCode, setOtpCode] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [verifying, setVerifying] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -31,7 +31,8 @@ const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "خطا در ارسال کد تایید");
+      if (!res.ok) throw new Error(data.message || "خطا در ارسال کد تأیید");
+      setError("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -41,12 +42,12 @@ const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
 
   const handleVerify = async () => {
     if (!otpCode.trim()) {
-      setError("کد تایید را وارد کنید.");
+      setError("کد تأیید را وارد کنید.");
       return;
     }
-    setVerifying(true);
 
     try {
+      console.log("Verifying OTP:", { identifier, field, otpCode });
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -59,18 +60,17 @@ const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "کد تایید اشتباه است");
+      if (!res.ok) throw new Error(data.message || "کد تأیید اشتباه است");
 
-      onSuccess(otpCode);
+      await onSuccess();
       setOtpCode("");
       setError("");
       onHide();
     } catch (err) {
       setError(err.message);
-    } finally {
-      setVerifying(false);
     }
   };
+
   if (!identifier || !field) return null;
 
   return (
@@ -89,6 +89,7 @@ const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
             value={otpCode}
             onChange={(e) => setOtpCode(e.target.value)}
             placeholder="مثلاً 123456"
+            disabled={isSubmitting}
           />
         </Form.Group>
         {error && <p className="mt-2 text-danger">{error}</p>}
@@ -97,17 +98,25 @@ const OtpModal = ({ show, onHide, identifier, field, onSuccess }) => {
           variant="outline-primary"
           size="sm"
           onClick={reSendOtp}
-          disabled={sending}
+          disabled={sending || isSubmitting}
         >
-          {sending ? "در حال ارسال..." : "ارسال مجدد کد"}
+          {sending ? <Spinner size="sm" /> : "ارسال مجدد کد"}
         </Button>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={onHide}>
+        <Button
+          variant="secondary"
+          onClick={onHide}
+          disabled={isSubmitting}
+        >
           لغو
         </Button>
-        <Button variant="primary" onClick={handleVerify} disabled={verifying}>
-          {verifying ? <Spinner animation="border" size="sm" /> : "تایید"}
+        <Button
+          variant="primary"
+          onClick={handleVerify}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? <Spinner size="sm" /> : "تأیید"}
         </Button>
       </Modal.Footer>
     </Modal>

@@ -22,19 +22,34 @@ const Profile = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [errors, setErrors] = useState({});
-
-  // برای EditModal
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditModalSubmitting, setIsEditModalSubmitting] = useState(false);
+  const [isOtpModalSubmitting, setIsOtpModalSubmitting] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentField, setCurrentField] = useState("");
   const [currentValue, setCurrentValue] = useState("");
-
-  // برای OtpModal
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpField, setOtpField] = useState("");
-  const [otpIdentifier, setOtpIdentifier] = useState(""); // آدرس یا شماره‌ای که OTP می‌ره بهش
+  const [otpIdentifier, setOtpIdentifier] = useState("");
 
   const router = useRouter();
   const { data: session, update } = useSession();
+
+  // اعتبارسنجی سمت کلاینت
+  const validateField = (field, value) => {
+    const newErrors = { ...errors };
+    if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      newErrors.email = "ایمیل معتبر نیست.";
+    } else if (field === "phoneNumber" && !/^09\d{9}$/.test(value)) {
+      newErrors.phoneNumber = "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.";
+    } else if ((field === "firstname" || field === "lastname") && !/^[آ-ی]{2,}$/.test(value)) {
+      newErrors[field] = "فقط حروف فارسی با حداقل ۲ کاراکتر مجاز است.";
+    } else {
+      delete newErrors[field];
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   // خوندن اطلاعات فعلی
   useEffect(() => {
@@ -44,7 +59,7 @@ const Profile = () => {
           method: "GET",
           credentials: "include",
         });
-        if (!res.ok) setErrorMessage("خطا در دریافت اطلاعات");
+        if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
         const userData = await res.json();
         setForm(userData);
       } catch (err) {
@@ -56,31 +71,37 @@ const Profile = () => {
     };
     fetchData();
   }, []);
+
   useEffect(() => {
     if (successMessage || errorMessage) {
       const timer = setTimeout(() => {
         setSuccessMessage("");
         setErrorMessage("");
       }, 2000);
-
       return () => clearTimeout(timer);
     }
   }, [successMessage, errorMessage]);
+
   const handleEditClick = (field) => {
     setCurrentField(field);
-    setCurrentValue(form[field]);
+    setCurrentValue(form[field] || "");
     setShowEditModal(true);
   };
 
   const handleSaveField = async (field, value) => {
     const trimmedValue = value.trim();
+    if (!validateField(field, trimmedValue)) {
+      return;
+    }
+
     if (form[field] === trimmedValue) {
       setErrorMessage("مقداری جدید وارد نشده است.");
       return;
     }
-    // برای ایمیل و شماره موبایل ابتدا ارسال OTP انجام شود
-    if (field === "email" || field === "phoneNumber") {
-      try {
+
+    setIsEditModalSubmitting(true);
+    try {
+      if (field === "email" || field === "phoneNumber") {
         const res = await fetch("/api/auth/send-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -99,19 +120,11 @@ const Profile = () => {
         setOtpField(field);
         setOtpIdentifier(trimmedValue);
         setShowOtpModal(true);
-      } catch (err) {
-        throw new Error(err.message || "خطایی در ارسال کد تأیید رخ داد");
-      }
-      return;
-    }
-
-    // برای فیلدهای نام و نام خانوادگی)
-    if (field === "firstname" || field === "lastname") {
-      try {
+      } else if (field === "firstname" || field === "lastname") {
         const res = await fetch("/api/userPanel/profile", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ field, value: trimmedValue }),
+          body: JSON.stringify({ field, value: trimmedValue, isOtpVerified: false }),
         });
         const data = await res.json();
 
@@ -128,43 +141,66 @@ const Profile = () => {
             [field]: trimmedValue,
           },
         });
-        router.refresh();
-      } catch (err) {
-        setErrorMessage(err.message || "خطای ناشناخته در ذخیره اطلاعات");
-      }
-      return;
-    }
 
-    setErrorMessage("امکان ویرایش این فیلد وجود ندارد.");
+        // به جای رفرش، اطلاعات جدید رو بگیر
+        const profileRes = await fetch("/api/userPanel/profile", {
+          method: "GET",
+          credentials: "include",
+        });
+        if (profileRes.ok) {
+          const userData = await profileRes.json();
+          setForm(userData);
+        }
+      } else {
+        setErrorMessage("امکان ویرایش این فیلد وجود ندارد.");
+      }
+    } catch (err) {
+      setErrorMessage(err.message || "خطای ناشناخته در ذخیره اطلاعات");
+    } finally {
+      setIsEditModalSubmitting(false);
+    }
   };
 
   const handleSaveVerifiedField = async () => {
+    setIsOtpModalSubmitting(true);
     try {
+      console.log("Sending to PUT:", { otpField, otpIdentifier });
       const res = await fetch("/api/userPanel/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ field: otpField, value: otpIdentifier }),
+        body: JSON.stringify({ field: otpField, value: otpIdentifier, isOtpVerified: true }),
       });
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "خطا در ذخیره اطلاعات");
+      if (!res.ok) {
+        throw new Error(data.message || "خطا در ذخیره اطلاعات");
+      }
 
       setForm((prev) => ({ ...prev, [otpField]: otpIdentifier }));
       setSuccessMessage(
-        `${
-          otpField === "email" ? "ایمیل" : "شماره موبایل"
-        } با موفقیت تأیید و ذخیره شد.`
+        `${otpField === "email" ? "ایمیل" : "شماره موبایل"} با موفقیت تأیید و ذخیره شد.`
       );
-      //  بروزرسانی session در سمت کلاینت:
       await update({
         user: {
           ...session?.user,
           [otpField]: otpIdentifier,
         },
       });
-      router.refresh();
+
+      // به جای رفرش، اطلاعات جدید رو بگیر
+      const profileRes = await fetch("/api/userPanel/profile", {
+        method: "GET",
+        credentials: "include",
+      });
+      if (profileRes.ok) {
+        const userData = await profileRes.json();
+        setForm(userData);
+      }
+      setShowOtpModal(false);
     } catch (err) {
       setErrorMessage(err.message || "خطا در ذخیره فیلد تأیید شده");
+    } finally {
+      setIsOtpModalSubmitting(false);
     }
   };
 
@@ -200,10 +236,16 @@ const Profile = () => {
                   className="btn-custom-edit"
                   type="button"
                   onClick={() => handleEditClick("firstname")}
+                  disabled={isSubmitting}
                 >
-                  <AiOutlineEdit />
+                  {isSubmitting ? <Spinner size="sm" /> : <AiOutlineEdit />}
                 </button>
               </div>
+              {errors.firstname && (
+                <Form.Control.Feedback type="invalid">
+                  {errors.firstname}
+                </Form.Control.Feedback>
+              )}
             </Form.Group>
           </Col>
           <Col sm={6}>
@@ -219,12 +261,18 @@ const Profile = () => {
                 />
                 <button
                   className="btn-custom-edit"
-                  onClick={() => handleEditClick("lastname")}
                   type="button"
+                  onClick={() => handleEditClick("lastname")}
+                  disabled={isSubmitting}
                 >
-                  <AiOutlineEdit />
+                  {isSubmitting ? <Spinner size="sm" /> : <AiOutlineEdit />}
                 </button>
               </div>
+              {errors.lastname && (
+                <Form.Control.Feedback type="invalid">
+                  {errors.lastname}
+                </Form.Control.Feedback>
+              )}
             </Form.Group>
           </Col>
           <Col sm={6}>
@@ -240,15 +288,20 @@ const Profile = () => {
                 />
                 <button
                   className="btn-custom-edit"
-                  onClick={() => handleEditClick("email")}
                   type="button"
+                  onClick={() => handleEditClick("email")}
+                  disabled={isSubmitting}
                 >
-                  <AiOutlineEdit />
+                  {isSubmitting ? <Spinner size="sm" /> : <AiOutlineEdit />}
                 </button>
               </div>
+              {errors.email && (
+                <Form.Control.Feedback type="invalid">
+                  {errors.email}
+                </Form.Control.Feedback>
+              )}
             </Form.Group>
           </Col>
-
           <Col sm={6}>
             <Form.Group className="mb-3">
               <Form.Label>شماره موبایل :</Form.Label>
@@ -262,12 +315,18 @@ const Profile = () => {
                 />
                 <button
                   className="btn-custom-edit"
-                  onClick={() => handleEditClick("phoneNumber")}
                   type="button"
+                  onClick={() => handleEditClick("phoneNumber")}
+                  disabled={isSubmitting}
                 >
-                  <AiOutlineEdit />
+                  {isSubmitting ? <Spinner size="sm" /> : <AiOutlineEdit />}
                 </button>
               </div>
+              {errors.phoneNumber && (
+                <Form.Control.Feedback type="invalid">
+                  {errors.phoneNumber}
+                </Form.Control.Feedback>
+              )}
             </Form.Group>
           </Col>
           <Col sm={6}>
@@ -293,6 +352,7 @@ const Profile = () => {
         field={currentField}
         value={currentValue}
         onSave={handleSaveField}
+        isSubmitting={isEditModalSubmitting}
       />
 
       <OtpModal
@@ -301,6 +361,7 @@ const Profile = () => {
         identifier={otpIdentifier}
         field={otpField}
         onSuccess={handleSaveVerifiedField}
+        isSubmitting={isOtpModalSubmitting}
       />
     </section>
   );
