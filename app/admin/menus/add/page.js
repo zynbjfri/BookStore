@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Alert, Form, Button } from "react-bootstrap";
 import * as FaIcons from "react-icons/fa";
 import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const initialFormState = {
   title: "",
@@ -204,8 +205,7 @@ const AddMenu = () => {
     form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
-    <section className='admin-section'>
-
+    <section className="admin-section">
       <h2 className="my-4">افزودن منو جدید</h2>
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
@@ -336,7 +336,7 @@ const AddMenu = () => {
           >
             <option value="">ندارد (منوی اصلی)</option>
             {fetchLoading ? (
-              <option disabled>در حال بارگذاری منوها...</option>
+              <GeneralLoading />
             ) : (
               parentMenuOptions.map((menu) => (
                 <option key={menu._id} value={menu._id}>

@@ -34,9 +34,12 @@ const Sidebar = () => {
   }, [session]);
 
   const isAdmin = session?.user?.role === "admin";
-  const isActive = (path) => pathname === path;
-
-  const handleAvatarClick = () => {
+  const isActive = (path) => {
+    if (path === "/admin") {
+      return pathname === "/admin";
+    }
+    return pathname.startsWith(path); 
+  };  const handleAvatarClick = () => {
     if (isAdmin) fileInputRef.current?.click();
   };
 
@@ -89,7 +92,6 @@ const Sidebar = () => {
                 e.currentTarget.src = "/avatar.png";
               }}
               className="admin-avatar mb-2"
-
             />
             <input
               ref={fileInputRef}

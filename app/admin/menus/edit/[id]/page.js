@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Alert, Form, Spinner, Button } from "react-bootstrap";
 import { joinUrl, reverseUrlSegmentsIfPersian } from "@/app/utils/urlReverse";
 import * as FaIcons from "react-icons/fa";
+import GeneralLoading from "@/app/components/ui/GeneralLoading";
 
 const initialFormState = {
   title: "",
@@ -26,7 +27,7 @@ const UpdateMenu = () => {
   const [form, setForm] = useState(initialFormState);
   const [menuTitle, setMenuTitle] = useState("");
   const [parentMenuOptions, setParentMenuOptions] = useState([]);
-  const [fetchLoading, setFetchLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -87,7 +88,7 @@ const UpdateMenu = () => {
         console.error(err);
         setErrorMessage("مشکل در دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
       } finally {
-        setFetchLoading(false);
+        setLoading(false);
       }
     };
 
@@ -276,19 +277,13 @@ const UpdateMenu = () => {
     }
   };
 
-  if (fetchLoading)
-    return (
-      <div className="text-center py-5">
-        <Spinner animation="border" />
-      </div>
-    );
+  if (loading) return <GeneralLoading />;
 
   const IconComponent =
     form.icon && FaIcons[form.icon] ? FaIcons[form.icon] : null;
 
   return (
-    <section className='admin-section'>
-
+    <section className="admin-section">
       <div className="d-flex justify-content-between align-items-center">
         <h2 className="my-4">ویرایش منو :{menuTitle}</h2>
         <div className="mb-3">

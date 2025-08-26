@@ -15,9 +15,8 @@ export default function AdminPanelLayout({ children }) {
       mode = savedMode === "true";
     } else {
       const hour = new Date().getHours();
-      mode = hour >= 19 || hour < 6;
+      mode = hour >= 17 || hour < 6;
     }
-
     setDarkMode(mode);
   }, []);
 
