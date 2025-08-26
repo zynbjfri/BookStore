@@ -119,7 +119,7 @@ const Users = () => {
   const totalPages = Math.ceil(users.length / itemsPerPage);
 
   return (
-    <section className='admin-section'>
+    <section className="admin-section">
       <div className="admin-header">
         <h4 className="my-4">مدیریت کاربران</h4>
       </div>
@@ -139,7 +139,13 @@ const Users = () => {
         <GeneralLoading />
       ) : (
         <>
-          <Table striped bordered hover responsive className="align-middle custom-table">
+          <Table
+            striped
+            bordered
+            hover
+            responsive
+            className="align-middle custom-table"
+          >
             <thead>
               <tr>
                 <th>شناسه</th>
@@ -147,7 +153,6 @@ const Users = () => {
                 <th>نام کاربری</th>
                 <th>موبایل</th>
                 <th>ایمیل</th>
-                <th>تاریخ ثبت‌نام</th>
                 <th>نقش</th>
                 <th>عملیات</th>
               </tr>
@@ -160,7 +165,6 @@ const Users = () => {
                   <td>{user.username}</td>
                   <td>{user.phoneNumber}</td>
                   <td>{user.email}</td>
-                  <td>{formatPersianDate(user.createdAt)}</td>
                   <td>
                     <div
                       className={`rounded w-75 mx-auto text-center fw-bold ${

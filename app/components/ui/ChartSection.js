@@ -38,11 +38,30 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
 
   // چارت کاربران
   const usersChartOptions = {
+    chart: {
+      spacingBottom: -10, // فضای کافی زیر نمودار
+    },
     title: { text: "کاربران جدید ماهانه" },
-    xAxis: { categories: persianMonths },
+    xAxis: {
+      categories: persianMonths,
+      lineWidth: 1, // خط محور
+      tickLength: 5, // طول خط تیک‌های کوچک
+      labels: {
+        y: 20,       // جابجایی عمودی متن
+        align: "center",      },
+    },
     yAxis: { title: { text: "تعداد کاربران" } },
     series: [{ name: "کاربران", data: monthlyUserCounts, color: "#c7a3ff" }],
     credits: { enabled: false },
+    legend: { enabled: false },
+    tooltip: {
+      useHTML: true,
+      style: {
+        width: "300px",
+        direction: "rtl",
+        textAlign: "right",
+      },
+    },
   };
 
   // چارت سفارش‌ها
@@ -64,7 +83,16 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
         color: "#c7a3ff",
       },
     ],
+    legend: { enabled: false },
     credits: { enabled: false },
+    tooltip: {
+      useHTML: true,
+      style: {
+        width: "300px",
+        direction: "rtl",
+        textAlign: "right",
+      },
+    },
   };
 
   // چارت کتاب‌ها
@@ -76,6 +104,16 @@ const ChartSection = ({ monthlyUserCounts, monthlyBookCounts, payments }) => {
     series: [{ name: "کتاب‌ها", data: monthlyBookCounts, color: "#c7a3ff" }],
     credits: { enabled: false },
     exporting: { enabled: false },
+    legend: { enabled: false },
+
+    tooltip: {
+      useHTML: true,
+      style: {
+        width: "300px",
+        direction: "rtl",
+        textAlign: "right",
+      },
+    },
   };
 
   return (
