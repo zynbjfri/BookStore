@@ -179,19 +179,8 @@ export async function POST(req) {
         `پرداخت سفارش ${newOrder._id}`,
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/order/verify?orderId=${newOrder._id}`
       );
-    console.log({
-        transactionId: payment.authority,
-        user: session.user.id,
-        products: productIds,
-        amount: serverFinalPrice,
-        method: "zarinpal",
-        type: "productPayment",
-        status: "pending",
-        authority: payment.authority,
-        ipAddress,
-      });
 
-     const payy= await Payment.create({
+     await Payment.create({
         transactionId: payment.authority,
         user: session.user.id,
         products: productIds,

@@ -1,14 +1,13 @@
+"use client";
 import { useState, useEffect, useRef } from "react";
 import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import { emailRegex, nameRegex, phoneNumberRegex } from "@/app/utils/regex";
 
-const EditModal = ({ show, onHide, field, value, onSave }) => {
+const EditModal = ({ show, onHide, field, value, onSave, isSubmitting }) => {
   const [inputValue, setInputValue] = useState(value || "");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
 
-  // هر بار که مودال باز می‌شود مقدار ورودی و خطا رو ریست کن و فوکوس بزن روی input
   useEffect(() => {
     setInputValue(value || "");
     setError("");
@@ -33,7 +32,7 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
         return field;
     }
   };
-  // ساده‌ترین اعتبارسنجی مثلا خالی نبودن
+
   const validate = () => {
     const trimmed = inputValue.trim();
 
@@ -68,21 +67,15 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
       return false;
     }
 
+    setError("");
     return true;
   };
+
   const handleSave = async () => {
     if (!validate()) return;
 
-    setLoading(true);
-    try {
-      // اطلاع به والد که مقدار جدید ذخیره شود
-      await onSave(field, inputValue.trim());
-      setError("");
-    } catch (err) {
-      setError(err?.message || "خطایی رخ داده است.");
-    } finally {
-      setLoading(false);
-    }
+    await onSave(field, inputValue.trim());
+    // onHide توی handleSaveField توی Profile.jsx فراخوانی می‌شه
   };
 
   return (
@@ -100,7 +93,7 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
             onChange={(e) => setInputValue(e.target.value)}
             ref={inputRef}
             autoComplete="off"
-            disabled={loading}
+            disabled={isSubmitting}
             placeholder={`مقدار جدید ${getLabel(field)}`}
             autoFocus
           />
@@ -109,11 +102,11 @@ const EditModal = ({ show, onHide, field, value, onSave }) => {
       </Modal.Body>
 
       <Modal.Footer>
-        <Button variant="secondary" onClick={onHide} disabled={loading}>
+        <Button variant="secondary" onClick={onHide} disabled={isSubmitting}>
           انصراف
         </Button>
-        <Button variant="primary" onClick={handleSave} disabled={loading}>
-          {loading ? <Spinner size="sm" animation="border" /> : "ذخیره"}
+        <Button variant="primary" onClick={handleSave} disabled={isSubmitting}>
+          {isSubmitting ? <Spinner size="sm" animation="border" /> : "ذخیره"}
         </Button>
       </Modal.Footer>
     </Modal>

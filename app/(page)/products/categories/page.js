@@ -81,7 +81,7 @@ const ProductsByCategory = () => {
   }, [categoryQuery, filters]);
 
   return (
-    <Row>
+    <div className="d-flex flex-column flex-md-row mt-4">
       {/* سایدبار فیلترها */}
       <Col md={3}>
         <ProductPageWrapper
@@ -132,7 +132,7 @@ const ProductsByCategory = () => {
           </section>
         </section>
       </Col>
-    </Row>
+    </div>
   );
 };
 

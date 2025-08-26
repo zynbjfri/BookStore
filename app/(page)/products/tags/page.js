@@ -84,7 +84,8 @@ const ProductsByTag = () => {
   }
 
   return (
-    <Row>
+    <div className="d-flex flex-column flex-md-row mt-4">
+
       <Col md={3}>
         <ProductPageWrapper
           fetchFunction={() => getProductsByTag(tagQuery, filters)}
@@ -129,7 +130,7 @@ const ProductsByTag = () => {
           </section>
         </section>
       </Col>
-    </Row>
+    </div>
   );
 };
 

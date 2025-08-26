@@ -66,7 +66,7 @@ const ProductsByAuthor = () => {
   }, [authorQuery, filters]);
 
   return (
-    <Row>
+    <div className="d-flex flex-column flex-md-row mt-4">
       <Col md={3}>
         <ProductPageWrapper
           fetchFunction={() => getProductsByAuthor(authorQuery, filters)}
@@ -114,7 +114,7 @@ const ProductsByAuthor = () => {
           </section>
         </section>
       </Col>
-    </Row>
+    </div>
   );
 };
 

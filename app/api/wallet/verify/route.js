@@ -19,7 +19,9 @@ export async function GET(req) {
   if (transaction.status === "completed") {
     // status را completed کردم برای سازگاری
     return NextResponse.redirect(
-      `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
+      new URL(
+        `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
+      )
     );
   }
 
@@ -27,7 +29,7 @@ export async function GET(req) {
   if (Status !== "OK") {
     transaction.status = "failed";
     await transaction.save();
-    return NextResponse.redirect(`${baseUrl}/user/wallet/fail`);
+    return NextResponse.redirect(new URL(`${baseUrl}/user/wallet/fail`));
   }
 
   // تایید پرداخت از زرین پال
@@ -45,22 +47,15 @@ export async function GET(req) {
       },
       { new: true }
     );
-    // آپدیت session
-    const session = await getServerSession(authOptions);
-    if (session) {
-      await update({
-        user: {
-          ...session.user,
-          balance: updatedUser.balance, // آپدیت مقدار balance در session
-        },
-      });
-    }
+
     return NextResponse.redirect(
-      `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
+      new URL(
+        `${baseUrl}/user/wallet/success?ref=${transaction.trackingCode}&amount=${transaction.amount}`
+      )
     );
   } else {
     transaction.status = "failed";
     await transaction.save();
-    return NextResponse.redirect(`${baseUrl}/user/wallet/fail`);
+    return NextResponse.redirect(new URL(`${baseUrl}/user/wallet/fail`));
   }
 }
